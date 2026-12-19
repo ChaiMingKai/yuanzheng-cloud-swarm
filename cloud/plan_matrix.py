@@ -249,7 +249,7 @@ def main() -> int:
         seed_base=args.seed_base,
         custom_matrix=args.custom_matrix,
     )
-    print(json.dumps(matrix, separators=(",", ":")))
+    print(json.dumps({"include": matrix}, separators=(",", ":")))
     return 0
 
 
