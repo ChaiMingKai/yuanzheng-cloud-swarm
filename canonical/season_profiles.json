@@ -1,0 +1,3348 @@
+{
+  "schema": "yz-unified-season-profiles-v1",
+  "description": "结构化跨赛季统一配置表（S23 / S24 / S25）。不同赛季只需修改或补充本文件中的对应字段（如 start_grid、watchtowers、bosses），模拟器与规则层会自动读取生效。",
+  "seasons": {
+    "S23": {
+      "season_info": {
+        "season_id": 23,
+        "map_id": 27,
+        "theme": "忍界远征队-新赛季",
+        "exclusive_ninja": "不风",
+        "expedition_costume": "往日风华",
+        "ornament_sets": [
+          "紫藤",
+          "冰霜"
+        ],
+        "begin_time": "2026/3/13 5:00",
+        "end_time": "2026/6/11 5:00",
+        "playable_days": 90,
+        "rank_id": 110,
+        "linked_activities": {
+          "draw": 210011,
+          "shop": 210012,
+          "rank": 210013,
+          "exchange": 210015,
+          "task": 210016
+        }
+      },
+      "opening_state": {
+        "start_grid": 1039,
+        "start_grid_status": "INFERRED_STRONG_S23_VIDEO_LANDMARK_TRIANGULATION",
+        "day1_sample_route": [
+          1039,
+          1139,
+          1239,
+          1238,
+          1337,
+          1336,
+          1436
+        ],
+        "starting_actions": 6,
+        "daily_action_recovery": 6,
+        "max_action_storage": 18,
+        "daily_team_reconfigure": 1,
+        "starting_scrolls": 1,
+        "max_scrolls_per_season": 3,
+        "daily_base_food_day1": 800,
+        "starting_food_scenarios": {
+          "Lv1_0Buy": 800,
+          "Video_Observed": 3200,
+          "Lv190_Max": 6800
+        }
+      },
+      "movement_and_battle_costs": {
+        "unoccupied_move_food": 50,
+        "owned_path_food_per_step": 10,
+        "bagua_food_reduction_percent": 20,
+        "post_bagua_unoccupied_move_food": 40,
+        "post_bagua_owned_path_food_per_step": 8,
+        "ordinary_battle_food_by_level": {
+          "1": 100,
+          "2": 110,
+          "3": 120,
+          "4": 130,
+          "5": 140,
+          "6": 150
+        },
+        "special_tile_food_costs": {
+          "202_boss": 200,
+          "203_trial": 100,
+          "302_merchant": 0,
+          "303_tablet": 100,
+          "304_watchtower": 100,
+          "305_teleport": 0,
+          "306_camp": 0,
+          "901_training": 0
+        },
+        "evidence_status": "S23_VIDEO_122_BATTLES_135_MOVES_VERIFIED_LV4_LV6_LINEAR_MODEL"
+      },
+      "exp_and_progression": {
+        "exp_per_level": 100,
+        "team_unlock_levels": {
+          "1": 1,
+          "2": 20,
+          "3": 60
+        },
+        "weekly_exp_cap": 500,
+        "ordinary_base_exp_by_level": {
+          "1": 35,
+          "2": 40,
+          "3": 45,
+          "4": 50,
+          "5": 55,
+          "6": 60
+        },
+        "merchant_trade_exp": 30,
+        "ornament_tile_base_exp": 35,
+        "training_first_clear_exp": 520,
+        "boss_base_exp_by_tier": {
+          "BOSS1": 300,
+          "BOSS2": 500,
+          "BOSS3": 1000
+        },
+        "war_merit_exp_bonus_percent": 50,
+        "war_merit_client_formula": "num + floor(num * buffEffectNum / 100)",
+        "advanced_level_clamp": "Lv>200 clamped to Lv200 (foodDaily=1600, patrolGridCount=15, teamCount=3)",
+        "supply_tower_food_reduction_percent": 40,
+        "supply_tower_announcement_conflict_percent": 50
+      },
+      "bosses": [
+        {
+          "grid_id": 946,
+          "row": 9,
+          "col": 46,
+          "level": 6,
+          "tier": "BOSS3",
+          "base_exp": 1000,
+          "food_cost": 200,
+          "drops_teleport_scroll": true,
+          "badge_id": null,
+          "reward_pool_id": 71000319,
+          "custom_battle_id": 1509219
+        },
+        {
+          "grid_id": 2417,
+          "row": 24,
+          "col": 17,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610006,
+          "reward_pool_id": 71000317,
+          "custom_battle_id": 1509214
+        },
+        {
+          "grid_id": 3744,
+          "row": 37,
+          "col": 44,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610007,
+          "reward_pool_id": 71000317,
+          "custom_battle_id": 1509215
+        },
+        {
+          "grid_id": 4052,
+          "row": 40,
+          "col": 52,
+          "level": 5,
+          "tier": "BOSS2",
+          "base_exp": 500,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": null,
+          "reward_pool_id": 71000318,
+          "custom_battle_id": 1509217
+        },
+        {
+          "grid_id": 4426,
+          "row": 44,
+          "col": 26,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610008,
+          "reward_pool_id": 71000317,
+          "custom_battle_id": 1509216
+        },
+        {
+          "grid_id": 5009,
+          "row": 50,
+          "col": 9,
+          "level": 5,
+          "tier": "BOSS2",
+          "base_exp": 500,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": null,
+          "reward_pool_id": 71000318,
+          "custom_battle_id": 1509218
+        },
+        {
+          "grid_id": 5539,
+          "row": 55,
+          "col": 39,
+          "level": 6,
+          "tier": "BOSS3",
+          "base_exp": 1000,
+          "food_cost": 200,
+          "drops_teleport_scroll": true,
+          "badge_id": null,
+          "reward_pool_id": 71000319,
+          "custom_battle_id": 1509220
+        }
+      ],
+      "watchtowers": [
+        {
+          "grid_id": 1222,
+          "row": 12,
+          "col": 22,
+          "tower_id": 121,
+          "level": 1,
+          "strategic_buff": "迅疾",
+          "steps": 5,
+          "effect_value": "有效占领不消耗行动力 (0 AP)",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            1120,
+            1220,
+            1320,
+            1221,
+            1321,
+            1122,
+            1322,
+            1223,
+            1323,
+            1124,
+            1324
+          ],
+          "excluded_grids": {
+            "1224": 302
+          },
+          "base_exp": 35,
+          "status": "TOWER_GRIDIDS_CONFIG_VERIFIED_AND_GAIN_GUIDE_VERIFIED"
+        },
+        {
+          "grid_id": 1731,
+          "row": 17,
+          "col": 31,
+          "tower_id": 122,
+          "level": 1,
+          "strategic_buff": "迅疾",
+          "steps": 5,
+          "effect_value": "有效占领不消耗行动力 (0 AP)",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            1629,
+            1729,
+            1829,
+            1630,
+            1730,
+            1631,
+            1831,
+            1632,
+            1732,
+            1633,
+            1733
+          ],
+          "excluded_grids": {
+            "1833": 302
+          },
+          "base_exp": 35,
+          "status": "TOWER_GRIDIDS_CONFIG_VERIFIED_AND_GAIN_GUIDE_VERIFIED"
+        },
+        {
+          "grid_id": 2223,
+          "row": 22,
+          "col": 23,
+          "tower_id": 123,
+          "level": 2,
+          "strategic_buff": "兵粮",
+          "steps": 8,
+          "effect_value": "挑战耗粮 -40% (原录像16次验证; 公告印-50%)",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            2121,
+            2221,
+            2321,
+            2122,
+            2222,
+            2323,
+            2124,
+            2125,
+            2225
+          ],
+          "excluded_grids": {
+            "2123": 101,
+            "2224": 101,
+            "2325": 101
+          },
+          "base_exp": 40,
+          "status": "TOWER_GRIDIDS_CONFIG_VERIFIED_AND_GAIN_GUIDE_VERIFIED"
+        },
+        {
+          "grid_id": 2622,
+          "row": 26,
+          "col": 22,
+          "tower_id": 124,
+          "level": 2,
+          "strategic_buff": "兵粮",
+          "steps": 8,
+          "effect_value": "挑战耗粮 -40% (原录像16次验证; 公告印-50%)",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            2620,
+            2720,
+            2721,
+            2522,
+            2623,
+            2723,
+            2624
+          ],
+          "excluded_grids": {
+            "2520": 101,
+            "2621": 101,
+            "2722": 101,
+            "2524": 303,
+            "2724": 302
+          },
+          "base_exp": 40,
+          "status": "TOWER_GRIDIDS_CONFIG_VERIFIED_AND_GAIN_GUIDE_VERIFIED"
+        },
+        {
+          "grid_id": 3338,
+          "row": 33,
+          "col": 38,
+          "tower_id": 125,
+          "level": 3,
+          "strategic_buff": "战勋",
+          "steps": 10,
+          "effect_value": "占领令状经验 +50%",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            3236,
+            3336,
+            3436,
+            3337,
+            3437,
+            3238,
+            3438,
+            3339,
+            3439,
+            3240,
+            3340,
+            3440
+          ],
+          "excluded_grids": {},
+          "base_exp": 45,
+          "status": "TOWER_GRIDIDS_CONFIG_VERIFIED_AND_GAIN_GUIDE_VERIFIED"
+        },
+        {
+          "grid_id": 3825,
+          "row": 38,
+          "col": 25,
+          "tower_id": 126,
+          "level": 3,
+          "strategic_buff": "战勋",
+          "steps": 10,
+          "effect_value": "占领令状经验 +50%",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            3723,
+            3823,
+            3923,
+            3724,
+            3824,
+            3727,
+            3827,
+            3927
+          ],
+          "excluded_grids": {
+            "3725": 101,
+            "3925": 101,
+            "3726": 101,
+            "3826": 101
+          },
+          "base_exp": 45,
+          "status": "TOWER_GRIDIDS_CONFIG_VERIFIED_AND_GAIN_GUIDE_VERIFIED"
+        }
+      ],
+      "badges": {
+        "bagua_8": {
+          "effect": "移动与挑战粮草消耗 -20%",
+          "tiles": [
+            {
+              "grid_id": 2417,
+              "row": 24,
+              "col": 17,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610006,
+              "name": "艮",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 2738,
+              "row": 27,
+              "col": 38,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610001,
+              "name": "离",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 3025,
+              "row": 30,
+              "col": 25,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610002,
+              "name": "坤",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 3216,
+              "row": 32,
+              "col": 16,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610003,
+              "name": "兑",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 3744,
+              "row": 37,
+              "col": 44,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610007,
+              "name": "震",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 4426,
+              "row": 44,
+              "col": 26,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610008,
+              "name": "巽",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 4437,
+              "row": 44,
+              "col": 37,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610004,
+              "name": "乾",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 4830,
+              "row": 48,
+              "col": 30,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610005,
+              "name": "坎",
+              "base_exp": 45
+            }
+          ]
+        },
+        "akatsuki_4": {
+          "effect": "首领挑战伤害 +50%",
+          "tiles": [
+            {
+              "grid_id": 1649,
+              "row": 16,
+              "col": 49,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610201,
+              "name": "白",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 2139,
+              "row": 21,
+              "col": 39,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610202,
+              "name": "朱",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 2511,
+              "row": 25,
+              "col": 11,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610203,
+              "name": "青",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 4308,
+              "row": 43,
+              "col": 8,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610204,
+              "name": "玄",
+              "base_exp": 50
+            }
+          ]
+        },
+        "konoha_3": {
+          "effect": "征伐积分 +10%",
+          "tiles": [
+            {
+              "grid_id": 913,
+              "row": 9,
+              "col": 13,
+              "tile_type": 201,
+              "level": 2,
+              "badge_id": 20610102,
+              "name": "奈良",
+              "base_exp": 40
+            },
+            {
+              "grid_id": 1520,
+              "row": 15,
+              "col": 20,
+              "tile_type": 201,
+              "level": 1,
+              "badge_id": 20610101,
+              "name": "秋道",
+              "base_exp": 35
+            },
+            {
+              "grid_id": 2017,
+              "row": 20,
+              "col": 17,
+              "tile_type": 201,
+              "level": 2,
+              "badge_id": 20610103,
+              "name": "山中",
+              "base_exp": 40
+            }
+          ]
+        }
+      },
+      "camps": {
+        "count": 15,
+        "net_action_gain_on_occupy": 1,
+        "coordinates": [
+          548,
+          807,
+          1312,
+          2508,
+          2824,
+          3132,
+          3351,
+          3526,
+          3717,
+          4304,
+          4454,
+          4821,
+          5036,
+          5045,
+          5210
+        ],
+        "stages": [
+          {
+            "stage": 1,
+            "from": "2026-03-13 05:00",
+            "to_exclusive": "2026-03-27 05:00",
+            "camp_food": 300,
+            "source": "USER_SUPPLIED_OFFICIAL_NOTICE",
+            "pool": 70111601
+          },
+          {
+            "stage": 2,
+            "from": "2026-03-27 05:00",
+            "to_exclusive": "2026-04-03 05:00",
+            "camp_food": 250,
+            "source": "USER_SUPPLIED_OFFICIAL_NOTICE",
+            "pool": 70111602
+          },
+          {
+            "stage": 3,
+            "from": "2026-04-03 05:00",
+            "to_exclusive": "2026-04-24 05:00",
+            "camp_food": 200,
+            "source": "USER_SUPPLIED_OFFICIAL_NOTICE",
+            "pool": 70111603
+          },
+          {
+            "stage": 4,
+            "from": "2026-04-24 05:00",
+            "to_exclusive": "2026-05-15 05:00",
+            "camp_food": 150,
+            "source": "USER_SUPPLIED_OFFICIAL_NOTICE",
+            "pool": 70111604
+          },
+          {
+            "stage": 5,
+            "from": "2026-05-15 05:00",
+            "to_exclusive": "2026-06-11 05:00",
+            "camp_food": 100,
+            "source": "USER_SUPPLIED_OFFICIAL_NOTICE",
+            "pool": 70111605
+          }
+        ],
+        "fallback_pool": 70111600
+      },
+      "teleports": {
+        "pair_count": 6,
+        "endpoint_count": 12,
+        "pairs": [
+          [
+            920,
+            1824
+          ],
+          [
+            1405,
+            4515
+          ],
+          [
+            2009,
+            2210
+          ],
+          [
+            3926,
+            4916
+          ],
+          [
+            5223,
+            5418
+          ],
+          [
+            5656,
+            5741
+          ]
+        ]
+      },
+      "ornaments": [
+        {
+          "grid_id": 931,
+          "row": 9,
+          "col": 31,
+          "level": 1,
+          "item_id": 21350014,
+          "name": "紫藤戒指",
+          "reward_pool_id": 71000305,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 935,
+          "row": 9,
+          "col": 35,
+          "level": 1,
+          "item_id": 21350012,
+          "name": "紫藤项链",
+          "reward_pool_id": 71000303,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 937,
+          "row": 9,
+          "col": 37,
+          "level": 1,
+          "item_id": 21350011,
+          "name": "紫藤耳环",
+          "reward_pool_id": 71000302,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1033,
+          "row": 10,
+          "col": 33,
+          "level": 1,
+          "item_id": 21350013,
+          "name": "紫藤手镯",
+          "reward_pool_id": 71000304,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1129,
+          "row": 11,
+          "col": 29,
+          "level": 1,
+          "item_id": 21350015,
+          "name": "紫藤腰带",
+          "reward_pool_id": 71000306,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1137,
+          "row": 11,
+          "col": 37,
+          "level": 1,
+          "item_id": 21360011,
+          "name": "冰霜耳环",
+          "reward_pool_id": 71000308,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1227,
+          "row": 12,
+          "col": 27,
+          "level": 1,
+          "item_id": 21350016,
+          "name": "紫藤徽章",
+          "reward_pool_id": 71000307,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1337,
+          "row": 13,
+          "col": 37,
+          "level": 1,
+          "item_id": 21360012,
+          "name": "冰霜项链",
+          "reward_pool_id": 71000309,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1435,
+          "row": 14,
+          "col": 35,
+          "level": 1,
+          "item_id": 21360013,
+          "name": "冰霜手镯",
+          "reward_pool_id": 71000310,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1529,
+          "row": 15,
+          "col": 29,
+          "level": 1,
+          "item_id": 21360016,
+          "name": "冰霜徽章",
+          "reward_pool_id": 71000313,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1531,
+          "row": 15,
+          "col": 31,
+          "level": 1,
+          "item_id": 21360015,
+          "name": "冰霜腰带",
+          "reward_pool_id": 71000312,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1533,
+          "row": 15,
+          "col": 33,
+          "level": 1,
+          "item_id": 21360014,
+          "name": "冰霜戒指",
+          "reward_pool_id": 71000311,
+          "base_exp": 35
+        }
+      ],
+      "trials": [
+        {
+          "grid_id": 831,
+          "row": 8,
+          "col": 31,
+          "level": 1,
+          "buff_id": 22,
+          "buff_name": "必杀绝技",
+          "buff_desc": "战斗开始时，己方小队忍者恢复200必杀值。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1215,
+          "row": 12,
+          "col": 15,
+          "level": 2,
+          "buff_id": 29,
+          "buff_name": "查克拉充盈",
+          "buff_desc": "战斗开始时，己方小队恢复40查克拉。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 1327,
+          "row": 13,
+          "col": 27,
+          "level": 1,
+          "buff_id": 23,
+          "buff_name": "治疗心得",
+          "buff_desc": "己方小队忍者治疗量提高100%。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1509,
+          "row": 15,
+          "col": 9,
+          "level": 2,
+          "buff_id": 25,
+          "buff_name": "追打技巧",
+          "buff_desc": "己方小队忍者追打次数+1。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 1635,
+          "row": 16,
+          "col": 35,
+          "level": 1,
+          "buff_id": 24,
+          "buff_name": "召集之力",
+          "buff_desc": "己方小队召唤物造成的伤害提升300%。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 1913,
+          "row": 19,
+          "col": 13,
+          "level": 2,
+          "buff_id": 27,
+          "buff_name": "尾兽之力",
+          "buff_desc": "己方小队忍者尾兽技能条件上限-1。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 2220,
+          "row": 22,
+          "col": 20,
+          "level": 2,
+          "buff_id": 40,
+          "buff_name": "背水之战",
+          "buff_desc": "小队总血量每降低1%，小队忍者造成伤害提升1%。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 3112,
+          "row": 31,
+          "col": 12,
+          "level": 4,
+          "buff_id": 33,
+          "buff_name": "定身之术",
+          "buff_desc": "战斗开始时，对敌方随机2体忍者造成定身。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 3321,
+          "row": 33,
+          "col": 21,
+          "level": 3,
+          "buff_id": 26,
+          "buff_name": "不良免疫",
+          "buff_desc": "战斗开始时，己方小队忍者免疫不良状态，持续1回合。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 3347,
+          "row": 33,
+          "col": 47,
+          "level": 4,
+          "buff_id": 41,
+          "buff_name": "体术吸收",
+          "buff_desc": "己方小队忍者获得30%体术吸血。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 3634,
+          "row": 36,
+          "col": 34,
+          "level": 3,
+          "buff_id": 30,
+          "buff_name": "奥义延迟",
+          "buff_desc": "敌方忍者奥义进场冷却+1。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 3910,
+          "row": 39,
+          "col": 10,
+          "level": 4,
+          "buff_id": 42,
+          "buff_name": "忍术吸收",
+          "buff_desc": "己方小队忍者获得30%忍术吸血。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 3920,
+          "row": 39,
+          "col": 20,
+          "level": 3,
+          "buff_id": 31,
+          "buff_name": "护盾加成",
+          "buff_desc": "己方小队拥有护盾的忍者伤害提升60%。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 4041,
+          "row": 40,
+          "col": 41,
+          "level": 5,
+          "buff_id": 36,
+          "buff_name": "精力充沛",
+          "buff_desc": "回合开始时，己方小队恢复100查克拉。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 4126,
+          "row": 41,
+          "col": 26,
+          "level": 6,
+          "buff_id": 44,
+          "buff_name": "秽土转生",
+          "buff_desc": "己方小队忍者战败后，次回合以30%血量复活。",
+          "buff_rounds": null,
+          "base_exp": 60
+        },
+        {
+          "grid_id": 4648,
+          "row": 46,
+          "col": 48,
+          "level": 5,
+          "buff_id": 37,
+          "buff_name": "驱散失效",
+          "buff_desc": "敌方忍者的不良状态无法被驱散。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 4825,
+          "row": 48,
+          "col": 25,
+          "level": 3,
+          "buff_id": 32,
+          "buff_name": "奥义充能",
+          "buff_desc": "战斗开始时，己方小队忍者奥义进场冷却清零。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 5412,
+          "row": 54,
+          "col": 12,
+          "level": 5,
+          "buff_id": 43,
+          "buff_name": "混乱之术",
+          "buff_desc": "战斗开始时，对敌方随机2体忍者造成混乱。",
+          "buff_rounds": null,
+          "base_exp": 55
+        }
+      ],
+      "training_grounds": [
+        {
+          "grid_id": 503,
+          "row": 5,
+          "col": 3,
+          "level": 2
+        },
+        {
+          "grid_id": 4813,
+          "row": 48,
+          "col": 13,
+          "level": 5
+        },
+        {
+          "grid_id": 5350,
+          "row": 53,
+          "col": 50,
+          "level": 5
+        }
+      ],
+      "merchants": {
+        "count": 40,
+        "exchange_cost_conquest_points": 1000,
+        "trade_exp": 30,
+        "coordinates": [
+          705,
+          710,
+          816,
+          922,
+          933,
+          1008,
+          1029,
+          1112,
+          1224,
+          1417,
+          1428,
+          1436,
+          1506,
+          1614,
+          1820,
+          1833,
+          2026,
+          2051,
+          2324,
+          2328,
+          2341,
+          2419,
+          2716,
+          2724,
+          2734,
+          2853,
+          2920,
+          2928,
+          3036,
+          3430,
+          3442,
+          3520,
+          4136,
+          4331,
+          4345,
+          4511,
+          4630,
+          5026,
+          5217,
+          5354
+        ]
+      },
+      "stone_tablets": {
+        "count": 60,
+        "occupy_food_cost": 100,
+        "coordinates": [
+          532,
+          713,
+          728,
+          736,
+          818,
+          910,
+          1006,
+          1027,
+          1118,
+          1131,
+          1210,
+          1239,
+          1308,
+          1314,
+          1426,
+          1538,
+          1711,
+          1717,
+          1835,
+          1922,
+          2012,
+          2116,
+          2129,
+          2322,
+          2352,
+          2524,
+          2529,
+          2619,
+          2636,
+          2642,
+          2713,
+          2726,
+          2832,
+          2918,
+          3016,
+          3022,
+          3140,
+          3229,
+          3235,
+          3244,
+          3254,
+          3324,
+          3418,
+          3433,
+          3512,
+          3548,
+          3643,
+          3722,
+          3739,
+          3831,
+          3934,
+          3937,
+          4005,
+          4221,
+          4350,
+          4523,
+          4711,
+          4827,
+          4952,
+          5023
+        ]
+      },
+      "map_registration": {
+        "reference_image": "Map27_HD_transparent.png",
+        "width": 6820,
+        "height": 5407,
+        "x0": 29,
+        "y0": 18,
+        "dx": 113,
+        "dy": 88,
+        "stagger": 43,
+        "tile_count": 1726,
+        "type_counts": {
+          "101_barrier": 191,
+          "201_normal_battle": 1374,
+          "202_boss": 7,
+          "203_trial": 18,
+          "302_merchant": 40,
+          "303_tablet": 60,
+          "304_watchtower": 6,
+          "305_teleport": 12,
+          "306_camp": 15,
+          "901_experience_ground": 3
+        }
+      }
+    },
+    "S24": {
+      "season_info": {
+        "season_id": 24,
+        "map_id": 28,
+        "theme": "忍界远征队-S24（水门/夏日季）",
+        "exclusive_ninja": "波风水门/赛季限定",
+        "expedition_costume": "赛季限定",
+        "ornament_sets": [
+          "破军",
+          "凌霄"
+        ],
+        "begin_time": "2026/6/12 5:00",
+        "end_time": "2026/9/10 5:00",
+        "playable_days": 90,
+        "rank_id": 102,
+        "linked_activities": {
+          "exchange": 210004,
+          "draw": 210001,
+          "shop": 210003,
+          "rank": 210005,
+          "task": 210002
+        }
+      },
+      "opening_state": {
+        "start_grid": 4615,
+        "start_grid_status": "USER_AND_VIDEO_CONFIRMED",
+        "day1_sample_route": [
+          4615
+        ],
+        "starting_actions": 6,
+        "daily_action_recovery": 6,
+        "max_action_storage": 18,
+        "daily_team_reconfigure": 1,
+        "starting_scrolls": 1,
+        "max_scrolls_per_season": 3,
+        "daily_base_food_day1": 800,
+        "starting_food_scenarios": {
+          "Lv1_0Buy": 800,
+          "Mid_Buy": 3200,
+          "Lv190_Max": 6800
+        }
+      },
+      "movement_and_battle_costs": {
+        "unoccupied_move_food": 50,
+        "owned_path_food_per_step": 10,
+        "bagua_food_reduction_percent": 20,
+        "post_bagua_unoccupied_move_food": 40,
+        "post_bagua_owned_path_food_per_step": 8,
+        "ordinary_battle_food_by_level": {
+          "1": 100,
+          "2": 110,
+          "3": 120,
+          "4": 130,
+          "5": 140,
+          "6": 150
+        },
+        "special_tile_food_costs": {
+          "202_boss": 200,
+          "203_trial": 100,
+          "302_merchant": 0,
+          "303_tablet": 100,
+          "304_watchtower": 100,
+          "305_teleport": 0,
+          "306_camp": 0,
+          "901_training": 0
+        },
+        "evidence_status": "CONFIRMED_CONFIG_AND_LIVE_S24_VIDEO"
+      },
+      "exp_and_progression": {
+        "exp_per_level": 100,
+        "team_unlock_levels": {
+          "1": 1,
+          "2": 20,
+          "3": 60
+        },
+        "weekly_exp_cap": 500,
+        "ordinary_base_exp_by_level": {
+          "1": 35,
+          "2": 40,
+          "3": 45,
+          "4": 50,
+          "5": 55,
+          "6": 60
+        },
+        "merchant_trade_exp": 30,
+        "ornament_tile_base_exp": 35,
+        "training_first_clear_exp": 520,
+        "boss_base_exp_by_tier": {
+          "BOSS1": 300,
+          "BOSS2": 500,
+          "BOSS3": 1000
+        },
+        "war_merit_exp_bonus_percent": 40,
+        "war_merit_client_formula": "num + floor(num * buffEffectNum / 100)",
+        "advanced_level_clamp": "Lv>200 clamped to Lv200 (foodDaily=1600, patrolGridCount=15, teamCount=3)",
+        "supply_tower_food_reduction_percent": 40,
+        "supply_tower_announcement_conflict_percent": null
+      },
+      "bosses": [
+        {
+          "grid_id": 1033,
+          "row": 10,
+          "col": 33,
+          "level": 5,
+          "tier": "BOSS2",
+          "base_exp": 500,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": null,
+          "reward_pool_id": 71000348,
+          "custom_battle_id": 1509226
+        },
+        {
+          "grid_id": 1625,
+          "row": 16,
+          "col": 25,
+          "level": 6,
+          "tier": "BOSS3",
+          "base_exp": 1000,
+          "food_cost": 200,
+          "drops_teleport_scroll": true,
+          "badge_id": null,
+          "reward_pool_id": 71000349,
+          "custom_battle_id": 1509228
+        },
+        {
+          "grid_id": 2723,
+          "row": 27,
+          "col": 23,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610006,
+          "reward_pool_id": 71000347,
+          "custom_battle_id": 1509223
+        },
+        {
+          "grid_id": 3125,
+          "row": 31,
+          "col": 25,
+          "level": 5,
+          "tier": "BOSS2",
+          "base_exp": 500,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": null,
+          "reward_pool_id": 71000348,
+          "custom_battle_id": 1509227
+        },
+        {
+          "grid_id": 4130,
+          "row": 41,
+          "col": 30,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610007,
+          "reward_pool_id": 71000347,
+          "custom_battle_id": 1509224
+        },
+        {
+          "grid_id": 4848,
+          "row": 48,
+          "col": 48,
+          "level": 6,
+          "tier": "BOSS3",
+          "base_exp": 1000,
+          "food_cost": 200,
+          "drops_teleport_scroll": true,
+          "badge_id": null,
+          "reward_pool_id": 71000349,
+          "custom_battle_id": 1509229
+        },
+        {
+          "grid_id": 5433,
+          "row": 54,
+          "col": 33,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610008,
+          "reward_pool_id": 71000347,
+          "custom_battle_id": 1509225
+        }
+      ],
+      "watchtowers": [
+        {
+          "grid_id": 2215,
+          "row": 22,
+          "col": 15,
+          "tower_id": 129,
+          "level": 2,
+          "strategic_buff": "迅疾",
+          "steps": 8,
+          "effect_value": "有效占领不消耗行动力 (0 AP)",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            2113,
+            2213,
+            2313,
+            2114,
+            2214,
+            2115,
+            2315,
+            2116,
+            2216,
+            2117,
+            2217,
+            2317
+          ],
+          "excluded_grids": {},
+          "base_exp": 40,
+          "status": "CONFIRMED_CONFIG_AND_V12_TOWER_MAP"
+        },
+        {
+          "grid_id": 2427,
+          "row": 24,
+          "col": 27,
+          "tower_id": 131,
+          "level": 3,
+          "strategic_buff": "兵粮",
+          "steps": 10,
+          "effect_value": "挑战耗粮 -40%",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            2325,
+            2425,
+            2525,
+            2326,
+            2426,
+            2327,
+            2527,
+            2328,
+            2428,
+            2329,
+            2429,
+            2529
+          ],
+          "excluded_grids": {},
+          "base_exp": 45,
+          "status": "CONFIRMED_CONFIG_AND_V12_TOWER_MAP"
+        },
+        {
+          "grid_id": 2708,
+          "row": 27,
+          "col": 8,
+          "tower_id": 130,
+          "level": 2,
+          "strategic_buff": "战勋",
+          "steps": 8,
+          "effect_value": "占领令状经验 +40%",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            2606,
+            2706,
+            2806,
+            2707,
+            2807,
+            2608,
+            2808,
+            2709,
+            2809,
+            2610,
+            2810
+          ],
+          "excluded_grids": {
+            "2710": 302
+          },
+          "base_exp": 40,
+          "status": "CONFIRMED_CONFIG_AND_V12_TOWER_MAP"
+        },
+        {
+          "grid_id": 2915,
+          "row": 29,
+          "col": 15,
+          "tower_id": 127,
+          "level": 1,
+          "strategic_buff": "兵粮",
+          "steps": 5,
+          "effect_value": "挑战耗粮 -40%",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            2813,
+            2913,
+            3013,
+            2814,
+            2914,
+            2815,
+            3015,
+            2816,
+            2916,
+            2817,
+            2917
+          ],
+          "excluded_grids": {
+            "3017": 302
+          },
+          "base_exp": 35,
+          "status": "CONFIRMED_CONFIG_AND_V12_TOWER_MAP"
+        },
+        {
+          "grid_id": 3511,
+          "row": 35,
+          "col": 11,
+          "tower_id": 128,
+          "level": 1,
+          "strategic_buff": "迅疾",
+          "steps": 5,
+          "effect_value": "有效占领不消耗行动力 (0 AP)",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            3409,
+            3509,
+            3410,
+            3510,
+            3411,
+            3611,
+            3412,
+            3512,
+            3413,
+            3613
+          ],
+          "excluded_grids": {
+            "3609": 303,
+            "3513": 303
+          },
+          "base_exp": 35,
+          "status": "CONFIRMED_CONFIG_AND_V12_TOWER_MAP"
+        },
+        {
+          "grid_id": 3831,
+          "row": 38,
+          "col": 31,
+          "tower_id": 132,
+          "level": 3,
+          "strategic_buff": "战勋",
+          "steps": 10,
+          "effect_value": "占领令状经验 +40%",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            3729,
+            3829,
+            3929,
+            3730,
+            3830,
+            3731,
+            3931,
+            3732,
+            3832,
+            3733,
+            3833,
+            3933
+          ],
+          "excluded_grids": {},
+          "base_exp": 45,
+          "status": "CONFIRMED_CONFIG_AND_V12_TOWER_MAP"
+        }
+      ],
+      "badges": {
+        "bagua_8": {
+          "effect": "移动与挑战粮草消耗 -20%",
+          "tiles": [
+            {
+              "grid_id": 2723,
+              "row": 27,
+              "col": 23,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610006,
+              "name": "艮",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 3721,
+              "row": 37,
+              "col": 21,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610001,
+              "name": "离",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 4130,
+              "row": 41,
+              "col": 30,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610007,
+              "name": "震",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 4144,
+              "row": 41,
+              "col": 44,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610002,
+              "name": "坤",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 4524,
+              "row": 45,
+              "col": 24,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610003,
+              "name": "兑",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 4639,
+              "row": 46,
+              "col": 39,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610004,
+              "name": "乾",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 5227,
+              "row": 52,
+              "col": 27,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610005,
+              "name": "坎",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 5433,
+              "row": 54,
+              "col": 33,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610008,
+              "name": "巽",
+              "base_exp": 300
+            }
+          ]
+        },
+        "akatsuki_4": {
+          "effect": "首领挑战伤害 +50%",
+          "tiles": [
+            {
+              "grid_id": 1150,
+              "row": 11,
+              "col": 50,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610201,
+              "name": "白",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 1838,
+              "row": 18,
+              "col": 38,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610202,
+              "name": "朱",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 2152,
+              "row": 21,
+              "col": 52,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610203,
+              "name": "青",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 3136,
+              "row": 31,
+              "col": 36,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610204,
+              "name": "玄",
+              "base_exp": 50
+            }
+          ]
+        },
+        "konoha_3": {
+          "effect": "征伐积分 +10%",
+          "tiles": [
+            {
+              "grid_id": 1808,
+              "row": 18,
+              "col": 8,
+              "tile_type": 201,
+              "level": 2,
+              "badge_id": 20610102,
+              "name": "奈良",
+              "base_exp": 40
+            },
+            {
+              "grid_id": 2316,
+              "row": 23,
+              "col": 16,
+              "tile_type": 201,
+              "level": 2,
+              "badge_id": 20610103,
+              "name": "山中",
+              "base_exp": 40
+            },
+            {
+              "grid_id": 3315,
+              "row": 33,
+              "col": 15,
+              "tile_type": 201,
+              "level": 1,
+              "badge_id": 20610101,
+              "name": "秋道",
+              "base_exp": 35
+            }
+          ]
+        }
+      },
+      "camps": {
+        "count": 15,
+        "net_action_gain_on_occupy": 1,
+        "coordinates": [
+          1228,
+          1308,
+          1422,
+          1547,
+          1721,
+          1734,
+          1818,
+          2056,
+          2142,
+          2733,
+          2923,
+          3848,
+          4544,
+          4930,
+          5550
+        ],
+        "stages": [
+          {
+            "stage": 1,
+            "from": "2026-06-12 05:00",
+            "to_exclusive": "2026-06-22 05:00",
+            "camp_food": 300,
+            "pool": 70111601
+          },
+          {
+            "stage": 2,
+            "from": "2026-06-22 05:00",
+            "to_exclusive": "2026-07-02 05:00",
+            "camp_food": 250,
+            "pool": 70111602
+          },
+          {
+            "stage": 3,
+            "from": "2026-07-02 05:00",
+            "to_exclusive": "2026-07-22 05:00",
+            "camp_food": 200,
+            "pool": 70111603
+          },
+          {
+            "stage": 4,
+            "from": "2026-07-22 05:00",
+            "to_exclusive": "2026-08-12 05:00",
+            "camp_food": 150,
+            "pool": 70111604
+          },
+          {
+            "stage": 5,
+            "from": "2026-08-12 05:00",
+            "to_exclusive": "2026-09-10 05:00",
+            "camp_food": 100,
+            "pool": 70111605
+          }
+        ],
+        "fallback_pool": 70111600
+      },
+      "teleports": {
+        "pair_count": 8,
+        "endpoint_count": 16,
+        "pairs": [
+          [
+            435,
+            4250
+          ],
+          [
+            754,
+            1857
+          ],
+          [
+            808,
+            5630
+          ],
+          [
+            1117,
+            3020
+          ],
+          [
+            1139,
+            1845
+          ],
+          [
+            1225,
+            5142
+          ],
+          [
+            1619,
+            3446
+          ],
+          [
+            2846,
+            3451
+          ]
+        ]
+      },
+      "ornaments": [
+        {
+          "grid_id": 3416,
+          "row": 34,
+          "col": 16,
+          "level": 1,
+          "item_id": 21390016,
+          "name": "凌霄徽章",
+          "reward_pool_id": 71000343,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 3611,
+          "row": 36,
+          "col": 11,
+          "level": 1,
+          "item_id": 21380016,
+          "name": "恶犬徽章",
+          "reward_pool_id": 71000337,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 3616,
+          "row": 36,
+          "col": 16,
+          "level": 1,
+          "item_id": 21390015,
+          "name": "凌霄腰带",
+          "reward_pool_id": 71000342,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 3811,
+          "row": 38,
+          "col": 11,
+          "level": 1,
+          "item_id": 21380015,
+          "name": "恶犬腰带",
+          "reward_pool_id": 71000336,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 3816,
+          "row": 38,
+          "col": 16,
+          "level": 1,
+          "item_id": 21390014,
+          "name": "凌霄戒指",
+          "reward_pool_id": 71000341,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 3912,
+          "row": 39,
+          "col": 12,
+          "level": 1,
+          "item_id": 21380014,
+          "name": "恶犬戒指",
+          "reward_pool_id": 71000335,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4016,
+          "row": 40,
+          "col": 16,
+          "level": 1,
+          "item_id": 21390013,
+          "name": "凌霄手镯",
+          "reward_pool_id": 71000340,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4113,
+          "row": 41,
+          "col": 13,
+          "level": 1,
+          "item_id": 21380013,
+          "name": "恶犬手镯",
+          "reward_pool_id": 71000334,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4216,
+          "row": 42,
+          "col": 16,
+          "level": 1,
+          "item_id": 21390012,
+          "name": "凌霄项链",
+          "reward_pool_id": 71000339,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4313,
+          "row": 43,
+          "col": 13,
+          "level": 1,
+          "item_id": 21380012,
+          "name": "恶犬项链",
+          "reward_pool_id": 71000333,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4414,
+          "row": 44,
+          "col": 14,
+          "level": 1,
+          "item_id": 21380011,
+          "name": "恶犬耳环",
+          "reward_pool_id": 71000332,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4416,
+          "row": 44,
+          "col": 16,
+          "level": 1,
+          "item_id": 21390011,
+          "name": "凌霄耳环",
+          "reward_pool_id": 71000338,
+          "base_exp": 35
+        }
+      ],
+      "trials": [
+        {
+          "grid_id": 952,
+          "row": 9,
+          "col": 52,
+          "level": 5,
+          "buff_id": 36,
+          "buff_name": "精力充沛",
+          "buff_desc": "回合开始时，己方小队恢复[100]查克拉。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 1211,
+          "row": 12,
+          "col": 11,
+          "level": 2,
+          "buff_id": 29,
+          "buff_name": "查克拉充盈",
+          "buff_desc": "战斗开始时，己方小队恢复[40]查克拉。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 1417,
+          "row": 14,
+          "col": 17,
+          "level": 2,
+          "buff_id": 25,
+          "buff_name": "追打技巧",
+          "buff_desc": "己方小队忍者[追打]次数[+1]。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 1713,
+          "row": 17,
+          "col": 13,
+          "level": 2,
+          "buff_id": 27,
+          "buff_name": "尾兽之力",
+          "buff_desc": "己方小队忍者尾兽技能条件上限[-1]。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 2136,
+          "row": 21,
+          "col": 36,
+          "level": 4,
+          "buff_id": 33,
+          "buff_name": "定身之术",
+          "buff_desc": "战斗开始时，对敌方随机2体忍者造成[定身]。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 2512,
+          "row": 25,
+          "col": 12,
+          "level": 2,
+          "buff_id": 40,
+          "buff_name": "背水之战",
+          "buff_desc": "小队总血量每降低[1%]，小队忍者造成伤害提升[1%]。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 2549,
+          "row": 25,
+          "col": 49,
+          "level": 4,
+          "buff_id": 41,
+          "buff_name": "体术吸收",
+          "buff_desc": "己方小队忍者获得[30%]体术吸血。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 2726,
+          "row": 27,
+          "col": 26,
+          "level": 5,
+          "buff_id": 37,
+          "buff_name": "驱散失效",
+          "buff_desc": "敌方忍者的[不良状态]无法被驱散。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 3109,
+          "row": 31,
+          "col": 9,
+          "level": 1,
+          "buff_id": 22,
+          "buff_name": "必杀绝技",
+          "buff_desc": "战斗开始时，己方小队忍者恢复[200]必杀值。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 3325,
+          "row": 33,
+          "col": 25,
+          "level": 3,
+          "buff_id": 26,
+          "buff_name": "不良免疫",
+          "buff_desc": "战斗开始时，己方小队忍者免疫[不良状态]，持续[1]回合。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 3432,
+          "row": 34,
+          "col": 32,
+          "level": 4,
+          "buff_id": 42,
+          "buff_name": "忍术吸收",
+          "buff_desc": "己方小队忍者获得[30%]忍术吸血。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 3649,
+          "row": 36,
+          "col": 49,
+          "level": 5,
+          "buff_id": 43,
+          "buff_name": "混乱之术",
+          "buff_desc": "战斗开始时，对敌方随机[2]体忍者造成[混乱]。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 3714,
+          "row": 37,
+          "col": 14,
+          "level": 1,
+          "buff_id": 23,
+          "buff_name": "治疗心得",
+          "buff_desc": "己方小队忍者治疗量提高[100%]。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4122,
+          "row": 41,
+          "col": 22,
+          "level": 3,
+          "buff_id": 30,
+          "buff_name": "奥义延迟",
+          "buff_desc": "敌方忍者奥义进场冷却[+1]。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 4138,
+          "row": 41,
+          "col": 38,
+          "level": 3,
+          "buff_id": 31,
+          "buff_name": "护盾加成",
+          "buff_desc": "己方小队拥有[护盾]的忍者伤害提升[60%]。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 4214,
+          "row": 42,
+          "col": 14,
+          "level": 1,
+          "buff_id": 24,
+          "buff_name": "召集之力",
+          "buff_desc": "己方小队[召唤物]造成的伤害提升[300%]。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4633,
+          "row": 46,
+          "col": 33,
+          "level": 3,
+          "buff_id": 32,
+          "buff_name": "奥义充能",
+          "buff_desc": "战斗开始时，己方小队忍者[奥义]进场冷却清零。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 4953,
+          "row": 49,
+          "col": 53,
+          "level": 6,
+          "buff_id": 44,
+          "buff_name": "秽土转生",
+          "buff_desc": "己方小队忍者战败后，次回合以[30%]血量复活。",
+          "buff_rounds": null,
+          "base_exp": 60
+        }
+      ],
+      "training_grounds": [
+        {
+          "grid_id": 629,
+          "row": 6,
+          "col": 29,
+          "level": 5
+        },
+        {
+          "grid_id": 2205,
+          "row": 22,
+          "col": 5,
+          "level": 2
+        },
+        {
+          "grid_id": 3348,
+          "row": 33,
+          "col": 48,
+          "level": 5
+        }
+      ],
+      "merchants": {
+        "count": 40,
+        "exchange_cost_conquest_points": 1000,
+        "trade_exp": 30,
+        "coordinates": [
+          910,
+          1121,
+          1334,
+          1413,
+          1611,
+          1641,
+          1915,
+          2011,
+          2107,
+          2118,
+          2323,
+          2409,
+          2506,
+          2514,
+          2618,
+          2639,
+          2710,
+          2929,
+          3007,
+          3017,
+          3211,
+          3221,
+          3244,
+          3516,
+          3712,
+          3724,
+          3738,
+          3751,
+          3845,
+          4116,
+          4126,
+          4133,
+          4141,
+          4212,
+          4336,
+          4528,
+          4736,
+          4841,
+          5429,
+          5634
+        ]
+      },
+      "stone_tablets": {
+        "count": 60,
+        "occupy_food_cost": 100,
+        "coordinates": [
+          1109,
+          1113,
+          1310,
+          1315,
+          1319,
+          1514,
+          1607,
+          1616,
+          1709,
+          1806,
+          1847,
+          1913,
+          2109,
+          2212,
+          2250,
+          2307,
+          2516,
+          2531,
+          2535,
+          2621,
+          2712,
+          2742,
+          2747,
+          2818,
+          2933,
+          3041,
+          3213,
+          3219,
+          3308,
+          3317,
+          3420,
+          3429,
+          3441,
+          3513,
+          3609,
+          3727,
+          3734,
+          3817,
+          3910,
+          3914,
+          3919,
+          3923,
+          3928,
+          3944,
+          4036,
+          4120,
+          4246,
+          4324,
+          4327,
+          4339,
+          4342,
+          4421,
+          4431,
+          4535,
+          4731,
+          4827,
+          4933,
+          4939,
+          5132,
+          5426
+        ]
+      },
+      "map_registration": {
+        "reference_image": "Map28_HD_transparent.png",
+        "width": 6820,
+        "height": 5407,
+        "x0": 76.0,
+        "y0": 48.0,
+        "dx": 113.0,
+        "dy": 88.0,
+        "stagger": 43.0,
+        "tile_count": 1510,
+        "type_counts": {
+          "101": 58,
+          "201": 1287,
+          "202": 7,
+          "203": 18,
+          "302": 40,
+          "303": 60,
+          "304": 6,
+          "305": 16,
+          "306": 15,
+          "901": 3
+        }
+      }
+    },
+    "S25": {
+      "season_info": {
+        "season_id": 25,
+        "map_id": 29,
+        "theme": "忍界远征队-S25（一乐拉面）",
+        "exclusive_ninja": "手打",
+        "expedition_costume": "赛季限定",
+        "ornament_sets": [
+          "玄猫",
+          "幽冥"
+        ],
+        "begin_time": "2026/9/11 5:00",
+        "end_time": "2026/12/17 5:00",
+        "playable_days": 97,
+        "rank_id": 110,
+        "linked_activities": {
+          "draw": 210011,
+          "shop": 210012,
+          "rank": 210013,
+          "exchange": 210015,
+          "task": 210016
+        }
+      },
+      "opening_state": {
+        "start_grid": null,
+        "start_grid_status": "SERVER_DYNAMIC_DEFAULT_CANDIDATE",
+        "start_grid_default_candidate": 5733,
+        "day1_sample_route": [],
+        "starting_actions": 6,
+        "daily_action_recovery": 6,
+        "max_action_storage": 18,
+        "daily_team_reconfigure": 1,
+        "starting_scrolls": 1,
+        "max_scrolls_per_season": 3,
+        "daily_base_food_day1": 800,
+        "starting_food_scenarios": {
+          "Lv1_0Buy": 800,
+          "Mid_Buy": 3200,
+          "Lv190_Max": 6800
+        }
+      },
+      "movement_and_battle_costs": {
+        "unoccupied_move_food": 50,
+        "owned_path_food_per_step": 10,
+        "bagua_food_reduction_percent": 20,
+        "post_bagua_unoccupied_move_food": 40,
+        "post_bagua_owned_path_food_per_step": 8,
+        "ordinary_battle_food_by_level": {
+          "1": 100,
+          "2": 110,
+          "3": 120,
+          "4": 130,
+          "5": 140,
+          "6": 150
+        },
+        "special_tile_food_costs": {
+          "202_boss": 200,
+          "203_trial": 100,
+          "302_merchant": 0,
+          "303_tablet": 100,
+          "304_watchtower": 100,
+          "305_teleport": 0,
+          "306_camp": 0,
+          "901_training": 0
+        },
+        "evidence_status": "MOVE_AND_BAGUA_CLIENT_BINARY_VERIFIED_3_84_114_BATTLE_FOOD_SERVER_CANDIDATE"
+      },
+      "exp_and_progression": {
+        "exp_per_level": 100,
+        "team_unlock_levels": {
+          "1": 1,
+          "2": 20,
+          "3": 60
+        },
+        "weekly_exp_cap": 500,
+        "ordinary_base_exp_by_level": {
+          "1": 35,
+          "2": 40,
+          "3": 45,
+          "4": 50,
+          "5": 55,
+          "6": 60
+        },
+        "merchant_trade_exp": 30,
+        "ornament_tile_base_exp": 35,
+        "training_first_clear_exp": 520,
+        "boss_base_exp_by_tier": {
+          "BOSS1": 300,
+          "BOSS2": 500,
+          "BOSS3": 1000
+        },
+        "war_merit_exp_bonus_percent": 40,
+        "war_merit_client_formula": "num + floor(num * buffEffectNum / 100)",
+        "advanced_level_clamp": "Lv>200 clamped to Lv200 (foodDaily=1600, patrolGridCount=15, teamCount=3)",
+        "supply_tower_food_reduction_percent": 40,
+        "supply_tower_announcement_conflict_percent": null
+      },
+      "bosses": [
+        {
+          "grid_id": 623,
+          "row": 6,
+          "col": 23,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610006,
+          "reward_pool_id": 71000377,
+          "custom_battle_id": 1509232
+        },
+        {
+          "grid_id": 838,
+          "row": 8,
+          "col": 38,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610007,
+          "reward_pool_id": 71000377,
+          "custom_battle_id": 1509233
+        },
+        {
+          "grid_id": 1313,
+          "row": 13,
+          "col": 13,
+          "level": 3,
+          "tier": "BOSS1",
+          "base_exp": 300,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": 20610008,
+          "reward_pool_id": 71000377,
+          "custom_battle_id": 1509234
+        },
+        {
+          "grid_id": 2051,
+          "row": 20,
+          "col": 51,
+          "level": 5,
+          "tier": "BOSS2",
+          "base_exp": 500,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": null,
+          "reward_pool_id": 71000378,
+          "custom_battle_id": 1509235
+        },
+        {
+          "grid_id": 2324,
+          "row": 23,
+          "col": 24,
+          "level": 5,
+          "tier": "BOSS2",
+          "base_exp": 500,
+          "food_cost": 200,
+          "drops_teleport_scroll": false,
+          "badge_id": null,
+          "reward_pool_id": 71000378,
+          "custom_battle_id": 1509236
+        },
+        {
+          "grid_id": 2345,
+          "row": 23,
+          "col": 45,
+          "level": 6,
+          "tier": "BOSS3",
+          "base_exp": 1000,
+          "food_cost": 200,
+          "drops_teleport_scroll": true,
+          "badge_id": null,
+          "reward_pool_id": 71000379,
+          "custom_battle_id": 1509237
+        },
+        {
+          "grid_id": 3240,
+          "row": 32,
+          "col": 40,
+          "level": 6,
+          "tier": "BOSS3",
+          "base_exp": 1000,
+          "food_cost": 200,
+          "drops_teleport_scroll": true,
+          "badge_id": null,
+          "reward_pool_id": 71000379,
+          "custom_battle_id": 1509238
+        }
+      ],
+      "watchtowers": [
+        {
+          "grid_id": 3317,
+          "row": 33,
+          "col": 17,
+          "tower_id": 137,
+          "level": 3,
+          "strategic_buff": null,
+          "steps": null,
+          "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+          "effect_value": "战略增益为服务器动态下发 (WatchtowerResult); 可在适配器/模拟器中覆盖",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            3215,
+            3315,
+            3415,
+            3216,
+            3316,
+            3217,
+            3417,
+            3218,
+            3318,
+            3219,
+            3319,
+            3419
+          ],
+          "excluded_grids": {},
+          "base_exp": 45,
+          "status": "TOWER_GRIDIDS_CLIENT_BINARY_VERIFIED_3_84_114_STRATEGIC_GAIN_SERVER_DYNAMIC"
+        },
+        {
+          "grid_id": 3830,
+          "row": 38,
+          "col": 30,
+          "tower_id": 138,
+          "level": 3,
+          "strategic_buff": null,
+          "steps": null,
+          "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+          "effect_value": "战略增益为服务器动态下发 (WatchtowerResult); 可在适配器/模拟器中覆盖",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            3728,
+            3828,
+            3928,
+            3829,
+            3929,
+            3730,
+            3930,
+            3831,
+            3931,
+            3732,
+            3832
+          ],
+          "excluded_grids": {
+            "3932": 302
+          },
+          "base_exp": 45,
+          "status": "TOWER_GRIDIDS_CLIENT_BINARY_VERIFIED_3_84_114_STRATEGIC_GAIN_SERVER_DYNAMIC"
+        },
+        {
+          "grid_id": 4537,
+          "row": 45,
+          "col": 37,
+          "tower_id": 135,
+          "level": 2,
+          "strategic_buff": null,
+          "steps": null,
+          "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+          "effect_value": "战略增益为服务器动态下发 (WatchtowerResult); 可在适配器/模拟器中覆盖",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            4435,
+            4535,
+            4635,
+            4436,
+            4536,
+            4437,
+            4637,
+            4438,
+            4538,
+            4439,
+            4539,
+            4639
+          ],
+          "excluded_grids": {},
+          "base_exp": 40,
+          "status": "TOWER_GRIDIDS_CLIENT_BINARY_VERIFIED_3_84_114_STRATEGIC_GAIN_SERVER_DYNAMIC"
+        },
+        {
+          "grid_id": 4822,
+          "row": 48,
+          "col": 22,
+          "tower_id": 136,
+          "level": 2,
+          "strategic_buff": null,
+          "steps": null,
+          "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+          "effect_value": "战略增益为服务器动态下发 (WatchtowerResult); 可在适配器/模拟器中覆盖",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            4720,
+            4820,
+            4920,
+            4821,
+            4921,
+            4722,
+            4922,
+            4823,
+            4923,
+            4724,
+            4824,
+            4924
+          ],
+          "excluded_grids": {},
+          "base_exp": 40,
+          "status": "TOWER_GRIDIDS_CLIENT_BINARY_VERIFIED_3_84_114_STRATEGIC_GAIN_SERVER_DYNAMIC"
+        },
+        {
+          "grid_id": 5045,
+          "row": 50,
+          "col": 45,
+          "tower_id": 133,
+          "level": 1,
+          "strategic_buff": null,
+          "steps": null,
+          "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+          "effect_value": "战略增益为服务器动态下发 (WatchtowerResult); 可在适配器/模拟器中覆盖",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            5043,
+            5143,
+            4944,
+            5044,
+            4945,
+            5145,
+            4946,
+            5046,
+            5047
+          ],
+          "excluded_grids": {
+            "4943": 101,
+            "4947": 302,
+            "5147": "MISSING"
+          },
+          "base_exp": 35,
+          "status": "TOWER_GRIDIDS_CLIENT_BINARY_VERIFIED_3_84_114_STRATEGIC_GAIN_SERVER_DYNAMIC"
+        },
+        {
+          "grid_id": 5536,
+          "row": 55,
+          "col": 36,
+          "tower_id": 134,
+          "level": 1,
+          "strategic_buff": null,
+          "steps": null,
+          "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+          "effect_value": "战略增益为服务器动态下发 (WatchtowerResult); 可在适配器/模拟器中覆盖",
+          "combat_debuff_id": 21,
+          "combat_debuff_effect": "照射范围内敌方体/忍/防/抗 -50%",
+          "illuminated_grids": [
+            5434,
+            5534,
+            5634,
+            5535,
+            5635,
+            5436,
+            5636,
+            5537,
+            5637,
+            5438,
+            5538
+          ],
+          "excluded_grids": {
+            "5638": "MISSING"
+          },
+          "base_exp": 35,
+          "status": "TOWER_GRIDIDS_CLIENT_BINARY_VERIFIED_3_84_114_STRATEGIC_GAIN_SERVER_DYNAMIC"
+        }
+      ],
+      "badges": {
+        "bagua_8": {
+          "effect": "移动与挑战粮草消耗 -20%",
+          "tiles": [
+            {
+              "grid_id": 623,
+              "row": 6,
+              "col": 23,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610006,
+              "name": "艮",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 838,
+              "row": 8,
+              "col": 38,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610007,
+              "name": "震",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 1313,
+              "row": 13,
+              "col": 13,
+              "tile_type": 202,
+              "level": 3,
+              "badge_id": 20610008,
+              "name": "巽",
+              "base_exp": 300
+            },
+            {
+              "grid_id": 2414,
+              "row": 24,
+              "col": 14,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610001,
+              "name": "离",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 3234,
+              "row": 32,
+              "col": 34,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610002,
+              "name": "坤",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 3520,
+              "row": 35,
+              "col": 20,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610003,
+              "name": "兑",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 4110,
+              "row": 41,
+              "col": 10,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610004,
+              "name": "乾",
+              "base_exp": 45
+            },
+            {
+              "grid_id": 4139,
+              "row": 41,
+              "col": 39,
+              "tile_type": 201,
+              "level": 3,
+              "badge_id": 20610005,
+              "name": "坎",
+              "base_exp": 45
+            }
+          ]
+        },
+        "akatsuki_4": {
+          "effect": "首领挑战伤害 +50%",
+          "tiles": [
+            {
+              "grid_id": 2745,
+              "row": 27,
+              "col": 45,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610201,
+              "name": "白",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 2938,
+              "row": 29,
+              "col": 38,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610202,
+              "name": "朱",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 3121,
+              "row": 31,
+              "col": 21,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610203,
+              "name": "青",
+              "base_exp": 50
+            },
+            {
+              "grid_id": 4327,
+              "row": 43,
+              "col": 27,
+              "tile_type": 201,
+              "level": 4,
+              "badge_id": 20610204,
+              "name": "玄",
+              "base_exp": 50
+            }
+          ]
+        },
+        "konoha_3": {
+          "effect": "征伐积分 +10%",
+          "tiles": [
+            {
+              "grid_id": 3154,
+              "row": 31,
+              "col": 54,
+              "tile_type": 201,
+              "level": 2,
+              "badge_id": 20610102,
+              "name": "奈良",
+              "base_exp": 40
+            },
+            {
+              "grid_id": 4912,
+              "row": 49,
+              "col": 12,
+              "tile_type": 201,
+              "level": 2,
+              "badge_id": 20610103,
+              "name": "山中",
+              "base_exp": 40
+            },
+            {
+              "grid_id": 5433,
+              "row": 54,
+              "col": 33,
+              "tile_type": 201,
+              "level": 1,
+              "badge_id": 20610101,
+              "name": "秋道",
+              "base_exp": 35
+            }
+          ]
+        }
+      },
+      "camps": {
+        "count": 15,
+        "net_action_gain_on_occupy": 1,
+        "coordinates": [
+          930,
+          1439,
+          1944,
+          2236,
+          2256,
+          2419,
+          2532,
+          2626,
+          2848,
+          3746,
+          3751,
+          3808,
+          3841,
+          4915,
+          5138
+        ],
+        "stages": [
+          {
+            "stage": 1,
+            "from": "2026-09-11 05:00",
+            "to_exclusive": "2026-09-25 05:00",
+            "camp_food": 300,
+            "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE",
+            "pool": 70111601
+          },
+          {
+            "stage": 2,
+            "from": "2026-09-25 05:00",
+            "to_exclusive": "2026-10-05 05:00",
+            "camp_food": 250,
+            "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE",
+            "pool": 70111602
+          },
+          {
+            "stage": 3,
+            "from": "2026-10-05 05:00",
+            "to_exclusive": "2026-10-23 05:00",
+            "camp_food": 200,
+            "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE",
+            "pool": 70111603
+          },
+          {
+            "stage": 4,
+            "from": "2026-10-23 05:00",
+            "to_exclusive": "2026-11-13 05:00",
+            "camp_food": 150,
+            "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE",
+            "pool": 70111604
+          },
+          {
+            "stage": 5,
+            "from": "2026-11-13 05:00",
+            "to_exclusive": "2026-12-17 05:00",
+            "camp_food": 100,
+            "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE",
+            "pool": 70111605
+          }
+        ],
+        "fallback_pool": 70111600
+      },
+      "teleports": {
+        "pair_count": 5,
+        "endpoint_count": 10,
+        "pairs": [
+          [
+            527,
+            3844
+          ],
+          [
+            742,
+            3655
+          ],
+          [
+            920,
+            4043
+          ],
+          [
+            2107,
+            5217
+          ],
+          [
+            3705,
+            3806
+          ]
+        ]
+      },
+      "ornaments": [
+        {
+          "grid_id": 4551,
+          "row": 45,
+          "col": 51,
+          "level": 1,
+          "item_id": 21410016,
+          "name": "幽冥徽章",
+          "reward_pool_id": 71000373,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4748,
+          "row": 47,
+          "col": 48,
+          "level": 1,
+          "item_id": 21410015,
+          "name": "幽冥腰带",
+          "reward_pool_id": 71000372,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 4948,
+          "row": 49,
+          "col": 48,
+          "level": 1,
+          "item_id": 21410014,
+          "name": "幽冥戒指",
+          "reward_pool_id": 71000371,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5046,
+          "row": 50,
+          "col": 46,
+          "level": 1,
+          "item_id": 21410013,
+          "name": "幽冥手镯",
+          "reward_pool_id": 71000370,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5144,
+          "row": 51,
+          "col": 44,
+          "level": 1,
+          "item_id": 21410012,
+          "name": "幽冥项链",
+          "reward_pool_id": 71000369,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5336,
+          "row": 53,
+          "col": 36,
+          "level": 1,
+          "item_id": 21400013,
+          "name": "玄猫手镯",
+          "reward_pool_id": 71000364,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5343,
+          "row": 53,
+          "col": 43,
+          "level": 1,
+          "item_id": 21410011,
+          "name": "幽冥耳环",
+          "reward_pool_id": 71000368,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5434,
+          "row": 54,
+          "col": 34,
+          "level": 1,
+          "item_id": 21400014,
+          "name": "玄猫戒指",
+          "reward_pool_id": 71000365,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5438,
+          "row": 54,
+          "col": 38,
+          "level": 1,
+          "item_id": 21400012,
+          "name": "玄猫项链",
+          "reward_pool_id": 71000363,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5440,
+          "row": 54,
+          "col": 40,
+          "level": 1,
+          "item_id": 21400011,
+          "name": "玄猫耳环",
+          "reward_pool_id": 71000362,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5531,
+          "row": 55,
+          "col": 31,
+          "level": 1,
+          "item_id": 21400015,
+          "name": "玄猫腰带",
+          "reward_pool_id": 71000366,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5627,
+          "row": 56,
+          "col": 27,
+          "level": 1,
+          "item_id": 21400016,
+          "name": "玄猫徽章",
+          "reward_pool_id": 71000367,
+          "base_exp": 35
+        }
+      ],
+      "trials": [
+        {
+          "grid_id": 1529,
+          "row": 15,
+          "col": 29,
+          "level": 3,
+          "buff_id": 26,
+          "buff_name": "不良免疫",
+          "buff_desc": "战斗开始时，己方小队忍者免疫[不良状态]，持续[1]回合。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 1619,
+          "row": 16,
+          "col": 19,
+          "level": 3,
+          "buff_id": 30,
+          "buff_name": "奥义延迟",
+          "buff_desc": "敌方忍者奥义进场冷却[+1]。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 1935,
+          "row": 19,
+          "col": 35,
+          "level": 5,
+          "buff_id": 36,
+          "buff_name": "精力充沛",
+          "buff_desc": "回合开始时，己方小队恢复[100]查克拉。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 2327,
+          "row": 23,
+          "col": 27,
+          "level": 5,
+          "buff_id": 37,
+          "buff_name": "驱散失效",
+          "buff_desc": "敌方忍者的[不良状态]无法被驱散。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 2636,
+          "row": 26,
+          "col": 36,
+          "level": 4,
+          "buff_id": 33,
+          "buff_name": "定身之术",
+          "buff_desc": "战斗开始时，对敌方随机2体忍者造成[定身]。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 2653,
+          "row": 26,
+          "col": 53,
+          "level": 6,
+          "buff_id": 44,
+          "buff_name": "秽土转生",
+          "buff_desc": "己方小队忍者战败后，次回合以[30%]血量复活。",
+          "buff_rounds": null,
+          "base_exp": 60
+        },
+        {
+          "grid_id": 2828,
+          "row": 28,
+          "col": 28,
+          "level": 4,
+          "buff_id": 41,
+          "buff_name": "体术吸收",
+          "buff_desc": "己方小队忍者获得[30%]体术吸血。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 2917,
+          "row": 29,
+          "col": 17,
+          "level": 5,
+          "buff_id": 43,
+          "buff_name": "混乱之术",
+          "buff_desc": "战斗开始时，对敌方随机[2]体忍者造成[混乱]。",
+          "buff_rounds": null,
+          "base_exp": 55
+        },
+        {
+          "grid_id": 3343,
+          "row": 33,
+          "col": 43,
+          "level": 4,
+          "buff_id": 42,
+          "buff_name": "忍术吸收",
+          "buff_desc": "己方小队忍者获得[30%]忍术吸血。",
+          "buff_rounds": null,
+          "base_exp": 50
+        },
+        {
+          "grid_id": 3736,
+          "row": 37,
+          "col": 36,
+          "level": 3,
+          "buff_id": 31,
+          "buff_name": "护盾加成",
+          "buff_desc": "己方小队拥有[护盾]的忍者伤害提升[60%]。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 4024,
+          "row": 40,
+          "col": 24,
+          "level": 3,
+          "buff_id": 32,
+          "buff_name": "奥义充能",
+          "buff_desc": "战斗开始时，己方小队忍者[奥义]进场冷却清零。",
+          "buff_rounds": null,
+          "base_exp": 45
+        },
+        {
+          "grid_id": 4349,
+          "row": 43,
+          "col": 49,
+          "level": 2,
+          "buff_id": 29,
+          "buff_name": "查克拉充盈",
+          "buff_desc": "战斗开始时，己方小队恢复[40]查克拉。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 4443,
+          "row": 44,
+          "col": 43,
+          "level": 2,
+          "buff_id": 25,
+          "buff_name": "追打技巧",
+          "buff_desc": "己方小队忍者[追打]次数[+1]。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 5026,
+          "row": 50,
+          "col": 26,
+          "level": 2,
+          "buff_id": 27,
+          "buff_name": "尾兽之力",
+          "buff_desc": "己方小队忍者尾兽技能条件上限[-1]。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 5032,
+          "row": 50,
+          "col": 32,
+          "level": 2,
+          "buff_id": 40,
+          "buff_name": "背水之战",
+          "buff_desc": "小队总血量每降低[1%]，小队忍者造成伤害提升[1%]。",
+          "buff_rounds": null,
+          "base_exp": 40
+        },
+        {
+          "grid_id": 5141,
+          "row": 51,
+          "col": 41,
+          "level": 1,
+          "buff_id": 22,
+          "buff_name": "必杀绝技",
+          "buff_desc": "战斗开始时，己方小队忍者恢复[200]必杀值。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5525,
+          "row": 55,
+          "col": 25,
+          "level": 1,
+          "buff_id": 23,
+          "buff_name": "治疗心得",
+          "buff_desc": "己方小队忍者治疗量提高[100%]。",
+          "buff_rounds": null,
+          "base_exp": 35
+        },
+        {
+          "grid_id": 5731,
+          "row": 57,
+          "col": 31,
+          "level": 1,
+          "buff_id": 24,
+          "buff_name": "召集之力",
+          "buff_desc": "己方小队[召唤物]造成的伤害提升[300%]。",
+          "buff_rounds": null,
+          "base_exp": 35
+        }
+      ],
+      "training_grounds": [
+        {
+          "grid_id": 2139,
+          "row": 21,
+          "col": 39,
+          "level": 5
+        },
+        {
+          "grid_id": 2249,
+          "row": 22,
+          "col": 49,
+          "level": 5
+        },
+        {
+          "grid_id": 4744,
+          "row": 47,
+          "col": 44,
+          "level": 2
+        }
+      ],
+      "merchants": {
+        "count": 40,
+        "exchange_cost_conquest_points": 1000,
+        "trade_exp": 30,
+        "coordinates": [
+          1322,
+          1434,
+          1747,
+          1822,
+          2032,
+          2211,
+          2621,
+          2853,
+          3155,
+          3305,
+          3529,
+          3550,
+          3640,
+          3932,
+          3937,
+          3954,
+          4017,
+          4045,
+          4049,
+          4340,
+          4413,
+          4428,
+          4433,
+          4520,
+          4545,
+          4549,
+          4710,
+          4730,
+          4825,
+          4835,
+          4840,
+          4918,
+          4947,
+          5114,
+          5121,
+          5320,
+          5326,
+          5529,
+          5623,
+          5633
+        ]
+      },
+      "stone_tablets": {
+        "count": 60,
+        "occupy_food_cost": 100,
+        "coordinates": [
+          629,
+          1026,
+          1040,
+          1142,
+          1416,
+          1526,
+          1811,
+          2027,
+          2430,
+          2442,
+          2610,
+          2716,
+          2805,
+          2820,
+          2850,
+          2923,
+          3010,
+          3041,
+          3125,
+          3129,
+          3325,
+          3352,
+          3439,
+          3513,
+          3532,
+          3616,
+          3743,
+          3748,
+          3911,
+          3951,
+          4021,
+          4034,
+          4105,
+          4132,
+          4142,
+          4152,
+          4218,
+          4236,
+          4246,
+          4321,
+          4410,
+          4531,
+          4541,
+          4547,
+          4614,
+          4650,
+          4732,
+          4746,
+          4937,
+          5016,
+          5119,
+          5124,
+          5129,
+          5146,
+          5234,
+          5317,
+          5330,
+          5339,
+          5521,
+          5729
+        ]
+      },
+      "map_registration": {
+        "reference_image": "Map29_HD_transparent.png",
+        "width": 6820,
+        "height": 5407,
+        "x0": 29,
+        "y0": 18,
+        "dx": 113,
+        "dy": 88,
+        "stagger": 43,
+        "tile_count": 1701,
+        "type_counts": {
+          "101_barrier": 75,
+          "201_normal_battle": 1467,
+          "202_boss": 7,
+          "203_trial": 18,
+          "302_merchant": 40,
+          "303_tablet": 60,
+          "304_watchtower": 6,
+          "305_teleport": 10,
+          "306_camp": 15,
+          "901_experience_ground": 3
+        }
+      }
+    }
+  }
+}

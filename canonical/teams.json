@@ -1,0 +1,115 @@
+{
+ "_meta": {
+  "description": "Multi-team system and state ownership",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_RULE273",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=273 '远征小队'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_SEASONCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiSeasonConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiSeasonConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiSeasonConfig.json"
+   },
+   {
+    "source_id": "SRC_LEVELCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiLevelConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiLevelConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiLevelConfig.json"
+   },
+   {
+    "source_id": "SRC_PROTO_ENSEI",
+    "status": "CONFIRMED_PROTOCOL",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_bytes",
+    "container": "TextAsset 'client_ninkai_ensei.proto' (serialized FileDescriptorSet)",
+    "extracted_to": "extracted/proto/client_ninkai_ensei.protobin"
+   }
+  ]
+ },
+ "max_teams": 3,
+ "unlock_levels": [
+  {
+   "team_index": 0,
+   "unlock_level": 1,
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "team_index": 1,
+   "unlock_level": 20,
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "team_index": 2,
+   "unlock_level": 60,
+   "evidence": "CONFIRMED_TEXT"
+  }
+ ],
+ "unlock_levels_cross_check": "NinkaiEnseiLevelConfig teamCount changes at level 20 (1->2) and level 60 (2->3), matching RuleConfig 273.",
+ "ninjas_per_team": 8,
+ "ninjas_per_team_evidence": "CONFIRMED_TEXT",
+ "daily_reconfigure_times": 1,
+ "new_team_spawn": "the tile the currently selected team occupies at the instant of unlock",
+ "new_team_spawn_evidence": "USER_CONFIRMED",
+ "new_team_spawn_source": "SRC_V10",
+ "new_team_spawn_actions": 6,
+ "new_team_spawn_note": "RuleConfig 273 only says 'near the previous team'. v10 sharpens it to the selectedTeam's exact tile, and notes the consequence: because weekly-task EXP is claimed on demand, the player controls when the level-up fires and therefore where the new team spawns.",
+ "state_ownership": {
+  "GLOBAL": [
+   "grid_bitset (occupied tiles)",
+   "expedition warrant level",
+   "warrant EXP",
+   "food (粮草, item 20600002)",
+   "conquest points",
+   "badges",
+   "patrol flags",
+   "occupy_count",
+   "teleport scroll count",
+   "season free-move times"
+  ],
+  "TEAM": [
+   "cur_grid (position)",
+   "action_times",
+   "camp_times",
+   "camp_end_time",
+   "dispose_times",
+   "buffs (trial gains)",
+   "gains (watchtower gains)",
+   "target_path",
+   "ninjas",
+   "combat_power"
+  ],
+  "TILE": [
+   "occupied flag",
+   "residual enemy HP (NinkaiEnsei.Grid.ninjas)",
+   "历练 history_max_score / already_battle_times"
+  ],
+  "SEASON": [
+   "season_id",
+   "map_id",
+   "begin/end time",
+   "badge themes"
+  ],
+  "SERVER_DYNAMIC": [
+   "move_cost",
+   "occupy_cost",
+   "camp reward pool id",
+   "watchtower gain identity",
+   "历练 score thresholds",
+   "extra boss dungeon list",
+   "assist records"
+  ]
+ },
+ "state_ownership_evidence": "field placement in naruto.NinkaiEnsei vs naruto.EnseiTeam (client_ninkai_ensei.proto)",
+ "state_ownership_status": "CONFIRMED_PROTOCOL"
+}

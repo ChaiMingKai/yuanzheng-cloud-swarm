@@ -1,0 +1,268 @@
+[
+  {
+    "grid_id": 931,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000305,
+    "args": [
+      105211,
+      200000
+    ],
+    "name": "紫藤戒指",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 935,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000303,
+    "args": [
+      105216,
+      200000
+    ],
+    "name": "紫藤项链",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 937,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000302,
+    "args": [
+      105844,
+      200000
+    ],
+    "name": "紫藤耳环",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 946,
+    "type": 202,
+    "level": 6,
+    "reward_id": 71000319,
+    "args": [
+      1509219,
+      0
+    ],
+    "name": "BOSS3",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 1000,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1033,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000304,
+    "args": [
+      105199,
+      200000
+    ],
+    "name": "紫藤手镯",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1129,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000306,
+    "args": [
+      105136,
+      200000
+    ],
+    "name": "紫藤腰带",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1137,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000308,
+    "args": [
+      105842,
+      200000
+    ],
+    "name": "冰霜耳环",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1227,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000307,
+    "args": [
+      105189,
+      200000
+    ],
+    "name": "紫藤徽章",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1337,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000309,
+    "args": [
+      105841,
+      200000
+    ],
+    "name": "冰霜项链",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1435,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000310,
+    "args": [
+      105122,
+      200000
+    ],
+    "name": "冰霜手镯",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1529,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000313,
+    "args": [
+      105137,
+      200000
+    ],
+    "name": "冰霜徽章",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1531,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000312,
+    "args": [
+      105164,
+      200000
+    ],
+    "name": "冰霜腰带",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 1533,
+    "type": 201,
+    "level": 1,
+    "reward_id": 71000311,
+    "args": [
+      105125,
+      200000
+    ],
+    "name": "冰霜戒指",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 35,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 2417,
+    "type": 202,
+    "level": 3,
+    "reward_id": 71000317,
+    "args": [
+      1509214,
+      0
+    ],
+    "name": "BOSS1",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 300,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 3744,
+    "type": 202,
+    "level": 3,
+    "reward_id": 71000317,
+    "args": [
+      1509215,
+      0
+    ],
+    "name": "BOSS1",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 300,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 4052,
+    "type": 202,
+    "level": 5,
+    "reward_id": 71000318,
+    "args": [
+      1509217,
+      0
+    ],
+    "name": "BOSS2",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 500,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 4426,
+    "type": 202,
+    "level": 3,
+    "reward_id": 71000317,
+    "args": [
+      1509216,
+      0
+    ],
+    "name": "BOSS1",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 300,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 5009,
+    "type": 202,
+    "level": 5,
+    "reward_id": 71000318,
+    "args": [
+      1509218,
+      0
+    ],
+    "name": "BOSS2",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 500,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  },
+  {
+    "grid_id": 5539,
+    "type": 202,
+    "level": 6,
+    "reward_id": 71000319,
+    "args": [
+      1509220,
+      0
+    ],
+    "name": "BOSS3",
+    "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+    "pool_pass_exp": 1000,
+    "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+  }
+]

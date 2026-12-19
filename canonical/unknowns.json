@@ -1,0 +1,2249 @@
+{
+ "_meta": {
+  "description": "Registry of unresolved facts after the v10 reconciliation",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_V10",
+    "status": "MULTI_SOURCE_SUPPORTED",
+    "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+    "container": "user-supplied consolidated rules handoff, 2026-08-18, v10 (边界条件收敛版)",
+    "note": "Supersedes the CP0 rule snapshot where the two disagree. Individual facts carry their own evidence class inside the document (VIDEO_CONFIRMED / SCREENSHOT_CONFIRMED / USER_CONFIRMED / HIGH_CONFIDENCE / UNKNOWN); this entry records the carrier only.",
+    "extracted_to": "reports/V10_RECONCILIATION.md"
+   },
+   {
+    "source_id": "SRC_USER_FACTS",
+    "status": "USER_CONFIRMED",
+    "raw_file": "USER_CONFIRMED_FACTS.md",
+    "container": "facts supplied directly by the user from gameplay observation"
+   },
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   }
+  ],
+  "severity_scale": [
+   "CRITICAL",
+   "HIGH",
+   "MEDIUM",
+   "LOW",
+   "COSMETIC"
+  ]
+ },
+ "reconciled_with": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+ "count": 2,
+ "by_severity": {
+  "CRITICAL": 2
+ },
+ "unknowns": [
+  {
+   "id": "UNK-SWIFT-ZERO-ACTION",
+   "severity": "CRITICAL",
+   "description": "With raw Action = 0 but 迅疾 (swift) counts remaining, can the server still initiate and complete a first-time occupation?",
+   "why_unresolved": "v10 closes the effect (a successful occupation consumes no Action while swift is active) but explicitly leaves the zero-Action *initiation* boundary open. It is a server-side admission check.",
+   "evidence_searched": "v10 sections 13, 17.1, 33.C; client Lua gates nothing locally; NinkaiEnseiGameOperate operate=4 carries no action field",
+   "server_side_likelihood": "HIGH",
+   "impact": "Directly sets how many occupations a day can contain, which is the binding constraint on a 0-purchase route.",
+   "manual_verification": "MV-1",
+   "affects": [
+    "action budget",
+    "day boundary planning"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "SUPPORTS",
+    "finding": "The client never gates a move or an occupation on action_times. The only client-side action check is the auto-sweep launcher, and it counts 迅疾 as spendable actions: actionRemain = single_team.action_times, then for every gain with gain_type == 1, actionRemain = actionRemain + gain.remaining_steps (source comment 可以0消耗走路), and only actionRemain <= 0 is rejected. So with raw actions 0 and swift remaining, the client itself considers the team able to act.",
+    "sources": [
+     "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:117-130 (onTargetSweepBtnClick)",
+     "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:444-455 (onConfirmClick checks food only, never actions)",
+     "extracted/schemas/expedition_protocol.proto.txt ProtoNinkaiEnseiGameOperateRequest { operate, dst_grid, answer, path, step, section_id, use_free_move } - no action field"
+    ],
+    "counter_evidence": "RuleConfig id 273 【行动次数】 states 当小队拥有的行动次数耗尽时，当前小队将无法再触发远征中的战斗、遭遇. That is the base rule and it does not mention 迅疾, so it cannot decide whether swift raises the admission check or only skips the decrement.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR - the admission check runs server side; operate=4 carries no action field."
+   },
+   "client_evidence_2026_08_19_v12": {
+    "blocker": "P0-3",
+    "title": "迅疾 with raw action_times = 0",
+    "status": "STRONG_CLIENT_EVIDENCE",
+    "server_note": "SERVER_AUTHORITATIVE on the final admission",
+    "summary": "Every client-side gate that exists treats 迅疾 as spendable action budget, and no gate anywhere tests raw action_times on its own. The one true operation gate found — the auto-march launcher, which decides whether the operation can start at all and how many grids may be taken — computes `actionRemain = action_times + sum(remaining_steps of gains with gain_type == 1)` and rejects only when that TOTAL is <= 0.",
+    "gates_examined": [
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:113-131 (onTargetSweepBtnClick)",
+      "kind": "operation gate — rejects before any request is sent",
+      "test": "actionRemain = action_times; for gains with gain_type==1: actionRemain += remaining_steps  (source comment 可以0消耗走路); if actionRemain <= 0 then showTip('小队挑战次数不足'); return",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:154-160",
+      "kind": "capacity gate — how many grids the operation may advance",
+      "test": "forwardGridMaxTimes = count of unowned tiles on the path, then math.min(forwardGridMaxTimes, actionRemain)  -- the SAME swift-inclusive total",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:446-455 (onConfirmClick, the 前往 button on a single tile)",
+      "kind": "request-sending gate for a manual move + challenge",
+      "test": "only `Model.getEnseiItemNum(ITEM_FOOD) < TotalCost` — Food. Actions are never consulted.",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiSelectGrid.lua:50,92",
+      "kind": "button enable/disable on the map",
+      "test": "grid.move_cost.id > 0 or a team stands on the tile — server reachability, not actions",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiTargetSweepDialog.lua:onAddForwardClick",
+      "kind": "UI clamp inside the dialog",
+      "test": "`if inputValGroup[2] == ActionTimes then showTip('小队剩余行动次数不足')` — ActionTimes here is data[2], which the launcher passed as the swift-inclusive actionRemain, not the raw count",
+      "uses_raw_action_times_alone": false
+     }
+    ],
+    "separate_raw_check_found": false,
+    "counter_evidence": "RuleConfig 273 【行动次数】 says 当小队拥有的行动次数耗尽时，当前小队将无法再触发远征中的战斗、遭遇. That is the base rule text and it never mentions 迅疾, so on its own it cannot distinguish 'swift raises the budget' from 'swift skips the decrement'. The client's own arithmetic resolves it in favour of the former.",
+    "protocol_note": "ProtoNinkaiEnseiGameOperateRequest carries { operate, dst_grid, answer, path, step, section_id, use_free_move } — no action field — so the server re-derives the check and has the final word.",
+    "conclusion_for_solver": "model raw Action 0 with 迅疾 remaining as ABLE to start and complete an occupation, and keep it flagged so a single in-game counter-observation can flip it."
+   },
+   "v12_blocker": "P0-3",
+   "v12_status": "STRONG_CLIENT_EVIDENCE"
+  },
+  {
+   "id": "UNK-TELEPORT-STATE-TRANSITION",
+   "severity": "CRITICAL",
+   "description": "Exact state transition of a fixed teleport pair: does occupying the first endpoint cost an Action and a strategic-buff count; does the auto-activated remote endpoint grant its own Rank EXP and count as a full occupation; do later pure teleports cost anything.",
+   "why_unresolved": "v10 confirms one endpoint activates the pair and reports an observed Occupied +2, but the Action / buff / EXP accounting is not closed.",
+   "evidence_searched": "v10 sections 9.5, 11, 17.3, 33.A/C; NinkaiEnseiTeleportDialog.lua; NinkaiEnseiGridSummaryConfig type 305 (food 0, '使用传送点不消耗行动次数')",
+   "server_side_likelihood": "HIGH",
+   "impact": "8 pairs / 16 tiles, and the observed Occupied +2 implies a free tile whose EXP accounting changes route value.",
+   "manual_verification": "MV-2",
+   "affects": [
+    "occupied count",
+    "Rank EXP",
+    "action budget",
+    "strategic buff counts"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "The traversal is issued as an OCCUPY, not a move. Selecting a teleport tile runs moveToTargetGrid (operate=3) and then triggerTeleport, which opens NinkaiEnseiTeleportDialog; confirming there calls attackGrid(SourceGrid, -1) = operate=4 on the endpoint the team already stands on, and the client then focuses the paired grid. First activation and later jumps therefore go through the same opcode as occupying a battle tile, which is why the action question cannot be answered from the opcode alone.",
+    "sources": [
+     "extracted/lua/common_lua_res/NinkaiEnseiMapView.lua:673-707 (getGridChallengeCallback: type 305 -> triggerTeleport), :809-812",
+     "extracted/lua/common_lua_res/NinkaiEnseiTeleportDialog.lua:139-149 (onForwardBtnClick)",
+     "extracted/lua/common_lua_core/NinkaiEnseiController.lua:155-175 (attackGrid -> operate 4)",
+     "extracted/config_json/NinkaiEnseiGridSummaryConfig.json type 305",
+     "extracted/config_json/RuleConfig.json id 270 【远征遭遇】"
+    ],
+    "closed_parts": "food cost 0 and 使用传送点不消耗行动次数 are CONFIRMED_TEXT in NinkaiEnseiGridSummaryConfig type 305; RuleConfig 270 confirms 首次到达地图传送地块可激活2个一组的传送点.",
+    "open_parts": "whether the FIRST activation decrements an action or a strategic-buff count, and whether the auto-activated remote endpoint pays its own Rank EXP or enters the patrol candidate set.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR - occupy_cost and the occupied bitset both arrive from the server in the operate=4 response."
+   },
+   "client_evidence_2026_08_19_v12": {
+    "blocker": "P0-4",
+    "title": "fixed teleport first activation and the suspected buff decrement",
+    "status": "SERVER_ONLY",
+    "summary": "The client contributes nothing to either question. A teleport is issued as operate=4 — the same opcode as occupying a battle tile — on the endpoint the team already stands on, and every consequence arrives as a wholesale replacement of the client's state from the response.",
+    "d1_first_activation": {
+     "chain": [
+      "NinkaiEnseiMapView.getGridChallengeCallback: tile type 305 -> triggerTeleport",
+      "moveToTargetGrid sends operate=3 first if the team is not already on the tile",
+      "triggerTeleport -> NinkaiEnseiTeleportDialog(gridId, cfg.args[1], map, cb)",
+      "NinkaiEnseiTeleportDialog.onForwardBtnClick:139-149 -> NinkaiEnseiController.attackGrid(SourceGrid, -1) = operate=4 on the SOURCE tile",
+      "response -> NinkaiEnseiModel.setData(rsp.client_ninkai_ensei); the client then only calls MapContainer:FocusGrid(DestGrid)"
+     ],
+     "state_delta_visibility": "none. NinkaiEnseiModel.updateGrid takes a whole grid_bitset and replaces it; updateTeam:423-465 replaces team['single_team'] wholesale with the server message. The client cannot tell which of {occupied, activated, patrol-eligible, Rank EXP granted, Action charged, buff charged} changed — it just re-renders.",
+     "warning": "do NOT read meaning into the opcode name. operate=4 is used for battle tiles, quiz tiles, merchants, towers, camps and teleports alike; it is 'resolve the thing on this tile', not 'occupy'.",
+     "what_is_known_from_text": "NinkaiEnseiGridSummaryConfig type 305: food 0, 到达后直接占领, 使用传送点不消耗行动次数. RuleConfig 270: 首次到达地图传送地块可激活2个一组的传送点."
+    },
+    "d2_buff_decrement": {
+     "verdict": "SERVER_ONLY — no client logic exists to investigate",
+     "proof": "gains[].remaining_steps appears in exactly two places in all 3019 extracted Lua modules: NinkaiEnseiMapTeamItem.lua:125 reads it to widen the action budget, and NinkaiEnseiMapTeamOnGrid.lua:132 prints it as 'N步'. There is no assignment, no decrement, and no generic movement-completion hook that touches it. The count the player sees is whatever naruto.EnseiTeam.Gain.remaining_steps held in the last response.",
+     "consequence": "the user's observation that a fixed teleport sometimes 'eats' a buff count can neither be confirmed nor refuted from the client, and no amount of further grepping will change that. It has to be measured in game: read remaining_steps immediately before and after a teleport.",
+     "stop": true
+    },
+    "open_for_solver": [
+     "does first activation charge an Action?",
+     "does first activation charge a strategic-buff count?",
+     "does the auto-activated remote endpoint pay its own Rank EXP?",
+     "does the remote endpoint enter the patrol candidate set?",
+     "do later pure teleports charge anything?"
+    ]
+   },
+   "v12_blocker": "P0-4",
+   "v12_status": "SERVER_ONLY"
+  }
+ ],
+ "disproved_by_live_server_2026_11_27": [
+  {
+   "id": "UNK-GRID-JUMP-PATH-LENGTH",
+   "was": "MEDIUM",
+   "status": "DISPROVED_BY_LIVE_SERVER",
+   "date": "2026-11-27",
+   "resolution": "VOID / DISPROVED. 12 zero-cost live server queries on S25 (Map 29, food=3362, occupied=855) proved 100% that cross-unoccupied GRID_JUMP does not exist. The live server strictly routes over the owned-territory connected graph OWN_TERRITORY_MOVE (40 + 8*k_owned under Bagua; NinkaiEnseiMapPath A* over grid_bitset): 2547->2845 (d_norm=4)=80 > 2547->2843 (d_norm=5)=72; 2131->2129 (d_norm=2, 1 unoccupied tile between)=80 (+32f north detour); 2131->2427=96; 2131->2326=104; 2131->2647 (16 edges)=160 (40+8*15); interior non-frontier 2328 and cross-component Comp0->Comp1 showed magnifying glass with no move cost. The historical 200-food video sample was simply a 20-step pure OWN_TERRITORY_MOVE (40+8*20=200). Do NOT reopen.",
+   "evidence": "LIVE_SERVER_ZERO_COST_QUERY_12_SAMPLES"
+  },
+  {
+   "id": "UNK-GRID-JUMP-ACTION-COST",
+   "was": "MEDIUM",
+   "status": "DISPROVED_BY_LIVE_SERVER",
+   "date": "2026-11-27",
+   "resolution": "VOID / DISPROVED. Cross-unoccupied GRID_JUMP does not exist on the live server (12-sample S25 Map 29 proof, 2026-11-27); removed from rules_engine and canonical. Do NOT reopen.",
+   "evidence": "LIVE_SERVER_ZERO_COST_QUERY_12_SAMPLES"
+  },
+  {
+   "id": "UNK-GRID-JUMP-TRANSITION",
+   "was": "CRITICAL",
+   "status": "DISPROVED_BY_LIVE_SERVER",
+   "date": "2026-11-27",
+   "resolution": "VOID / DISPROVED. Supersedes v15/v16/v38 GRID_JUMP records: live server only has pure owned-territory OWN_TERRITORY_MOVE. Do NOT reopen.",
+   "evidence": "LIVE_SERVER_ZERO_COST_QUERY_12_SAMPLES"
+  }
+ ],
+ "closed_by_v10": [
+  {
+   "id": "UNK-FOOD-BATTLE-LEVEL",
+   "was": "CRITICAL",
+   "resolution": "normal battle challenge cost Lv1..Lv6 = 100/110/120/130/140/150",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "7, 33.A"
+  },
+  {
+   "id": "UNK-START-TILE",
+   "was": "CRITICAL",
+   "resolution": "Team 1 starts on grid 4615 = (46,15) with 6 actions; that tile is the only initially occupied tile",
+   "evidence": "USER_CONFIRMED",
+   "v10_section": "3, 33.A",
+   "crosscheck": "4615 exists on map 28 at row 46 col 15 and is a walkable type-201 tile"
+  },
+  {
+   "id": "UNK-INITIAL-EXP",
+   "was": "HIGH",
+   "resolution": "natural start is Lv1 with EXP 0/100, not EXP 1. The older USER_CONFIRMED 'EXP = 1' record is explicitly retracted by v10 after frame-level review.",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "3, 21, 33.A",
+   "supersedes": "USER_CONFIRMED_FACTS.md fact 8"
+  },
+  {
+   "id": "UNK-EXP-OVERFLOW",
+   "was": "CRITICAL",
+   "resolution": "overflow is preserved; level = floor(total_exp/100) + 1, so Lv20 and Lv60 sit at 1900 and 5900 cumulative natural EXP",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "2, 4"
+  },
+  {
+   "id": "UNK-ACTION-LILIAN",
+   "was": "CRITICAL",
+   "resolution": "历练 can be challenged with 0 actions, costs no food, is repeatable, and grants Rank EXP only on the first clear of a node (full score 10000 -> base 520, 728 with 战勋)",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "9.3, 30.B, 31.2",
+   "residual": "the partial-score table remains open as UNK-TRAINING-SCORE-TABLE"
+  },
+  {
+   "id": "UNK-CAMP-FOOD",
+   "was": "HIGH",
+   "resolution": "camp gives a NET +1 action and stage-dependent food (300/250/200/150/100 across five dated stages), once per camp",
+   "evidence": "SCREENSHOT_CONFIRMED",
+   "v10_section": "9.6",
+   "crosscheck": "client reward pools 70111601..70111605 carry exactly those five amounts"
+  },
+  {
+   "id": "UNK-WEEKLY-EXP-CAP",
+   "was": "HIGH",
+   "resolution": "the weekly warrant-EXP cap is 500",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "5",
+   "residual": "the per-week claimable chunk set remains open as UNK-WEEKLY-CHUNKS"
+  },
+  {
+   "id": "UNK-NEWTEAM-SPAWN",
+   "was": "MEDIUM",
+   "resolution": "a newly unlocked team spawns on the tile the selected team occupies at the instant of unlock, with 6 actions",
+   "evidence": "USER_CONFIRMED",
+   "v10_section": "4"
+  },
+  {
+   "id": "UNK-PATROL-REWARD-SCALE",
+   "was": "MEDIUM",
+   "resolution": "patrol pays per patrolled tile by that tile's level: 200/210/220/230/240/250, over the highest-level occupied tiles, 5 tiles at Lv1-9 rising to 15 at Lv100+",
+   "evidence": "CONFIRMED_CONFIG",
+   "v10_section": "18",
+   "crosscheck": "NinkaiEnseiGridLevelConfig -> reward pools 79992180..79992185 carry exactly 200/210/220/230/240/250 conquest points. This also upgrades v10's Lv4=230 from linear inference to config-confirmed."
+  },
+  {
+   "id": "UNK-FOOD-TRIAL-BOSS-CROSSCHECK",
+   "was": "HIGH",
+   "resolution": "八卦 (8 badges) reduces Move (50->40, 10->8) and Challenge (-20%); 兵粮 reduces Challenge only (-40%); the two are ADDITIVE for a -60% total, verified on a Lv5 tile at 140 -> 56",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "9.2, 13, 33.A",
+   "residual": "non-integer rounding remains open as UNK-ROUNDING"
+  },
+  {
+   "id": "UNK-WATCHTOWER-GAIN",
+   "was": "MEDIUM",
+   "resolution": "the gain is one of three strategic buffs - 迅疾 (occupations cost no Action), 兵粮 (challenge -40%), 战勋 (Rank EXP +40%) - scoped to the occupying TEAM, with duration set by tower level: Lv1=5, Lv2=8, Lv3=10 successful occupations",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "13, 32",
+   "residual": "which grid carries which buff is now UNK-TOWER-GRID-OFFSET; 战勋's full scope is UNK-WAR-MERIT-SCOPE"
+  },
+  {
+   "id": "UNK-LILIAN-SCORE",
+   "was": "MEDIUM",
+   "resolution": "full score 10000 on a first clear pays base 520 Rank EXP (728 with 战勋), and Training Score and Rank EXP are separate fields",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "30.B, 31.2",
+   "residual": "partial scores remain open as UNK-TRAINING-SCORE-TABLE"
+  },
+  {
+   "id": "UNK-TELEPORT-MOVEMENT",
+   "was": "MEDIUM",
+   "resolution": "folded into the broader UNK-TELEPORT-STATE-TRANSITION, which v10 raises to a top-priority boundary",
+   "evidence": "UNKNOWN",
+   "v10_section": "17.3"
+  },
+  {
+   "id": "UNK-ACTION-TELEPORT-FIRST",
+   "was": "HIGH",
+   "resolution": "camp side closed (net +1 action, one-time). Teleport side folded into UNK-TELEPORT-STATE-TRANSITION.",
+   "evidence": "VIDEO_CONFIRMED",
+   "v10_section": "9.6, 17.3"
+  }
+ ],
+ "closed_count": 14,
+ "closed_by_v11": [
+  {
+   "id": "UNK-TOWER-GRID-OFFSET",
+   "was": "HIGH",
+   "resolution": "the live 详细信息 -> 瞭望塔 -> 所在地块 list confirms the six real towers as 3831(Lv3), 2427(Lv3), 2708(Lv2), 2215(Lv2), 3511(Lv1), 2915(Lv1) - exactly the six type-304 tiles the client config already carried. The reconciliation hypothesis (a one-row transcription offset in the older video-recovered grids) is confirmed, and 3411/2115/2608/3731/2815 are formally retracted.",
+   "evidence": "USER_CONFIRMED",
+   "v11_section": "34.A",
+   "residual": "which tower grants which strategic buff is now UNK-TOWER-STRATEGIC-BUFF-MAP"
+  },
+  {
+   "id": "UNK-SIXTH-TOWER",
+   "was": "MEDIUM",
+   "resolution": "there is no unlocated sixth tower - all six grids and levels are confirmed. Only its strategic buff is still unknown.",
+   "evidence": "USER_CONFIRMED",
+   "v11_section": "34.A",
+   "residual": "UNK-TOWER-STRATEGIC-BUFF-MAP"
+  }
+ ],
+ "closed_by_v11_records": [
+  {
+   "id": "UNK-TOWER-GRID-OFFSET",
+   "severity": "HIGH",
+   "description": "The five watchtower grids quoted in v10 (3411, 2115, 2608, 3731, 2815) are all type-201 normal battle tiles in the extracted client config, not type-304 watchtowers. Which grid does each strategic buff actually belong to?",
+   "why_unresolved": "Reconciliation finding, not stated in v10. Adding 100 (one map row) to each reported grid lands on a real watchtower, and for T-A..T-D the resulting tower's level also matches the tower level v10 states - two independent tests agreeing. T-E fails the second test: 2815+100 = 2915 is a level-1 tower while v10 says level 3; the only unused level-3 tower is 2427.",
+   "evidence_searched": "NinkaiEnseiMapConfig type/level for all six type-304 tiles (2215 L2, 2427 L3, 2708 L2, 2915 L1, 3511 L1, 3831 L3); v10 sections 24, 33.B",
+   "server_side_likelihood": "NONE - this is a coordinate transcription question",
+   "impact": "Determines which tiles must be visited to obtain 迅疾 / 兵粮 / 战勋, i.e. the backbone of route planning.",
+   "manual_verification": "MV-4",
+   "affects": [
+    "strategic buff acquisition",
+    "route topology"
+   ],
+   "candidates": {
+    "T-A": {
+     "reported": 3411,
+     "resolved": 3511,
+     "tests_passed": [
+      "type-304",
+      "tower level 1"
+     ]
+    },
+    "T-B": {
+     "reported": 2115,
+     "resolved": 2215,
+     "tests_passed": [
+      "type-304",
+      "tower level 2"
+     ]
+    },
+    "T-C": {
+     "reported": 2608,
+     "resolved": 2708,
+     "tests_passed": [
+      "type-304",
+      "tower level 2"
+     ]
+    },
+    "T-D": {
+     "reported": 3731,
+     "resolved": 3831,
+     "tests_passed": [
+      "type-304",
+      "tower level 3"
+     ]
+    },
+    "T-E": {
+     "reported": 2815,
+     "candidate_by_row_offset": 2915,
+     "candidate_by_tower_level": 2427,
+     "conflict": "2915 is a level-1 tower, but v10 states level 3; 2427 is the only unused level-3 tower. The two rules disagree.",
+     "tests_passed": []
+    }
+   },
+   "client_evidence_2026_08_19": {
+    "finding_status": "CLOSED",
+    "finding": "Superseded by v11: the live 详细信息 -> 瞭望塔 -> 所在地块 list confirms the six real towers as 3831(Lv3), 2427(Lv3), 2708(Lv2), 2215(Lv2), 3511(Lv1), 2915(Lv1) - exactly the six type-304 tiles in NinkaiEnseiMapConfig. The older video-recovered grids 3411/2115/2608/3731/2815 are formally retracted. What remains is the buff mapping, tracked as UNK-TOWER-STRATEGIC-BUFF-MAP.",
+    "sources": [
+     "S24_Map28_Rules_V11 section 34.A (live 详细信息 list)",
+     "extracted/config_json/NinkaiEnseiMapConfig.json type 304 tiles on map 28"
+    ],
+    "server_note": "not server dependent - static map data, and the client agrees exactly."
+   }
+  },
+  {
+   "id": "UNK-SIXTH-TOWER",
+   "severity": "MEDIUM",
+   "description": "The strategic buff type, level and count of the sixth watchtower.",
+   "why_unresolved": "v10 recovered five of six; the sixth is not yet walked. Under the reconciliation in UNK-TOWER-GRID-OFFSET the unmapped towers are 2427 and 2915.",
+   "evidence_searched": "v10 sections 24 (T-F), 33.B",
+   "server_side_likelihood": "NONE - needs one in-game visit",
+   "impact": "One more buff source.",
+   "manual_verification": "MV-11",
+   "affects": [
+    "strategic buff acquisition"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "CLOSED",
+    "finding": "All six towers are now identified by grid and level; there is no unlocated sixth tower. Its strategic buff is part of UNK-TOWER-STRATEGIC-BUFF-MAP.",
+    "sources": [
+     "S24_Map28_Rules_V11 section 34.A",
+     "extracted/config_json/NinkaiEnseiMapConfig.json",
+     "canonical/watchtowers.json"
+    ],
+    "server_note": "not server dependent."
+   }
+  }
+ ],
+ "closed_by_v12": [
+  {
+   "id": "UNK-TOWER-STRATEGIC-BUFF-MAP",
+   "was": "HIGH",
+   "resolution": "all six towers mapped: 3511 Lv1 迅疾 5, 2915 Lv1 兵粮 5, 2215 Lv2 迅疾 8, 2708 Lv2 战勋 8, 2427 Lv3 兵粮 10, 3831 Lv3 战勋 10. Two towers per buff type. Every tower level agrees with NinkaiEnseiMapConfig.",
+   "evidence": "USER_CONFIRMED",
+   "v12_section": "35.C"
+  },
+  {
+   "id": "UNK-WAR-MERIT-SCOPE",
+   "was": "HIGH",
+   "resolution": "战勋 +40% applies to Rank EXP produced by map actions (ordinary tiles, Boss, 历练) and NOT to weekly task EXP. v12 35.F forbids re-opening the weekly question.",
+   "evidence": "USER_CONFIRMED",
+   "v12_section": "35.C"
+  },
+  {
+   "id": "UNK-ROUNDING",
+   "was": "MEDIUM",
+   "resolution": "ROUNDING_UNREACHABLE_UNDER_S24_MODEL. Every atomic Food cost is a multiple of 10 and every reachable multiplier is a multiple of 0.2, so no reachable calculation is fractional and the server rounding rule cannot change a value. Proven by exhaustive exact-rational enumeration.",
+   "evidence": "DERIVED_FROM_CONFIRMED_DATA",
+   "v12_section": "35.E P0-2",
+   "artifact": "reports/FOOD_ARITHMETIC_V12.json"
+  },
+  {
+   "id": "UNK-FLYING-RAIJIN-TRANSITION",
+   "was": "HIGH",
+   "resolution": "0 Food, 0 Action, 0 strategic-buff counts; repositions only; legal target is an unoccupied tile adjacent to at least one occupied tile; the Challenge / Occupy that follows is a separate transition.",
+   "evidence": "USER_CONFIRMED",
+   "v12_section": "35.D"
+  },
+  {
+   "id": "UNK-STARTING-FOOD",
+   "was": "MEDIUM",
+   "resolution": "the zero-purchase theoretical model uses 6800 = 800 daily base + 6000 season maximum from 种植小屋. Live-account snapshots of 800 / 3200 are claim-state observations, not alternative starts.",
+   "evidence": "MODEL_ASSUMPTION",
+   "v12_section": "35.A"
+  },
+  {
+   "id": "UNK-WEEKLY-CHUNKS",
+   "was": "HIGH",
+   "resolution": "frozen as a research target. The full 500 is reachable on day 1 of each cycle, claims are manual and deferrable, and only claim TIMING is modelled. Chunk size is a configurable modelling parameter, default 100.",
+   "evidence": "USER_CONFIRMED",
+   "v12_section": "35.B / 35.F"
+  },
+  {
+   "id": "UNK-TRAINING-SCORE-TABLE",
+   "was": "MEDIUM",
+   "resolution": "the ladder is 1000..8000 -> 30/30/50/50/80/80/100/100, base total 520, and 728 with 战勋. Matches the eight 远征-历练之地N分 reward pools found in the client.",
+   "evidence": "USER_CONFIRMED",
+   "v12_section": "35.C"
+  },
+  {
+   "id": "UNK-MERCHANT-REFRESH",
+   "was": "MEDIUM",
+   "resolution": "frozen: not a blocker unless a Solver sensitivity result shows it moves the optimum.",
+   "evidence": "FROZEN_BY_SCOPE",
+   "v12_section": "35.F"
+  },
+  {
+   "id": "UNK-SCORING-CUTOFF",
+   "was": "MEDIUM",
+   "resolution": "frozen: leaderboard mail time vs 05:00 close does not change the Rank-EXP-maximising route under the current objective.",
+   "evidence": "FROZEN_BY_SCOPE",
+   "v12_section": "35.F"
+  },
+  {
+   "id": "UNK-DAILY-ORDER",
+   "was": "LOW",
+   "resolution": "frozen: v12 35.B fixes the only ordering the Solver needs — the daily Food grant uses the level held at that 05:00 event, and EXP claimed later the same day affects only the next grant.",
+   "evidence": "FROZEN_BY_SCOPE",
+   "v12_section": "35.B / 35.F"
+  },
+  {
+   "id": "UNK-SPECIAL-OCCUPY-ACTION-BUFF",
+   "was": "HIGH",
+   "resolution": "merged. The Action side is settled by RuleConfig 273 (completing a battle or an encounter costs 1 Action) with the 使用传送点 / 使用营地 re-use exemptions; the strategic-buff decrement side is now tracked inside UNK-TELEPORT-STATE-TRANSITION, which is where the client evidence stops.",
+   "evidence": "CONFIRMED_TEXT",
+   "v12_section": "35.E P0-4"
+  }
+ ],
+ "closed_by_v12_records": [
+  {
+   "id": "UNK-FLYING-RAIJIN-TRANSITION",
+   "severity": "HIGH",
+   "description": "Flying Raijin (时空间传送): Action cost, strategic-buff count cost, and the complete set of legal / forbidden targets.",
+   "why_unresolved": "v10 closes food = 0, max 3 per season, cancellable confirm dialog, and that Boss / fixed-teleport / unoccupied training tiles are reachable, and that arriving does not occupy or award EXP. The cost side and the forbidden-target boundary are open.",
+   "evidence_searched": "v10 sections 12, 17.2, 33.C; NinkaiEnseiController.timeSpaceDeliveryReq (operate=3 with use_free_move)",
+   "server_side_likelihood": "HIGH",
+   "impact": "3 scrolls per season, each potentially worth a long reposition.",
+   "manual_verification": "MV-3",
+   "affects": [
+    "team position",
+    "action budget",
+    "strategic buff counts"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "Flying Raijin is the ordinary move request with one extra flag: timeSpaceDeliveryReq builds { operate = 3, dst_grid = gridId } and sets use_free_move = true. It is a MOVE, never an occupy, which is exactly why arriving neither occupies the target nor pays its Rank EXP. The client applies NO target-type filter: timeSpaceBtn is wired in awake() and is never hidden per grid type; the only local check is that the scroll count is > 0.",
+    "sources": [
+     "extracted/lua/common_lua_core/NinkaiEnseiController.lua:690-706 (timeSpaceDeliveryReq)",
+     "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:106-108, 601-624",
+     "extracted/schemas/expedition_protocol.proto.txt: ProtoNinkaiEnseiGameOperateRequest.use_free_move = 8; ClientNinkaiEnseiGrid.free_move_item_id = 10, season_free_times = 11; NinkaiEnsei.already_free_move_times = 15",
+     "extracted/config_json/RuleConfig.json id 270 【时空间传送&撤销操作】"
+    ],
+    "closed_parts": "RuleConfig 270 states 使用时空间传送将不消耗粮草移动至任意可前往的位置, 1 scroll at season start, extra scrolls from 6级地块首领, at most 3 per season. Remaining uses are read as an ordinary item count (CS.ItemUtil.GetItemOwnNum(free_move_item_id)); the cap arrives as season_free_times.",
+    "open_parts": "whether execution decrements an action or a strategic-buff count, and what 任意可前往的位置 actually excludes. The legal-target predicate is not in the client.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-WEEKLY-CHUNKS",
+   "severity": "HIGH",
+   "description": "The exact set of individually claimable weekly tasks and their EXP sizes, per week.",
+   "why_unresolved": "v10 proves the 500 cap, that claiming is manual and deferrable, and that both +100 and +200 single-task rewards exist. It explicitly warns against assuming every week can be split into 5 x 100.",
+   "evidence_searched": "v10 sections 5, 33.A; RuleConfig 275; ActivityConfig 210002",
+   "server_side_likelihood": "HIGH",
+   "impact": "Claim timing controls when Lv20 / Lv60 fire, and therefore where teams 2 and 3 spawn. Modelling it as a generic 'spend up to 500' would invent optionality.",
+   "manual_verification": "MV-5",
+   "affects": [
+    "team unlock timing",
+    "team spawn tile",
+    "weekly EXP"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "The weekly task list is activity 210002 (远征任务 / 远征周常任务, template 200205, window 2026-06-12 05:00 .. 2026-09-10 05:00), referenced from NinkaiEnseiSeasonConfig.enseiTaskActivityId for season 24. The client fetches it with RPC Activity200205 and renders task.chapter_list[1].section_list; the cap is displayed straight from the response as 远征队经验每周上限：{obtain_score}/{max_score}. Individual claims send operateType 2 with a section_id; a one-key button claims every OBTAINABLE section at once (operateType 100).",
+    "sources": [
+     "extracted/lua/common_lua_res/ExpeditionTaskDialog.lua:1-8, 43-72, 100-112, 147-168",
+     "extracted/config_json/ActivityConfig.json id 210002",
+     "extracted/config_json/NinkaiEnseiSeasonConfig.json seasonId 24 enseiTaskActivityId=210002",
+     "extracted/config_json/RuleConfig.json id 275 任务周经验上限"
+    ],
+    "closed_parts": "weekly reset is Monday 05:00 (奖励将在每周一凌晨5点重置, RuleConfig 275 每周一5点刷新任务和奖励); the cap is a real ceiling (达成周经验上限后，将无法继续完成远征任务); per-section claiming is real, so the delay-and-pick strategy is structurally possible.",
+    "open_parts": "the actual multiset of task rewards available in any given week. Nothing in TaskConfig or any other decoded config carries expedition weekly tasks paying item 20600000; the section list is built server side from template 200205.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR - do not model the week as 5x100; it must stay a per-week state read from the claimable set."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-WAR-MERIT-SCOPE",
+   "severity": "HIGH",
+   "description": "The complete set of Rank EXP sources that 战勋 (+40%) multiplies.",
+   "why_unresolved": "v10 closes Boss (300 -> 420) and training first clear (520 -> 728). Normal tiles, merchants, tablets, weekly-task EXP and patrol are not individually evidenced.",
+   "evidence_searched": "v10 sections 13, 30.C, 31; client applies a server-sent gain percentage to item 20600000 in NinkaiEnseiGridInfoDialog.lua but the value is server-side",
+   "server_side_likelihood": "HIGH",
+   "impact": "Decides whether the limited buff counts should be spent on bosses only or on any high-EXP tile.",
+   "manual_verification": "MV-6",
+   "affects": [
+    "Rank EXP",
+    "buff allocation"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "The client applies 战勋 to every reward entry whose item id is 20600000 (远征令状经验 / Rank EXP), in both reward paths it has: the per-tile reward preview in the grid dialog - which covers normal battles, bosses, merchants, tablets, trials and camps alike - and the 历练 section reward item. Both use the identical expression and multiple 战勋 gains add: buffEffectNum = sum(gain_value for gain_type == 3); shown = num + math.floor(num * (buffEffectNum / 100)). That reproduces the measured 历练 sample exactly: 520 + floor(520*40/100) = 728.",
+    "sources": [
+     "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:210-221",
+     "extracted/lua/common_lua_res/LiLianRewardItem.lua:60-72",
+     "extracted/config_json/RewardPoolConfig.json (item 20600000 in every expedition pool)"
+    ],
+    "closed_parts": "战勋 is not boss-only: the client scales any tile reward-pool Rank EXP by it, and stacks multiple 战勋 gains additively.",
+    "open_parts": "whether weekly-task Rank EXP is also scaled. That EXP comes from the activity pipeline (Activity200205), which never passes through this code path, so the client neither previews nor scales it.",
+    "server_note": "the client formula is a PREVIEW; the server settles. It matched the one measured sample to the exact integer."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-ROUNDING",
+   "severity": "MEDIUM",
+   "description": "Server rounding when a cost modifier produces a non-integer result.",
+   "why_unresolved": "Every closed sample is an integer (140 x 0.4 = 56, 110 x 0.8 = 88, 120 x 0.8 = 96), so no sample discriminates floor / ceil / round.",
+   "evidence_searched": "v10 sections 9.2, 13, 33.A",
+   "server_side_likelihood": "HIGH",
+   "impact": "One food per action, compounded over a season.",
+   "manual_verification": "MV-7",
+   "affects": [
+    "food budget"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "For the 战勋 Rank EXP bonus the client floors the BONUS part only, not the total: shown = base + math.floor(base * pct/100). Both call sites use exactly that expression, so base 35 at +40% previews as 35 + floor(14.0) = 49 and base 45 at +40% as 45 + floor(18.0) = 63.",
+    "sources": [
+     "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:219",
+     "extracted/lua/common_lua_res/LiLianRewardItem.lua:71"
+    ],
+    "open_parts": "food-cost rounding. The client never computes move_cost or occupy_cost - both arrive as naruto.Item from the server in ClientNinkaiEnseiGrid (move_cost = 2, occupy_cost = 5) and the dialog only compares the total against the player's food. The 八卦/兵粮 percentage rounding therefore cannot be derived from the client at all.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR for costs; the EXP side is a client preview formula, not proof of the settlement formula."
+   },
+   "client_evidence_2026_08_19_v12": {
+    "blocker": "P0-2",
+    "title": "Food arithmetic and rounding",
+    "status": "CLOSED",
+    "resolution": "ROUNDING_UNREACHABLE_UNDER_S24_MODEL",
+    "summary": "Rounding cannot be observed in S24 because no reachable Food calculation is fractional. Every atomic cost is a multiple of 10 (0 / 10 / 50 / 100 / 110 / 120 / 130 / 140 / 150 / 200) and every reachable multiplier is a multiple of 0.2 (1.0, 0.8 with 八卦, 0.6 with 兵粮, 0.4 with both), so every product is a multiple of 2. Multi-grid moves are linear in the step count and inherit the property.",
+    "audit": "reports/FOOD_ARITHMETIC_V12.json, produced by tools.food_arithmetic_audit with exact rational arithmetic (no floating point)",
+    "coverage": "normal battle Lv1-6, Boss, Tower, Trial, Slate, Merchant, Camp, fixed teleport, Training, single- and multi-grid Move including the unoccupied final step, x 4 modifier combinations, plus 484 enumerated multi-grid move forms",
+    "jump_included": "yes — a Jump is a move, and a move is 10k (+50) with the 八卦 forms 8k (+40); k was enumerated to 120 steps, beyond any route on a 60x60 map",
+    "wire_evidence": "independently, every Food value that crosses the wire is an integer field: naruto.Item.num (int32) for move_cost / occupy_cost and ProtoNinkaiComputeCostResponse.cost_value (int32) for the auto-march total",
+    "worked_check": "Lv5 normal tile with 八卦 + 兵粮: 140 x 0.4 = 56, matching the live sample exactly",
+    "consequence": "the Solver may use exact integer Food arithmetic. A server floor/ceil/round difference cannot change any reachable value, so it cannot change the optimum.",
+    "reopens_if": "a new modifier that is not a multiple of 0.2, or an atomic cost that is not a multiple of 10, enters the model. The audit is regenerated from canonical/ and asserted by tests, so such a change fails the suite rather than passing silently."
+   }
+  },
+  {
+   "id": "UNK-TRAINING-SCORE-TABLE",
+   "severity": "MEDIUM",
+   "description": "The 历练 score -> Rank EXP table below a full 10000, and whether a later higher score on the same node pays the difference.",
+   "why_unresolved": "v10 closes the full-score first clear (base 520, 728 with 战勋) and that a plain repeat grants nothing, but the partial-score table is unsampled.",
+   "evidence_searched": "v10 sections 9.3, 30.B, 31.2; GridNinkaiEnseiExprience.reward_lists is server-populated",
+   "server_side_likelihood": "HIGH",
+   "impact": "Three tiles; bounded but non-trivial EXP.",
+   "manual_verification": "MV-8",
+   "affects": [
+    "Rank EXP"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "v11_id": "UNK-TRAINING-REWARD-TABLE",
+    "finding": "The 历练之地 reward ladder is in the client. RewardConfig carries eight pools named 远征-历练之地{1000..8000}分 (70111261..70111268) and RewardPoolConfig gives each exactly one item 20600000 with counts 30 / 30 / 50 / 50 / 80 / 80 / 100 / 100. Those sum to 520 - precisely the observed full-score base - and 520 + floor(520*0.4) = 728 reproduces the 战勋 sample. Sections are claimed individually and once each: the server sends GridNinkaiEnseiExprience.reward_lists as { section_id, need_value, status, reward_id } with status 0/1/2 = not-claimable / claimable / already-claimed, and NinkaiEnsei.Grid.ExprienceInfo carries { rewards_bitset, history_max_score, already_battle_times } per grid.",
+    "sources": [
+     "extracted/config_json/RewardConfig.json pools 70111261..70111268",
+     "extracted/config_json/RewardPoolConfig.json (same pool ids)",
+     "extracted/schemas/expedition_protocol.proto.txt GridNinkaiEnseiExprience, NinkaiEnsei.Grid.ExprienceInfo",
+     "extracted/lua/common_lua_res/LiLianRewardItem.lua:36-50, 85-105",
+     "extracted/config_json/RuleConfig.json id 270 (历练之地 ... 会根据战斗表现获取最高分并获得对应奖励)"
+    ],
+    "closed_parts": "score thresholds 1000..8000 in steps of 1000; per-section Rank EXP 30/30/50/50/80/80/100/100; cumulative 520 at a score of 8000 or more.",
+    "open_parts": "REFINEMENT NEEDED IN THE RULE MODEL: because the claim state is a per-grid, per-section bitset gated on history_max_score, a repeat challenge that beats the previous best DOES pay the newly crossed sections. 'a repeat challenge gives nothing' is only true when the new score reaches no unclaimed threshold. Whether these eight pools are the ones season 24 references is also not provable statically - they carry no season tag and reward_id arrives per query.",
+    "server_note": "reward_id comes from the server per grid; the pool contents are config."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-MERCHANT-REFRESH",
+   "severity": "MEDIUM",
+   "description": "Merchant purchase limits, refresh, and whether a single merchant node can be traded with more than once.",
+   "why_unresolved": "v10 has strong evidence for one-time-per-node (the node disappears) but leaves limits and refresh explicitly open.",
+   "evidence_searched": "v10 sections 30.A, 31.1, 33.A",
+   "server_side_likelihood": "HIGH",
+   "impact": "40 merchant tiles and the conquest-point economy that feeds the +100 weekly task.",
+   "manual_verification": "MV-9",
+   "affects": [
+    "conquest points",
+    "Rank EXP",
+    "weekly tasks"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "DOES_NOT_RESOLVE",
+    "finding": "No refresh or repeat-purchase mechanism appears anywhere in the client. NinkaiEnseiSeasonConfig has campTimes and disposeTimes but no merchant counter; EnseiTeam carries camp_times and dispose_times and nothing merchant-shaped; ClientNinkaiEnseiGrid.Exchange is a plain { input_item_list, output_item } with no counter, cooldown or stock field.",
+    "sources": [
+     "extracted/config_json/NinkaiEnseiSeasonConfig.json",
+     "extracted/schemas/expedition_protocol.proto.txt EnseiTeam, ClientNinkaiEnseiGrid.Exchange",
+     "extracted/config_json/NinkaiEnseiGridSummaryConfig.json type 302 (与商人进行交易后占领; 使用1000点远征积分与商人交易，可获得当前赛季新增的随机白色远征饰品)",
+     "extracted/config_json/RuleConfig.json id 270 (远征商人 ... 不消耗粮草)"
+    ],
+    "searched_and_empty": "greps for merchantTimes / refresh / reset counters across all decoded configs and the whole expedition protocol returned nothing.",
+    "server_note": "absence of any counter field is consistent with, but does not prove, one-shot-per-node. CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-SCORING-CUTOFF",
+   "severity": "MEDIUM",
+   "description": "Whether Rank EXP stops counting at the 2026-09-09 22:00 reward-mail time or at the 2026-09-10 05:00 event close.",
+   "why_unresolved": "The leaderboard panel states only when rewards are mailed. v10 refuses to equate that with a scoring cutoff without direct wording.",
+   "evidence_searched": "v10 sections 16, 17.7; NinkaiEnseiSeasonConfig endTime",
+   "server_side_likelihood": "HIGH",
+   "impact": "Up to seven hours of play on the final day.",
+   "manual_verification": "MV-10",
+   "affects": [
+    "season horizon"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "DOES_NOT_RESOLVE",
+    "finding": "The client has one timestamp pair for the leaderboard and it is just the season window: activity 210005 远征排行榜 (template 200024) runs 2026-06-12 05:00 .. 2026-09-10 05:00, matching NinkaiEnseiSeasonConfig. RankAwardConfig holds only rank brackets and prizes - no settle, lock or mail timestamp - and rankId 102 has no row there at all.",
+    "sources": [
+     "extracted/config_json/ActivityConfig.json id 210005",
+     "extracted/config_json/NinkaiEnseiSeasonConfig.json seasonId 24 (rankId 102, enseiRankActivityId 210005)",
+     "extracted/config_json/RankAwardConfig.json",
+     "extracted/config_json/RuleConfig.json id 271 (远征令状在赛季结束后关闭，等级重置、经验清空，未领取奖励不可再领取)"
+    ],
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR - the 2026-09-09 22:00 mail time seen in game is not in client data, so it must not be equated with a scoring lock."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-STARTING-FOOD",
+   "severity": "MEDIUM",
+   "description": "The account's opening food total at season start.",
+   "why_unresolved": "Deliberately open. v10 observed 800, 3200 and 6800 on different accounts and forbids hard-coding a single value; it depends on purchase level and pre-season stockpiling.",
+   "evidence_searched": "v10 section 3",
+   "server_side_likelihood": "N/A - it is an account/scenario property",
+   "impact": "Shifts the whole early-game food budget.",
+   "manual_verification": "MV-12",
+   "affects": [
+    "food budget"
+   ],
+   "note": "Modelled as a required scenario input, not as an unknown constant.",
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "There is no starting-food constant anywhere in the client - not in NinkaiEnseiSeasonConfig, not in NinkaiEnseiLevelConfig (which carries only foodDaily per level), not in the protocol. Food is an ordinary account item. RuleConfig 270 does explain how accounts diverge on day 1: 根据远征令状等级，固定每日5点发放粮草（必须当日登录游戏才会发放）and 粮草在赛季内可无限累加，赛季结束后才会被清空 - the daily grant requires a login that day, and food never decays within a season.",
+    "sources": [
+     "extracted/config_json/RuleConfig.json id 270 【粮草】",
+     "extracted/config_json/NinkaiEnseiLevelConfig.json (foodDaily only)",
+     "extracted/schemas/expedition_protocol.proto.txt NinkaiEnsei.Pass { liangcao, login_days }, ClientNinkaiEnsei.debt { liangcao }"
+    ],
+    "open_parts": "the exact provenance of a specific account's day-1 total (800 vs 3200 vs 6800). Pass.liangcao points at a warrant/pass food source, but its value is server state.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR - starting food must stay a scenario input, never a hard-coded constant."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-DAILY-ORDER",
+   "severity": "LOW",
+   "description": "Relative order of the 05:00 daily operations (food grant, action reset, enemy-HP reset).",
+   "why_unresolved": "Entirely server-side; no client evidence in either source.",
+   "evidence_searched": "RuleConfig 270/273/274/287; v10 section 15",
+   "server_side_likelihood": "HIGH",
+   "impact": "Only matters for edge-case day-boundary optimisation.",
+   "manual_verification": "MV-13",
+   "affects": [
+    "day boundary"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "DOES_NOT_RESOLVE",
+    "finding": "The client holds the 05:00 times as display text only (RuleConfig 270/273/274 每日5点; ExpeditionTaskDialog 奖励将在每周一凌晨5点重置). No client scheduler orders the level read, the food grant, the action refill and the weekly refresh; the client re-reads whatever the server sends.",
+    "sources": [
+     "extracted/config_json/RuleConfig.json ids 270, 273, 274, 275",
+     "extracted/lua/common_lua_res/ExpeditionTaskDialog.lua:105-110"
+    ],
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-TOWER-STRATEGIC-BUFF-MAP",
+   "severity": "HIGH",
+   "description": "Which strategic buff (迅疾 / 兵粮 / 战勋), at which level and count, does each of the six real watchtowers grant?",
+   "why_unresolved": "The tower grids are settled; the mapping is not. The client holds no static table for it - the assignment arrives per grid query in ClientNinkaiEnseiGrid.watchtower_query_result.",
+   "evidence_searched": "NinkaiEnseiTowerConfig (only { id, gridIds, buffId }, buffId 21 on all 132 rows); every decoded config searched for 迅疾/兵粮/战勋; decompressed streams of all *ninkaiensei* bundles; expedition_protocol WatchtowerResult / EnseiTeam.Gain",
+   "server_side_likelihood": "CERTAIN - delivered per query, absent from static data",
+   "impact": "Determines which towers a route must visit and in what order; 迅疾 and 战勋 have very different route value.",
+   "manual_verification": "MV-4",
+   "affects": [
+    "strategic buff acquisition",
+    "route topology"
+   ],
+   "known": {
+    "gain_type_enumeration": {
+     "1": "迅疾",
+     "2": "兵粮",
+     "3": "战勋"
+    },
+    "video_supported": {
+     "3511": "Lv1 迅疾",
+     "2215": "Lv2 迅疾",
+     "2708": "Lv2 战勋",
+     "3831": "Lv3 战勋"
+    },
+    "candidate": {
+     "2427": "Lv3 兵粮 (high probability, not closed)"
+    },
+    "unknown": [
+     "2915"
+    ]
+   },
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "There is NO static tower -> strategic-buff table in the client, and that was checked exhaustively rather than assumed. NinkaiEnseiTowerConfig has exactly three fields - { id, gridIds[12], buffId } - and all 132 rows across every map carry buffId 21, the 敌方被削弱 combat debuff, which is a different system. Searching every decoded config for 迅疾/兵粮/战勋 returns only unrelated systems (the 兵粮丸 ration item and skills, the 忍界大战勋章 medal). The three names exist in the client ONLY as UI sprites, and that is what fixes the enumeration: gain_type 1 = 迅疾, 2 = 兵粮, 3 = 战勋. The per-tower assignment arrives at query time in ClientNinkaiEnseiGrid.watchtower_query_result = WatchtowerResult { gain_description, gain_name, gain_step_count, gain_value, gain_type }, which the grid dialog renders as 之后小队获得<gain_name>增益 with a BuffDetailButton showing gain_description.",
+    "sources": [
+     "extracted/config_json/NinkaiEnseiTowerConfig.json (132 rows, buffId 21 only)",
+     "extracted/config_json/NinkaiEnseiBuffConfig.json id 21 = 敌方被削弱 (体忍防抗 -50%)",
+     "ui/ui_ninkaienseimapview prefab NinkaiEnseiMapTeamOnGrid/NinjaProfileIcon/Buff/{1,2,3} -> Image.m_Sprite 迅疾 / 兵粮 / 战勋",
+     "extracted/lua/common_lua_res/NinkaiEnseiMapTeamOnGrid.lua:125-133",
+     "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:146, 175-182, 627",
+     "extracted/schemas/expedition_protocol.proto.txt ClientNinkaiEnseiGrid.watchtower_query_result = 16",
+     "negative search: decompressed streams of all 21 *ninkaiensei* bundles plus common_config_bytes contain no 接下来N次行动 strategic-buff tooltip text"
+    ],
+    "closed_parts": "the gain_type enumeration (1/2/3 = 迅疾/兵粮/战勋) and the separation of tower buffId 21 from the strategic buffs.",
+    "open_parts": "which of the six towers grants which strategic buff, in particular 2427 and 2915.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR - the mapping is delivered per grid query in watchtower_query_result and exists nowhere in static data, so it is closable only from the live game or from footage."
+   },
+   "client_evidence_2026_08_19_v12": null
+  },
+  {
+   "id": "UNK-SPECIAL-OCCUPY-ACTION-BUFF",
+   "severity": "HIGH",
+   "description": "The per-tile-type matrix of Action cost and strategic-buff decrement on a FIRST successful occupation: normal battle, boss, trial, badge, tower, camp, merchant, tablet, teleport endpoint, training ground.",
+   "why_unresolved": "The rule text gives the default (completing a battle or an encounter costs 1 action) and exempts only the RE-USE of teleports and camps. The buff-decrement side has no client implementation at all: the client displays gain.remaining_steps and never decrements it.",
+   "evidence_searched": "RuleConfig 270 / 273; NinkaiEnseiGridSummaryConfig types 305/306/901; NinkaiEnseiSeasonConfig (actionTimes 6, maxActionTimes 18); grep for any decrement of remaining_steps across extracted/lua",
+   "server_side_likelihood": "HIGH",
+   "impact": "Action is the binding daily constraint, and buff counts are the scarcest route resource.",
+   "manual_verification": "MV-14",
+   "affects": [
+    "action budget",
+    "strategic buff counts",
+    "route topology"
+   ],
+   "client_evidence_2026_08_19": {
+    "finding_status": "PARTIALLY_RESOLVED",
+    "finding": "The rule layer gives the default and two explicit exemptions. RuleConfig 270: 每个有效地块上都有战斗或遭遇，完成对应的战斗、遭遇即可占领地块. RuleConfig 273: 在远征中完成战斗、遭遇都会消耗行动次数 - so the default cost of a first occupation is 1 action for BOTH battle and encounter tiles. NinkaiEnseiGridSummaryConfig then exempts re-use, not first occupation: type 305 使用传送点不消耗行动次数 and type 306 使用营地不消耗行动次数. RuleConfig 273 also states camps may push a team ABOVE the daily cap (通过营地恢复的行动次数可超过6次上限).",
+    "sources": [
+     "extracted/config_json/RuleConfig.json ids 270, 273",
+     "extracted/config_json/NinkaiEnseiGridSummaryConfig.json types 305, 306, 901",
+     "extracted/config_json/NinkaiEnseiSeasonConfig.json seasonId 24 (actionTimes 6, maxActionTimes 18, campTimes 1, disposeTimes 1)"
+    ],
+    "open_parts": "the strategic-buff decrement matrix per tile type. No client code decrements gain.remaining_steps - the client only displays it - so which tile types consume a 迅疾/兵粮/战勋 count is entirely server side.",
+    "server_note": "CLIENT CANNOT FULLY PROVE SERVER BEHAVIOUR."
+   },
+   "client_evidence_2026_08_19_v12": null
+  }
+ ],
+ "v12_blockers": [
+  {
+   "id": "P0-1",
+   "unknown_id": "UNK-JUMP-TRANSITION",
+   "title": "Jump exact state transition",
+   "section": "35.E",
+   "question": "legal-target condition, Move-Food formula, 八卦 correction, whether Jump itself costs Action or a strategic-buff count, and whether the following Challenge is a separate transition"
+  },
+  {
+   "id": "P0-2",
+   "unknown_id": "UNK-ROUNDING",
+   "title": "Food arithmetic and rounding",
+   "section": "35.E",
+   "question": "enumerate every atomic Food cost plus Jump and the 八卦/兵粮 combinations; if no reachable state is fractional, rounding closes mathematically"
+  },
+  {
+   "id": "P0-3",
+   "unknown_id": "UNK-SWIFT-ZERO-ACTION",
+   "title": "迅疾 at raw Action = 0",
+   "section": "35.E",
+   "question": "does the real Challenge/Occupy gate test action_times + swift_remaining, or is there a separate raw action_times > 0 check"
+  },
+  {
+   "id": "P0-4",
+   "unknown_id": "UNK-TELEPORT-STATE-TRANSITION",
+   "title": "fixed teleport first activation and the suspected buff decrement",
+   "section": "35.E",
+   "question": "the exact A/B state delta on first activation, and whether a teleport consumes a strategic-buff count"
+  }
+ ],
+ "v12_blocker_status": {
+  "UNK-JUMP-TRANSITION": "SERVER_AUTHORITATIVE",
+  "UNK-ROUNDING": "CLOSED",
+  "UNK-SWIFT-ZERO-ACTION": "STRONG_CLIENT_EVIDENCE",
+  "UNK-TELEPORT-STATE-TRANSITION": "SERVER_ONLY"
+ },
+ "v12_frozen": [
+  {
+   "topic": "weekly 100/200 task composition and task-id catalogue",
+   "why": "only claim timing is modelled"
+  },
+  {
+   "topic": "tower coordinates / buff mapping / counts",
+   "why": "closed in 35.C"
+  },
+  {
+   "topic": "Flying legal-target catalogue and Action cost",
+   "why": "35.D is sufficient for the Solver"
+  },
+  {
+   "topic": "whether weekly EXP takes 战勋",
+   "why": "closed = no"
+  },
+  {
+   "topic": "undo-last-move, trial combat buffs, the 05:00 enemy reset",
+   "why": "do not change a win-everything Rank-EXP objective"
+  },
+  {
+   "topic": "patrol daily free count and per-level values",
+   "why": "known mechanic, not a blocker"
+  },
+  {
+   "topic": "why live accounts showed 800 / 3200 starting Food",
+   "why": "the model uses 6800"
+  },
+  {
+   "topic": "merchant refresh, leaderboard 22:00 vs 05:00",
+   "why": "frozen unless a Solver sensitivity result shows it moves the optimum"
+  }
+ ],
+ "v13_blockers": [
+  {
+   "id": "P0-1",
+   "unknown_id": "UNK-JUMP-TRANSITION",
+   "title": "Movement / Jump semantics",
+   "section": "36.E",
+   "status": "SERVER_AUTHORITATIVE",
+   "resolution": "MV-15",
+   "why": "it decides the graph's edges, Food, Action and whether intermediate Rank EXP is collected. Largest current blocker."
+  },
+  {
+   "id": "P0-2",
+   "unknown_id": "UNK-SWIFT-ZERO-ACTION",
+   "title": "迅疾 at raw Action = 0",
+   "section": "36.E",
+   "status": "STRONG_CLIENT_EVIDENCE",
+   "resolution": "a live server sample",
+   "why": "sets how many occupations a day can hold, the binding constraint of a 0-purchase route. Must stay an explicit policy parameter, never a SERVER_CONFIRMED fact."
+  },
+  {
+   "id": "P0-3",
+   "unknown_id": "UNK-TELEPORT-STATE-TRANSITION",
+   "title": "fixed teleport",
+   "section": "36.E",
+   "status": "SERVER_ONLY",
+   "resolution": "live / video evidence",
+   "why": "first-activation occupied state, remote-endpoint Rank EXP, frontier/patrol status and the suspected strategic-buff consumption. Further client grep has low value."
+  },
+  {
+   "id": "COND-1",
+   "unknown_id": "UNK-ROUNDING",
+   "title": "Food rounding",
+   "section": "36.E",
+   "status": "CLOSED_FOR_KNOWN_COSTS",
+   "resolution": "re-opens ONLY if a real Jump price uses a formula the v12 audit did not enumerate",
+   "why": "conditional, not a blocker."
+  }
+ ],
+ "v13_blocker_status": {
+  "UNK-JUMP-TRANSITION": "SERVER_AUTHORITATIVE",
+  "UNK-SWIFT-ZERO-ACTION": "STRONG_CLIENT_EVIDENCE",
+  "UNK-TELEPORT-STATE-TRANSITION": "SERVER_ONLY",
+  "UNK-ROUNDING": "CLOSED_FOR_KNOWN_COSTS"
+ },
+ "v13_frozen": [
+  {
+   "topic": "tower coordinates / buff mapping / counts",
+   "why": "closed in 36.B"
+  },
+  {
+   "topic": "战勋 weekly scope",
+   "why": "closed: weekly task EXP does not take 战勋"
+  },
+  {
+   "topic": "Flying legal-target catalogue and Action cost",
+   "why": "closed in 36.B"
+  },
+  {
+   "topic": "broad decompile sweeps already done in v12",
+   "why": "36.F forbids repeating them"
+  },
+  {
+   "topic": "combat strength, trial combat buffs",
+   "why": "out of a win-everything Rank-EXP objective"
+  },
+  {
+   "topic": "undo-last-move",
+   "why": "out of scope"
+  },
+  {
+   "topic": "the 05:00 enemy-state reset",
+   "why": "out of scope"
+  },
+  {
+   "topic": "weekly task ids",
+   "why": "the task identity is not the objective; only the denominations matter, and those are SERVER_ONLY"
+  }
+ ],
+ "v13_readiness": {
+  "ready": "READY_FOR_SOLVER_ARCHITECTURE",
+  "not_ready": "NOT_READY_FOR_FINAL_MOVEMENT_MODEL",
+  "section": "36.F",
+  "status": "USER_CONFIRMED",
+  "means": "state representation, event scheduling, dominance, upper bounds, transposition, weekly claim timing and new-team spawn may all be built now. The Jump / Move edge model may NOT be frozen, and no run may claim a theoretical S24 maximum.",
+  "forbidden": [
+   "a full 90-day brute-force DFS",
+   "hard-coding either Jump / Move interpretation",
+   "claiming Gap = 0 from a heuristic bound",
+   "re-running the v12 client grep sweep"
+  ]
+ },
+ "v13_client_evidence": {
+  "date": "2026-08-21",
+  "report": "reports/SOLVER_ARCHITECTURE_V13.md",
+  "scope": "the ONE narrow lookup v13 36.C permits (weekly reward denominations). 36.F forbids re-running the broad v12 sweep, so nothing else was searched.",
+  "findings": {
+   "UNK-WEEKLY-REWARD-ITEMS": {
+    "blocker": "INPUT-1",
+    "title": "weekly reward denomination multiset",
+    "status": "SERVER_ONLY",
+    "server_note": "SERVER_AUTHORITATIVE — the client ships no table for activity template 200205",
+    "summary": "The 500 cap and the +100 / +200 single-item sizes are VIDEO_CONFIRMED. The multiset that makes up a cycle is not in the client at all: the expedition weekly tasks are activity 210002 on template 200205, and no shipped config enumerates that template. The only 周常 rows in TaskConfig that mention 远征 pay 饰品补给券, and every 100/200 RewardPool row paying 远征令状经验 belongs to the Training ladder or a Boss drop.",
+    "sources": [
+     "extracted/config_json/NinkaiEnseiSeasonConfig.json (enseiTaskActivityId = 210002)",
+     "extracted/config_json/ActivityConfig.json id=210002 (templateId 200205)",
+     "extracted/config_json/TaskConfig.json (rows mentioning 远征)",
+     "extracted/config_json/RewardPoolConfig.json (375 rows paying item 20600000)",
+     "extracted/config_json/RewardConfig.json (pool descriptions)"
+    ],
+    "lookup": {
+     "date": "2026-08-21",
+     "scope": "narrow, as permitted by v13 36.C — NOT another activity-system archaeology pass",
+     "result": "NEGATIVE — the per-cycle reward multiset is not in the extracted client config",
+     "status": "UNVERIFIED_SERVER_SIDE",
+     "steps": [
+      {
+       "looked_at": "extracted/config_json/NinkaiEnseiSeasonConfig.json",
+       "found": "enseiTaskActivityId = 210002 on the season-24 row"
+      },
+      {
+       "looked_at": "extracted/config_json/ActivityConfig.json id=210002",
+       "found": "{name 远征任务, desc 远征周常任务, activityType 1, templateId 200205, window 2026-06-12 05:00 -> 2026-09-10 05:00}"
+      },
+      {
+       "looked_at": "every extracted/config_json/*.json for an int field equal to 210002 or 200205",
+       "found": "only ActivityConfig itself, NinkaiEnseiSeasonConfig, ItemConfig and TitleConfig — there is no client-side task table for template 200205"
+      },
+      {
+       "looked_at": "extracted/config_json/TaskConfig.json rows mentioning 远征",
+       "found": "20 rows, none of them the expedition weekly pool: the only 周常 rows (99100020 / 99100021 忍界远征队) pay item 20600005 饰品补给券 x50, not 20600000 远征令状经验"
+      },
+      {
+       "looked_at": "extracted/config_json/RewardPoolConfig.json rows paying item 20600000",
+       "found": "375 rows. The 100-EXP rows (70111267 / 70111268) are RewardConfig '远征-历练之地7000分 / 8000分', i.e. the Training ladder, and the 200-EXP rows are '远征-地块掉落-BOSS1'. None is a weekly-task reward."
+      }
+     ],
+     "conclusion": "activity 210002 is served from template 200205, which the client never ships. The per-cycle denomination multiset is SERVER_ONLY. It stays a required, explicitly-labelled Solver INPUT; the engine refuses to invent one.",
+     "what_is_known": "the cap is 500 (VIDEO_CONFIRMED) and single items of +100 and +200 both exist (VIDEO_CONFIRMED). The multiset that makes up a given cycle is not.",
+     "how_to_supply_it": "read the 远征任务 panel in a live cycle and list every completed task's individual EXP reward; pass it as a WeeklyRewardPlan."
+    },
+    "stop": true,
+    "v13_section": "36.C"
+   }
+  }
+ },
+ "v13_supersedes": "v13 section 36 overrides every earlier P0 / UNKNOWN / next-step / Readiness list, v12 section 35 included. Older sections are an evidence trail only; a closed blocker must not be resurrected from them.",
+ "closed_by_v14": [
+  {
+   "id": "UNK-WEEKLY-REWARD-ITEMS",
+   "was": "MEDIUM",
+   "resolution": "the weekly pool is fixed across weeks, rewards are 100 / 200 only with no 300, and enough tasks exist to reach 500 on day 1. Since a weekly task touches no Expedition Food, Action or map state, the pool normalises to five interchangeable 100-EXP units, which preserves every reachable total (0/100/200/300/400/500) and every level-crossing moment. The exact task list is not reconstructed and is not needed.",
+   "evidence": "USER_CONFIRMED",
+   "v14_section": "37.A"
+  },
+  {
+   "id": "UNK-JUMP-TRANSITION",
+   "was": "CRITICAL",
+   "resolution": "renamed to UNK-SKIP-BATTLE-TRANSITION and closed on the client side. The speculative 'jump across unowned ground' semantics never existed: the live option is 跳过战斗, a combat-power-gated battle-presentation preference whose request is byte-identical to a normal challenge. Own-territory movement, the thing v13 had modelled as a rival hypothesis, is separately CLOSED as real.",
+   "evidence": "CONFIRMED_CLIENT_CODE",
+   "v14_section": "37.C"
+  }
+ ],
+ "closed_by_v14_records": [
+  {
+   "id": "UNK-JUMP-TRANSITION",
+   "severity": "CRITICAL",
+   "description": "The exact Jump / 跳格 state transition: which destinations are legal, how the Move Food is priced, whether 八卦 corrects it, whether the jump itself costs an Action or a strategic-buff count, and whether the following Challenge is a separate transition.",
+   "why_unresolved": "The client owns no cost model at all: a destination's reachability is announced by whether the operate=2 response carries a move_cost item, and the value itself is server-computed. What the client does settle is the shape - its A* walks only owned tiles - but the client is not the authority.",
+   "evidence_searched": "NinkaiEnseiSelectGrid.lua:50,92; NinkaiEnseiController.moveToGrid / calcMovePath; NinkaiEnseiModel.calcAllOccupyMapPath; the NinkaiEnseiMapPath / NinkaiEnseiMapPathGrid symbol set in global-metadata.dat; ProtoNinkaiComputeCost{Request,Response}; negative search for any 跳格 opcode across all expedition bundles",
+   "server_side_likelihood": "CERTAIN for cost and legality",
+   "impact": "Changes Food, Action and the reachable route set simultaneously. A Jump trades the intermediate tiles' Rank EXP for Food and Action, so it cannot be collapsed into repeated expansion.",
+   "manual_verification": "MV-15",
+   "affects": [
+    "food",
+    "action budget",
+    "route topology",
+    "Rank EXP"
+   ],
+   "closed_parts": "Move and Challenge are separate transitions (operate=3 then operate=4); movement itself costs no Action; 八卦 discounts movement; the client can only route through already-owned tiles.",
+   "open_parts": "whether the server will price a route that would have to cross UNOWNED tiles, and the exact Food formula for a multi-grid move.",
+   "client_evidence_2026_08_19": null,
+   "client_evidence_2026_08_19_v12": {
+    "blocker": "P0-1",
+    "title": "Jump / 跳格子 exact state transition",
+    "status": "SERVER_AUTHORITATIVE",
+    "structural_status": "STRONG_CLIENT_EVIDENCE",
+    "summary": "There is no separate Jump opcode. All team movement is operate=3 (NinkaiEnseiController.moveToGrid) carrying dst_grid and an optional client path; Flying Raijin is the same request plus use_free_move=true. What the client *does* own is the shape of a move: its pathfinder walks ONLY tiles the team already owns, and a destination's reachability is announced by the server.",
+    "chain": [
+     "NinkaiEnseiMapView.onGridSelectChange -> NinkaiEnseiController.queryGrid (operate=2, dst_grid) -> ClientNinkaiEnseiGrid { move_cost, occupy_cost, path }",
+     "NinkaiEnseiSelectGrid.setSelectGrid / updateSelectData:50,92 — `if QueryRes...grid.move_cost.id > 0 or hasTeamInGrid then FightBtn else InfoBtn`: the 前往 button exists only when the SERVER returned a move cost. There is no local legality predicate.",
+     "NinkaiEnseiMapView.moveToTargetGrid -> NinkaiEnseiController.moveToGrid (operate=3) -> model.setData(rsp.client_ninkai_ensei)",
+     "then, separately, getGridChallengeCallback(gridId) dispatches by tile type to triggerBattle / triggerQuestion / triggerExchange / triggerTower / triggerTeleport, each of which ends in attackGrid (operate=4)"
+    ],
+    "pathfinder": {
+     "type": "NinkaiEnseiMapPath (C#), reached from Lua as map.MapPath",
+     "members": [
+      "get_AllGrid",
+      "UpdateGridOwnStatus(gridStatus)",
+      "CalcPath(sourceGridId, destGridId)",
+      "FindMinFvalGrid",
+      "GetSurroundAvailableGrid(row, column, dataList)",
+      "IsGridAvailable",
+      "GetGrid",
+      "CalcDistance",
+      "m_OpenList",
+      "m_CloseList",
+      "ODD_SURROUND_GRID_OFFSET",
+      "EVEN_SURROUND_GRID_OFFSET"
+     ],
+     "node_members": [
+      "NinkaiEnseiMapPathGrid: get_IsOwn / SetOwn / m_IsOwn",
+      "get_G / get_H / get_F / SetGval / SetHval / SetParent"
+     ],
+     "source": "il2cpp identifier strings in raw/Android_data/com.tencent.hyrzol/files/il2cpp/Metadata/global-metadata.dat (the header is encrypted, the identifier blob is not)",
+     "reading": "a textbook A* whose ONLY availability input is the ownership bitset (UpdateGridOwnStatus is fed NinkaiEnseiModel.getGridOwnStatus(), i.e. NinkaiEnsei.grid_bitset) and which has no cost, weight or Food field at all. It produces a route, never a price."
+    },
+    "decisive_corroboration": "NinkaiEnseiModel.calcAllOccupyMapPath(source, dest) exists precisely because the real pathfinder cannot reach unowned ground: it temporarily overwrites ownership with gridAllOccupyData (every non-barrier tile marked owned), calls CalcPath, then restores the true bitset. A conquest route has to be planned on a fictional map.",
+    "answers": {
+     "1_legal_destination": "SERVER_AUTHORITATIVE — decided by whether the operate=2 response carries a move_cost item. STRONG_CLIENT_EVIDENCE for the shape: the client can only route through owned tiles, so a reachable destination is an owned tile, or an unowned tile adjacent to owned territory.",
+     "2_move_food_formula": "SERVER_AUTHORITATIVE. RuleConfig 270 states the rates — 50 onto an unoccupied tile, 10 per step across occupied ground — and the v10 sample 7x10+50=120 displayed as 96 shows a single move spanning 8 grids. No client code derives it.",
+     "3_bagua_applies_to_move": "YES. RuleConfig 270 rates 50/10 become 40/8 with the 8-badge set; the 120->96 sample is exactly x0.8 on a whole multi-grid move.",
+     "4_jump_costs_action": "NO for the move itself — RuleConfig 273 attributes Action consumption to 完成战斗/遭遇, not to movement. The auto-march dialog bounds the number of grids advanced by the Action budget because each advanced grid is an occupation, not because moving costs Action.",
+     "5_jump_costs_buff_counts": "SERVER_ONLY — no client code decrements gains[].remaining_steps (see UNK-TELEPORT-STATE-TRANSITION below).",
+     "6_challenge_is_separate": "CLOSED = YES. operate=3 moves, operate=4 resolves the tile; NinkaiEnseiMapView.moveToTargetGrid takes the challenge handler as a callback fired after the move response returns.",
+     "7_what_the_10_per_grid_sample_means": "It is the price of walking across the team's OWN territory inside one move action, not a way to reach unconquered ground. The client warns about exactly this case — NinkaiEnseiGridInfoDialog.onConfirmClick raises '移动路线上有已占领的地块，是否确认移动？' when the returned path is longer than two tiles and contains an owned tile — because those steps are what make a long move expensive."
+    },
+    "negative_search": "no 跳格 / 跳跃 / jump string and no jump-shaped opcode exists in any of the 21 decompressed *ninkaiensei* bundles or in extracted/lua. The only expedition 多格 mechanic in the client is 自动行军 (auto-march), which conquers each grid.",
+    "auto_march": {
+     "what_it_is": "NinkaiEnseiTargetSweepDialog — advance N grids along a preset target",
+     "n_is_bounded_by": "the number of UNOWNED tiles on the target path, then by the team's action budget (see UNK-SWIFT-ZERO-ACTION)",
+     "cost": "ProtoNinkaiComputeCostRequest{step=N} -> cost_value, server-computed",
+     "source": "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:113-175, NinkaiEnseiTargetSweepDialog.lua:96-108",
+     "reading": "batched normal expansion, not a jump: every advanced grid is challenged and costs one Action unless 迅疾 covers it"
+    },
+    "open": "whether the server will price a move whose route would have to cross UNOWNED tiles. The client would never offer it, but the client is not the authority. One in-game reading settles it — see the manual test in the report."
+   },
+   "client_evidence_2026_08_21_v13": null
+  },
+  {
+   "id": "UNK-WEEKLY-REWARD-ITEMS",
+   "severity": "MEDIUM",
+   "description": "The multiset of individual claimable EXP reward amounts a weekly expedition-task cycle offers. The 500 cap and the existence of +100 and +200 single items are VIDEO_CONFIRMED; the composition is not.",
+   "why_unresolved": "Activity 210002 (远征任务, 远征周常任务) is served from activity template 200205, and no client config table for that template is shipped. The narrow lookup v13 36.C permits was run on 2026-08-21 and came back negative; see WEEKLY_DENOMINATION_LOOKUP.",
+   "evidence_searched": "NinkaiEnseiSeasonConfig.enseiTaskActivityId, ActivityConfig 210002, every extracted config for 210002 / 200205, TaskConfig rows mentioning 远征, RewardPoolConfig rows paying item 20600000",
+   "server_side_likelihood": "CERTAIN",
+   "impact": "Decides which EXP totals are reachable before a given 05:00, and therefore which daily-Food tier and which Lv20 / Lv60 crossing points a cycle can hit. It changes the claim-timing optimum, not the architecture.",
+   "manual_verification": "MV-16",
+   "is_blocker": false,
+   "is_missing_input": true,
+   "how_to_supply": "read the 远征任务 panel in a live cycle and list each completed task's individual EXP reward, then pass it as a WeeklyRewardPlan",
+   "affects": [
+    "weekly claim timing",
+    "daily Food tier",
+    "Lv20 / Lv60 spawn placement"
+   ],
+   "v13_section": "36.C",
+   "client_evidence_2026_08_19": null,
+   "client_evidence_2026_08_19_v12": null,
+   "client_evidence_2026_08_21_v13": {
+    "blocker": "INPUT-1",
+    "title": "weekly reward denomination multiset",
+    "status": "SERVER_ONLY",
+    "server_note": "SERVER_AUTHORITATIVE — the client ships no table for activity template 200205",
+    "summary": "The 500 cap and the +100 / +200 single-item sizes are VIDEO_CONFIRMED. The multiset that makes up a cycle is not in the client at all: the expedition weekly tasks are activity 210002 on template 200205, and no shipped config enumerates that template. The only 周常 rows in TaskConfig that mention 远征 pay 饰品补给券, and every 100/200 RewardPool row paying 远征令状经验 belongs to the Training ladder or a Boss drop.",
+    "sources": [
+     "extracted/config_json/NinkaiEnseiSeasonConfig.json (enseiTaskActivityId = 210002)",
+     "extracted/config_json/ActivityConfig.json id=210002 (templateId 200205)",
+     "extracted/config_json/TaskConfig.json (rows mentioning 远征)",
+     "extracted/config_json/RewardPoolConfig.json (375 rows paying item 20600000)",
+     "extracted/config_json/RewardConfig.json (pool descriptions)"
+    ],
+    "lookup": {
+     "date": "2026-08-21",
+     "scope": "narrow, as permitted by v13 36.C — NOT another activity-system archaeology pass",
+     "result": "NEGATIVE — the per-cycle reward multiset is not in the extracted client config",
+     "status": "UNVERIFIED_SERVER_SIDE",
+     "steps": [
+      {
+       "looked_at": "extracted/config_json/NinkaiEnseiSeasonConfig.json",
+       "found": "enseiTaskActivityId = 210002 on the season-24 row"
+      },
+      {
+       "looked_at": "extracted/config_json/ActivityConfig.json id=210002",
+       "found": "{name 远征任务, desc 远征周常任务, activityType 1, templateId 200205, window 2026-06-12 05:00 -> 2026-09-10 05:00}"
+      },
+      {
+       "looked_at": "every extracted/config_json/*.json for an int field equal to 210002 or 200205",
+       "found": "only ActivityConfig itself, NinkaiEnseiSeasonConfig, ItemConfig and TitleConfig — there is no client-side task table for template 200205"
+      },
+      {
+       "looked_at": "extracted/config_json/TaskConfig.json rows mentioning 远征",
+       "found": "20 rows, none of them the expedition weekly pool: the only 周常 rows (99100020 / 99100021 忍界远征队) pay item 20600005 饰品补给券 x50, not 20600000 远征令状经验"
+      },
+      {
+       "looked_at": "extracted/config_json/RewardPoolConfig.json rows paying item 20600000",
+       "found": "375 rows. The 100-EXP rows (70111267 / 70111268) are RewardConfig '远征-历练之地7000分 / 8000分', i.e. the Training ladder, and the 200-EXP rows are '远征-地块掉落-BOSS1'. None is a weekly-task reward."
+      }
+     ],
+     "conclusion": "activity 210002 is served from template 200205, which the client never ships. The per-cycle denomination multiset is SERVER_ONLY. It stays a required, explicitly-labelled Solver INPUT; the engine refuses to invent one.",
+     "what_is_known": "the cap is 500 (VIDEO_CONFIRMED) and single items of +100 and +200 both exist (VIDEO_CONFIRMED). The multiset that makes up a given cycle is not.",
+     "how_to_supply_it": "read the 远征任务 panel in a live cycle and list every completed task's individual EXP reward; pass it as a WeeklyRewardPlan."
+    },
+    "stop": true,
+    "v13_section": "36.C"
+   }
+  }
+ ],
+ "v14_blockers": [
+  {
+   "id": "P0-1",
+   "unknown_id": "UNK-SKIP-BATTLE-TRANSITION",
+   "title": "跳过战斗 exact state transition",
+   "section": "37.F",
+   "status": "CLIENT_CLOSED",
+   "resolution": "closed by the client trace; MV-17 would only be needed to contradict it",
+   "why": "renamed from UNK-JUMP-TRANSITION. The trace shows it is combat-presentation only and objective-neutral under 'combat power ignored, every legal battle winnable'."
+  },
+  {
+   "id": "P0-2",
+   "unknown_id": "UNK-SWIFT-ZERO-ACTION",
+   "title": "迅疾 at raw Action = 0",
+   "section": "37.F",
+   "status": "STRONG_CLIENT_EVIDENCE",
+   "resolution": "one live server sample",
+   "why": "sets how many occupations a day can hold — the binding constraint of a 0-purchase route. Still the largest live-evidence gap."
+  },
+  {
+   "id": "P0-3",
+   "unknown_id": "UNK-TELEPORT-STATE-TRANSITION",
+   "title": "fixed teleport first activation",
+   "section": "37.F",
+   "status": "SERVER_ONLY",
+   "resolution": "live / video",
+   "why": "first-activation occupied state, remote-endpoint Rank EXP, frontier/patrol status, suspected strategic-buff consumption."
+  }
+ ],
+ "v14_blocker_status": {
+  "UNK-SKIP-BATTLE-TRANSITION": "CLIENT_CLOSED",
+  "UNK-SWIFT-ZERO-ACTION": "STRONG_CLIENT_EVIDENCE",
+  "UNK-TELEPORT-STATE-TRANSITION": "SERVER_ONLY"
+ },
+ "v14_frozen": [
+  {
+   "topic": "the exact weekly task id list and 100/200 grouping",
+   "why": "normalised to 5 x 100 units; only a task with an Expedition side effect would reopen it"
+  },
+  {
+   "topic": "whether occupied tiles can be re-walked",
+   "why": "CLOSED yes, 37.B"
+  },
+  {
+   "topic": "a 'jump across unowned ground' family",
+   "why": "it never existed; 跳过战斗 is a battle mode"
+  },
+  {
+   "topic": "re-running the Food arithmetic audit",
+   "why": "no new atomic formula was found, 37.E"
+  },
+  {
+   "topic": "combat power / formations",
+   "why": "out of a win-everything Rank-EXP objective — which is also why 跳过战斗 is objective-neutral"
+  }
+ ],
+ "v14_readiness": {
+  "state": "READY_FOR_FIRST_REAL_MAP_SOLVER_PROTOTYPE_WITH_EXPLICIT_SKIP_BATTLE_POLICY",
+  "section": "37.G",
+  "status": "USER_CONFIRMED",
+  "means": "the search core, Weekly claim timing, the 05:00 event model, spawn logic, dominance, transposition and the upper bound may all be used on the real Map28 now. OWN_TERRITORY_MOVE must be implemented as confirmed; anything still unresolved stays behind the movement policy interface.",
+  "forbidden": [
+   "an uncontrolled full-season solve",
+   "claiming a theoretical optimum or Gap = 0",
+   "hard-coding the old FrontierJump assumption",
+   "deleting the movement policy abstraction"
+  ]
+ },
+ "v14_client_evidence": {
+  "date": "2026-08-21",
+  "report": "reports/SOLVER_ARCHITECTURE_V14.md",
+  "scope": "the ONE narrow trace v14 37.C authorises: the 跳过战斗 checkbox, from the UI object to the wire. No broad re-grep was performed.",
+  "findings": {
+   "UNK-SKIP-BATTLE-TRANSITION": {
+    "blocker": "P0-1",
+    "title": "跳过战斗 exact state transition",
+    "status": "CLIENT_CLOSED",
+    "server_note": "move_cost / occupy_cost remain SERVER_AUTHORITATIVE, but the toggle cannot influence either: the server is not told about it.",
+    "summary": "跳过战斗 is a per-tile BATTLE-PRESENTATION option gated on combat power, not a movement transition. It skips the battle scene of the tile being challenged. It skips no grids, changes no path, and changes no cost — and the request it sends is byte-identical to an ordinary challenge, so the server is never even told the box was ticked.",
+    "sources": [
+     "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:92-93, extracted/lua/common_lua_res/NinkaiEnseiTargetSweepDialog.lua:51",
+     "NinkaiEnseiGridInfoDialog.lua:577, NinkaiEnseiTargetSweepDialog.lua:177, extracted/lua/common_lua_core/NinkaiEnseiModel.lua:4",
+     "NinkaiEnseiGridInfoDialog.lua:373-388",
+     "NinkaiEnseiGridInfoDialog.lua:137-147, 351-361, 456-520",
+     "NinkaiEnseiGridInfoDialog.lua:137-140, 278-296, 457-462",
+     "extracted/lua/common_lua_core/NinkaiEnseiController.lua:292-298, 342-348",
+     "NinkaiEnseiController.lua:124-137 (skipBattle) vs 159-175 (attackGrid)",
+     "NinkaiEnseiController.lua:130-136"
+    ],
+    "trace": {
+     "date": "2026-08-21",
+     "scope": "the ONE narrow trace v14 37.C authorises: the 跳过战斗 checkbox, followed from the UI object to the wire. No broad re-grep was performed.",
+     "verdict": "CLIENT_CLOSED",
+     "headline": "跳过战斗 is a per-tile BATTLE-PRESENTATION option gated on combat power, not a movement transition. It skips the battle scene of the tile being challenged. It skips no grids, changes no path, and changes no cost — and the request it sends is byte-identical to an ordinary challenge, so the server is never even told the box was ticked.",
+     "chain": [
+      {
+       "step": "UI object",
+       "found": "Content/SkipBattleToggle (MaouToggle) plus Content/SkipBattleText, in NinkaiEnseiGridInfoDialog — the single-tile target panel — and again in NinkaiEnseiTargetSweepDialog (自动行军).",
+       "source": "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:92-93, extracted/lua/common_lua_res/NinkaiEnseiTargetSweepDialog.lua:51"
+      },
+      {
+       "step": "bound field",
+       "found": "func.onSkipBattleToggleChange(t, v) -> CS.PlayerPrefUtil.SetBool(Model.SKIP_BATTLE_KEY, v). SKIP_BATTLE_KEY is the literal string \"NinkaiEnseiSkipBattleKey\". It is a CLIENT PLAYER PREFERENCE — not Expedition state, not a protocol field, not per-tile, not per-team.",
+       "source": "NinkaiEnseiGridInfoDialog.lua:577, NinkaiEnseiTargetSweepDialog.lua:177, extracted/lua/common_lua_core/NinkaiEnseiModel.lua:4"
+      },
+      {
+       "step": "visibility gate",
+       "found": "the toggle is shown only when cfg.type matches the grid type and #cfg.args >= 2 and cfg.args[2] > 0. The label reads 达标战力:<args[2]>, red when getTeamPowerById(teamId) < args[2].",
+       "source": "NinkaiEnseiGridInfoDialog.lua:373-388"
+      },
+      {
+       "step": "route preview",
+       "found": "UNAFFECTED. The path shown by 移动路径 comes from the operate=2 query response (data[5]); the toggle is not read anywhere in refresh, cost display, onConfirmClick or onCheckCost.",
+       "source": "NinkaiEnseiGridInfoDialog.lua:137-147, 351-361, 456-520"
+      },
+      {
+       "step": "cost display",
+       "found": "Cost = data[1] (ClientNinkaiEnseiGrid.move_cost) and OccupyCost = data[4] (occupy_cost), both server-filled naruto.Item {id, num}. The dialog prints Cost[\"num\"] and OccupyCost[\"num\"] verbatim and sums them into TotalCost, which is only ever compared against the player's Food.",
+       "source": "NinkaiEnseiGridInfoDialog.lua:137-140, 278-296, 457-462",
+       "authority": "SERVER_AUTHORITATIVE"
+      },
+      {
+       "step": "consumption point",
+       "found": "the preference is read at battle start, not at move time: startFight / startFightSkipFormation do `if cfg.type == 201 and cfg.args[2] > 0 and PlayerPrefUtil.GetBool(SKIP_BATTLE_KEY) then if getTeamPowerById(teamId) >= cfg.args[2] then skipBattle(cfg.gridId); return`",
+       "source": "extracted/lua/common_lua_core/NinkaiEnseiController.lua:292-298, 342-348"
+      },
+      {
+       "step": "request construction",
+       "found": "skipBattle(gridId) sends { operate = 4, dst_grid = gridId } — the SAME message attackGrid sends after a real battle, minus the optional `answer` field used by 遗迹石板 quizzes. No path, no step count, no skip flag, no combat result.",
+       "source": "NinkaiEnseiController.lua:124-137 (skipBattle) vs 159-175 (attackGrid)"
+      },
+      {
+       "step": "response / state replacement",
+       "found": "both paths do model.setData(rsp[\"client_ninkai_ensei\"]) — a wholesale state replacement. skipBattle additionally calls game.showPopAward(rsp.change) and onFightOver(nil, true) to close the flow without a battle scene.",
+       "source": "NinkaiEnseiController.lua:130-136"
+      }
+     ],
+     "answers": {
+      "1_what_variable": "CS.PlayerPrefUtil bool under the key \"NinkaiEnseiSkipBattleKey\", set from Content/SkipBattleToggle. A UI preference that persists across sessions and applies to every eligible tile at once.",
+      "2_what_changes_when_enabled": "only whether the battle scene is opened. Enabled and eligible -> skipBattle() fires operate=4 immediately; otherwise the formation view and battle run first and end in attackGrid(), which fires the same operate=4.",
+      "3_path_list": "not applicable — skipBattle carries no path at all. Movement is a separate operate=3 whose optional `path` comes from calcMovePath(), the ownership-bitset A*, and which the toggle never touches.",
+      "4_move_cost_formula": "the client computes none. It prints the server's ClientNinkaiEnseiGrid.move_cost. The live 40 / 56 / 64 / 88 / 96 samples are consistent with RuleConfig 270's 50 + 10/step under 八卦 (40 + 8n), but that is read off the rule text, not derived by any client code.",
+      "4_authority": "SERVER_AUTHORITATIVE",
+      "5_client_or_server": "SERVER. Confirmed for the third time: no arithmetic on move_cost or occupy_cost exists anywhere in the extracted Lua.",
+      "6_skipped_intermediate_grids": "there are none. The toggle acts on the tile being challenged, so no intermediate grid is involved, marked occupied, rewarded, or sent in the request.",
+      "7_action_swift_supply_war_merit": "unchanged, and this is provable rather than inferred: the server receives an identical message either way, so it cannot charge differently for the two. Any difference would have to come from information the server does not have.",
+      "8_challenge_separate_from_movement": "YES, unchanged and still CLOSED. operate=3 moves, operate=4 resolves the tile."
+     },
+     "multi_grid_mechanic_is_something_else": "the only multi-grid advance in the client is 自动行军 (NinkaiEnseiTargetSweepDialog). It plans its route with Model.calcAllOccupyMapPath — the pathfinder run over a FICTIONAL all-owned map — bounds the advance by the team's remaining Action ('小队剩余行动次数不足'), and prices it with a server-computed queryTargetSweep(N). Every advanced grid is challenged. It is batched CONTINUOUS_EXPANSION, not a skip.",
+     "why_the_ui_looked_like_a_jump": "the confirm button reads 挑 战 unconditionally (confirmText.text = \"挑 战\" is set with no reference to the toggle), so ticking the box visibly changes nothing on the panel. v14 read that as evidence the option must be doing something to the route. The client shows the simpler explanation: it changes what happens AFTER the button, not before.",
+     "residual_server_risk": "none that the client can hide. Because both paths emit the same bytes, a server-side difference would need out-of-band information. The remaining honest caveat is only that this reasoning assumes the recovered Lua is the shipped behaviour."
+    },
+    "stop": true,
+    "v14_section": "37.C"
+   }
+  }
+ },
+ "v14_supersedes": "v14 section 37 overrides v13 section 36 and everything before it.",
+ "closed_by_v15": [
+  {
+   "id": "UNK-SKIP-BATTLE-TRANSITION",
+   "was": "LOW",
+   "resolution": "CLOSED_CLIENT as a combat-resolution mechanic. 跳过战斗 skips the battle scene of the tile being challenged, is gated on combat power, and sends a request byte-identical to a normal challenge. It is objective-neutral under this project's win-everything assumption. The id is retired because the MOVEMENT question it was wrongly carrying now lives in UNK-GRID-JUMP-TRANSITION.",
+   "evidence": "CONFIRMED_CLIENT_CODE",
+   "v15_section": "1"
+  }
+ ],
+ "closed_by_v15_records": [
+  {
+   "id": "UNK-SKIP-BATTLE-TRANSITION",
+   "severity": "LOW",
+   "description": "What the live 跳过战斗 checkbox does to Food, Action, the occupied set, Rank EXP and strategic-buff counts.",
+   "why_unresolved": "Closed on client evidence (CONFIRMED_CLIENT_CODE): it is a combat-power-gated battle-presentation preference whose request is byte-identical to a normal challenge. It stays in the registry only because v14 37.C framed it as a movement family, so a discrepancy is recorded and one live sample could contradict the trace.",
+   "evidence_searched": "NinkaiEnseiGridInfoDialog.lua, NinkaiEnseiTargetSweepDialog.lua, NinkaiEnseiController.lua, NinkaiEnseiModel.lua",
+   "server_side_likelihood": "NONE — the server is not told the box was ticked",
+   "impact": "Objective-neutral under 'combat power ignored, every legal battle winnable'. It changes no Food, Action, EXP, occupied-set or buff delta.",
+   "manual_verification": "MV-17",
+   "is_blocker": false,
+   "renamed_from": "UNK-JUMP-TRANSITION",
+   "discrepancy": "DISC-SKIP-BATTLE-SEMANTICS",
+   "affects": [
+    "battle presentation only"
+   ],
+   "v14_section": "37.C",
+   "client_evidence_2026_08_21_v14": {
+    "blocker": "P0-1",
+    "title": "跳过战斗 exact state transition",
+    "status": "CLIENT_CLOSED",
+    "server_note": "move_cost / occupy_cost remain SERVER_AUTHORITATIVE, but the toggle cannot influence either: the server is not told about it.",
+    "summary": "跳过战斗 is a per-tile BATTLE-PRESENTATION option gated on combat power, not a movement transition. It skips the battle scene of the tile being challenged. It skips no grids, changes no path, and changes no cost — and the request it sends is byte-identical to an ordinary challenge, so the server is never even told the box was ticked.",
+    "sources": [
+     "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:92-93, extracted/lua/common_lua_res/NinkaiEnseiTargetSweepDialog.lua:51",
+     "NinkaiEnseiGridInfoDialog.lua:577, NinkaiEnseiTargetSweepDialog.lua:177, extracted/lua/common_lua_core/NinkaiEnseiModel.lua:4",
+     "NinkaiEnseiGridInfoDialog.lua:373-388",
+     "NinkaiEnseiGridInfoDialog.lua:137-147, 351-361, 456-520",
+     "NinkaiEnseiGridInfoDialog.lua:137-140, 278-296, 457-462",
+     "extracted/lua/common_lua_core/NinkaiEnseiController.lua:292-298, 342-348",
+     "NinkaiEnseiController.lua:124-137 (skipBattle) vs 159-175 (attackGrid)",
+     "NinkaiEnseiController.lua:130-136"
+    ],
+    "trace": {
+     "date": "2026-08-21",
+     "scope": "the ONE narrow trace v14 37.C authorises: the 跳过战斗 checkbox, followed from the UI object to the wire. No broad re-grep was performed.",
+     "verdict": "CLIENT_CLOSED",
+     "headline": "跳过战斗 is a per-tile BATTLE-PRESENTATION option gated on combat power, not a movement transition. It skips the battle scene of the tile being challenged. It skips no grids, changes no path, and changes no cost — and the request it sends is byte-identical to an ordinary challenge, so the server is never even told the box was ticked.",
+     "chain": [
+      {
+       "step": "UI object",
+       "found": "Content/SkipBattleToggle (MaouToggle) plus Content/SkipBattleText, in NinkaiEnseiGridInfoDialog — the single-tile target panel — and again in NinkaiEnseiTargetSweepDialog (自动行军).",
+       "source": "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:92-93, extracted/lua/common_lua_res/NinkaiEnseiTargetSweepDialog.lua:51"
+      },
+      {
+       "step": "bound field",
+       "found": "func.onSkipBattleToggleChange(t, v) -> CS.PlayerPrefUtil.SetBool(Model.SKIP_BATTLE_KEY, v). SKIP_BATTLE_KEY is the literal string \"NinkaiEnseiSkipBattleKey\". It is a CLIENT PLAYER PREFERENCE — not Expedition state, not a protocol field, not per-tile, not per-team.",
+       "source": "NinkaiEnseiGridInfoDialog.lua:577, NinkaiEnseiTargetSweepDialog.lua:177, extracted/lua/common_lua_core/NinkaiEnseiModel.lua:4"
+      },
+      {
+       "step": "visibility gate",
+       "found": "the toggle is shown only when cfg.type matches the grid type and #cfg.args >= 2 and cfg.args[2] > 0. The label reads 达标战力:<args[2]>, red when getTeamPowerById(teamId) < args[2].",
+       "source": "NinkaiEnseiGridInfoDialog.lua:373-388"
+      },
+      {
+       "step": "route preview",
+       "found": "UNAFFECTED. The path shown by 移动路径 comes from the operate=2 query response (data[5]); the toggle is not read anywhere in refresh, cost display, onConfirmClick or onCheckCost.",
+       "source": "NinkaiEnseiGridInfoDialog.lua:137-147, 351-361, 456-520"
+      },
+      {
+       "step": "cost display",
+       "found": "Cost = data[1] (ClientNinkaiEnseiGrid.move_cost) and OccupyCost = data[4] (occupy_cost), both server-filled naruto.Item {id, num}. The dialog prints Cost[\"num\"] and OccupyCost[\"num\"] verbatim and sums them into TotalCost, which is only ever compared against the player's Food.",
+       "source": "NinkaiEnseiGridInfoDialog.lua:137-140, 278-296, 457-462",
+       "authority": "SERVER_AUTHORITATIVE"
+      },
+      {
+       "step": "consumption point",
+       "found": "the preference is read at battle start, not at move time: startFight / startFightSkipFormation do `if cfg.type == 201 and cfg.args[2] > 0 and PlayerPrefUtil.GetBool(SKIP_BATTLE_KEY) then if getTeamPowerById(teamId) >= cfg.args[2] then skipBattle(cfg.gridId); return`",
+       "source": "extracted/lua/common_lua_core/NinkaiEnseiController.lua:292-298, 342-348"
+      },
+      {
+       "step": "request construction",
+       "found": "skipBattle(gridId) sends { operate = 4, dst_grid = gridId } — the SAME message attackGrid sends after a real battle, minus the optional `answer` field used by 遗迹石板 quizzes. No path, no step count, no skip flag, no combat result.",
+       "source": "NinkaiEnseiController.lua:124-137 (skipBattle) vs 159-175 (attackGrid)"
+      },
+      {
+       "step": "response / state replacement",
+       "found": "both paths do model.setData(rsp[\"client_ninkai_ensei\"]) — a wholesale state replacement. skipBattle additionally calls game.showPopAward(rsp.change) and onFightOver(nil, true) to close the flow without a battle scene.",
+       "source": "NinkaiEnseiController.lua:130-136"
+      }
+     ],
+     "answers": {
+      "1_what_variable": "CS.PlayerPrefUtil bool under the key \"NinkaiEnseiSkipBattleKey\", set from Content/SkipBattleToggle. A UI preference that persists across sessions and applies to every eligible tile at once.",
+      "2_what_changes_when_enabled": "only whether the battle scene is opened. Enabled and eligible -> skipBattle() fires operate=4 immediately; otherwise the formation view and battle run first and end in attackGrid(), which fires the same operate=4.",
+      "3_path_list": "not applicable — skipBattle carries no path at all. Movement is a separate operate=3 whose optional `path` comes from calcMovePath(), the ownership-bitset A*, and which the toggle never touches.",
+      "4_move_cost_formula": "the client computes none. It prints the server's ClientNinkaiEnseiGrid.move_cost. The live 40 / 56 / 64 / 88 / 96 samples are consistent with RuleConfig 270's 50 + 10/step under 八卦 (40 + 8n), but that is read off the rule text, not derived by any client code.",
+      "4_authority": "SERVER_AUTHORITATIVE",
+      "5_client_or_server": "SERVER. Confirmed for the third time: no arithmetic on move_cost or occupy_cost exists anywhere in the extracted Lua.",
+      "6_skipped_intermediate_grids": "there are none. The toggle acts on the tile being challenged, so no intermediate grid is involved, marked occupied, rewarded, or sent in the request.",
+      "7_action_swift_supply_war_merit": "unchanged, and this is provable rather than inferred: the server receives an identical message either way, so it cannot charge differently for the two. Any difference would have to come from information the server does not have.",
+      "8_challenge_separate_from_movement": "YES, unchanged and still CLOSED. operate=3 moves, operate=4 resolves the tile."
+     },
+     "multi_grid_mechanic_is_something_else": "the only multi-grid advance in the client is 自动行军 (NinkaiEnseiTargetSweepDialog). It plans its route with Model.calcAllOccupyMapPath — the pathfinder run over a FICTIONAL all-owned map — bounds the advance by the team's remaining Action ('小队剩余行动次数不足'), and prices it with a server-computed queryTargetSweep(N). Every advanced grid is challenged. It is batched CONTINUOUS_EXPANSION, not a skip.",
+     "why_the_ui_looked_like_a_jump": "the confirm button reads 挑 战 unconditionally (confirmText.text = \"挑 战\" is set with no reference to the toggle), so ticking the box visibly changes nothing on the panel. v14 read that as evidence the option must be doing something to the route. The client shows the simpler explanation: it changes what happens AFTER the button, not before.",
+     "residual_server_risk": "none that the client can hide. Because both paths emit the same bytes, a server-side difference would need out-of-band information. The remaining honest caveat is only that this reasoning assumes the recovered Lua is the shipped behaviour."
+    },
+    "stop": true,
+    "v14_section": "37.C"
+   }
+  }
+ ],
+ "v15_blocker_status": {
+  "UNK-GRID-JUMP-TRANSITION": "SERVER_AUTHORITATIVE",
+  "UNK-SWIFT-ZERO-ACTION": "STRONG_CLIENT_EVIDENCE",
+  "UNK-TELEPORT-STATE-TRANSITION": "SERVER_ONLY"
+ },
+ "v15_readiness": {
+  "state": "READY_FOR_BOUNDED_REAL_MAP_SOLVER_WITH_UNRESOLVED_GRID_JUMP",
+  "status": "USER_CONFIRMED",
+  "means": "the search core, weekly timing, movement compression and the reachability bound may all be used on bounded real-map horizons. GRID_JUMP stays blocked in exact runs and available only as a named hypothesis in sensitivity runs.",
+  "forbidden": [
+   "an uncontrolled full-season solve",
+   "claiming Gap = 0 beyond a horizon actually solved exactly",
+   "assuming GRID_JUMP is unavailable, free, identical to OWN_TERRITORY_MOVE, identical to SKIP_BATTLE, or identical to AUTO_MARCH",
+   "assigning GRID_JUMP a Food, legality, Action or Buff rule without evidence"
+  ]
+ },
+ "v15_correction": {
+  "id": "V15-SKIP-BATTLE-IS-NOT-GRID-JUMP",
+  "date": "2026-08-21",
+  "what_v14_got_right": "the 跳过战斗 trace. Content/SkipBattleToggle writes the PlayerPref \"NinkaiEnseiSkipBattleKey\"; startFight / startFightSkipFormation read it at battle start, check cfg.type == 201, cfg.args[2] > 0 and teamPower >= cfg.args[2], and then call skipBattle(gridId) = {operate = 4, dst_grid} -- the same message attackGrid sends after a real battle. That finding is unchanged and still CLOSED_CLIENT.",
+  "what_v14_got_wrong": "the inference drawn from it. Having shown that 跳过战斗 is not a movement mechanic, the previous pass concluded the movement-jump question was answered and retired the family into SKIP_BATTLE_MOVE. 跳过战斗 and 跳格子 are different mechanics; evidence about one is not evidence about the other. The absence of a movement effect on a battle-presentation checkbox says nothing about whether a separate 跳格子 exists.",
+  "also_wrong": "treating 自动行军 as the only multi-grid mechanic, and therefore as the thing 跳格子 must have been. AUTO_MARCH challenges every grid it advances through; that is batched expansion, which is the opposite of skipping grids.",
+  "corrected_by": "the user, who confirms 跳格子 exists as a separate map-movement behaviour",
+  "consequences": [
+   "MovementFamily.SKIP_BATTLE_MOVE is renamed to MovementFamily.GRID_JUMP",
+   "SkipBattleMoveProvider becomes GridJumpProvider and is a real movement family again",
+   "SKIP_BATTLE is modelled only as a combat-resolution mode on OCCUPY, never as movement",
+   "AUTO_MARCH stays a third, separate concept",
+   "DISC-SKIP-BATTLE-SEMANTICS is CLOSED -- the disagreement was about 跳过战斗 alone, and the client trace settles that one",
+   "UNK-GRID-JUMP-TRANSITION is OPEN / P0 and carries no Food, legality, Action or Buff rule"
+  ]
+ },
+ "v15_supersedes": "v15 corrects v14's inference that the 跳过战斗 trace settled the movement-jump question. 跳过战斗 (combat resolution), 自动行军 (batched expansion) and 跳格子 / GRID_JUMP (movement) are three different mechanics. Only the first is closed.",
+ "closed_by_v16": [
+  {
+   "id": "UNK-GRID-JUMP-TRANSITION",
+   "was": "CRITICAL",
+   "resolution": "CLOSED to the precision the Solver needs, on USER_CONFIRMED live evidence. Legality: the target must be an expansion-frontier tile (unoccupied, adjacent to owned ground) AND lie in the team's own ordinary-movement component; a teleport-isolated region is entered by 固定传送, never by a jump. Cost: 10 Food per moved grid, 8 under 八卦, with the target's Challenge charged as a separate transition. Intermediate grids are neither occupied nor paid Rank EXP. What remains open is narrower and is tracked under two new ids: the server's path-length convention (UNK-GRID-JUMP-PATH-LENGTH) and whether the movement spends an Action (UNK-GRID-JUMP-ACTION-COST).",
+   "evidence": "USER_CONFIRMED",
+   "v16_section": "1"
+  }
+ ],
+ "closed_by_v16_records": [
+  {
+   "id": "UNK-GRID-JUMP-TRANSITION",
+   "severity": "CRITICAL",
+   "description": "跳格子: the exact legality, Food, Action, strategic-buff and intermediate-grid semantics of paying movement Food to reposition instead of challenging every intermediate tile.",
+   "why_unresolved": "SERVER_AUTHORITATIVE on every count. The client's only legality gate is move_cost.id > 0 from the server's query response, the displayed route is a server field, and the client's owned-only A* is an optional hint the protocol allows to return empty. See GRID_JUMP_TRACE.",
+   "evidence_searched": "NinkaiEnseiSelectGrid.lua, NinkaiEnseiGridInfoDialog.lua, NinkaiEnseiMapView.lua, NinkaiEnseiController.lua, expedition_protocol.proto.txt, plus a negative string search for 跳格 / 跳跃 / jump across extracted/lua and the expedition configs",
+   "server_side_likelihood": "CERTAIN",
+   "impact": "Decides the graph's edges, its Food, its Action, whether intermediate Rank EXP is collected, and therefore the shape of every expansion route. It is the single largest open item affecting the theoretical maximum.",
+   "manual_verification": "MV-18",
+   "is_blocker": true,
+   "renamed_from": null,
+   "not_to_be_confused_with": [
+    "SKIP_BATTLE (跳过战斗)",
+    "AUTO_MARCH (自动行军)"
+   ],
+   "affects": [
+    "movement graph",
+    "Food",
+    "Action",
+    "intermediate Rank EXP",
+    "strategic-buff consumption"
+   ],
+   "v15_section": "3",
+   "client_evidence_2026_08_21_v15": {
+    "date": "2026-08-21",
+    "scope": "started from the movement UI and target selection, NOT from the SkipBattle checkbox. No broad re-grep of the activity was performed.",
+    "verdict": "SERVER_AUTHORITATIVE",
+    "headline": "The client delegates the whole movement question to the server. The only legality gate anywhere in the UI is `move_cost.id > 0` on the server's own query response; the route the panel displays is a server-returned field; and the client's owned-only A* is an explicitly optional hint the protocol allows to come back EMPTY. So the client cannot say whether 跳格子 is distinct from an ordinary move -- but it does show the server has exactly the freedom such a mechanic would need.",
+    "no_string_evidence": "there is no 跳格 / 跳格子 / jump string anywhere in extracted/lua or the expedition configs. 跳格子 is player terminology for a behaviour, not a client identifier, which is why a name-based search cannot find it and why the v14 pass mistook the only similarly-named UI element (跳过战斗) for it.",
+    "chain": [
+     {
+      "step": "UI action",
+      "found": "selecting any grid on the map calls NinkaiEnseiController.queryGrid (operate=2, dst_grid) and the reply drives NinkaiEnseiSelectGrid. There is no separate jump button, no movement-mode toggle and no route picker: the player selects a destination and the game answers whether it can be reached.",
+      "source": "NinkaiEnseiSelectGrid.lua:40-110, NinkaiEnseiController.lua:52-68",
+      "status": "CLOSED_CLIENT"
+     },
+     {
+      "step": "legality gate",
+      "found": "`if QueryRes.client_ninkai_ensei.grid.move_cost.id > 0 or hasTeamInGrid then FightBtn else InfoBtn` -- appearing twice, in setSelectGrid and updateSelectData. That is the ONLY reachability test in the client. There is no distance check, no frontier check, no ownership check, no region check and no per-team check anywhere in the UI.",
+      "source": "NinkaiEnseiSelectGrid.lua:50, 92",
+      "status": "SERVER_AUTHORITATIVE"
+     },
+     {
+      "step": "path representation",
+      "found": "two different paths exist and they must not be confused. The one the panel DISPLAYS ('移动路径：a->b->c') is ClientNinkaiEnseiGrid.path, field 8 of the server's query response. The one the client COMPUTES is calcMovePath(), an optional hint.",
+      "source": "NinkaiEnseiGridInfoDialog.lua:141 (gridPath = data[5]), 351-361; extracted/schemas/expedition_protocol.proto.txt:547 (repeated uint32 path = 8)",
+      "status": "SERVER_AUTHORITATIVE"
+     },
+     {
+      "step": "the client path is optional and may be empty",
+      "found": "calcMovePath returns nil outright when CS.DebugInfo.EnableEnseiPathClientCalc is false -- in which case updateMapPath never even feeds the ownership bitset to the pathfinder, and the request carries no path at all. When it IS enabled and the owned-only A* finds nothing, the client still sends a path containing only the source, with the comment '和后台约定,即使没有找到路径,也要给一个带起点的,表示是客户端有上报' (agreed with the backend: even if no path is found, send one with just the start, to indicate the client reported).",
+      "source": "NinkaiEnseiController.lua:140-158; NinkaiEnseiMapView.lua:512-518",
+      "status": "CLOSED_CLIENT",
+      "why_it_matters": "this is the decisive line of the trace. The protocol EXPLICITLY anticipates the client being unable to construct a route and the server proceeding anyway. So the owned-only A* was never a legality rule -- it is a hint that is allowed to fail. v12/v13 read that pathfinder as evidence about what moves are possible; it is evidence only about what the client can draw."
+     },
+     {
+      "step": "Food calculation",
+      "found": "the client performs no arithmetic on move_cost. NinkaiEnseiGridInfoDialog reads Cost = data[1] (the server's naruto.Item), prints Cost['num'] verbatim, and sums it with occupy_cost into TotalCost purely to compare against the player's Food.",
+      "source": "NinkaiEnseiGridInfoDialog.lua:137-140, 278-296, 457-462",
+      "status": "SERVER_AUTHORITATIVE"
+     },
+     {
+      "step": "request construction",
+      "found": "moveToGrid sends {operate = 3, dst_grid, path?}. There is no distinct jump opcode, no jump flag and no skipped-grid list. ProtoNinkaiEnseiGameOperateRequest carries only {operate, dst_grid, answer, path, step, section_id, use_free_move}: `step` belongs to auto-march and `use_free_move` to Flying Raijin, so neither is a jump marker.",
+      "source": "NinkaiEnseiController.lua:104-122; extracted/schemas/expedition_protocol.proto.txt:896-904",
+      "status": "CLOSED_CLIENT"
+     },
+     {
+      "step": "response / state replacement",
+      "found": "model.setData(rsp['client_ninkai_ensei']) -- the whole state is replaced wholesale. No client code adjusts position, ownership, Action or gains[].remaining_steps itself.",
+      "source": "NinkaiEnseiController.lua:115-121",
+      "status": "SERVER_ONLY"
+     }
+    ],
+    "answers": {
+     "1_what_ui_action": {
+      "answer": "selecting a destination grid. The client queries the server about every selected grid (operate=2) and shows 前往 iff the server priced it. No dedicated jump button, route chooser or movement mode exists.",
+      "status": "CLOSED_CLIENT"
+     },
+     "2_button_or_mode": {
+      "answer": "implicit, based on the selected destination. The confirmation dialog that does exist ('移动路线上有已占领的地块，是否确认移动？') is a COST warning computed from the client's own hint path, not a mode selector.",
+      "status": "CLOSED_CLIENT"
+     },
+     "3_what_makes_a_destination_legal": {
+      "answer": "whether the server returned move_cost.id > 0. Every sub-question -- occupied or not, frontier or not, adjacency, owned connectivity, maximum distance, special-tile and region restrictions, team restrictions -- is decided there. The client tests none of them.",
+      "status": "SERVER_AUTHORITATIVE"
+     },
+     "4_path_representation": {
+      "answer": "the authoritative route is the server-returned ClientNinkaiEnseiGrid.path. The client's optional hint path is built over the ownership bitset and is allowed to be just [source] when no owned route exists.",
+      "status": "SERVER_AUTHORITATIVE"
+     },
+     "5_food_calculation": {
+      "answer": "server-returned move_cost. NOT derivable locally. The 50 / 10 rates (40 / 8 under 八卦) come from RuleConfig 270's rule text and are confirmed for OWN_TERRITORY_MOVE; forcing 40 + 8n onto GRID_JUMP would be inventing a formula the code does not contain.",
+      "status": "SERVER_AUTHORITATIVE"
+     },
+     "6_bagua_applies": {
+      "answer": "unknown for GRID_JUMP specifically. 八卦 -20% is confirmed for move and challenge costs generally, but since GRID_JUMP's base price is unknown there is nothing to apply it to yet.",
+      "status": "UNKNOWN"
+     },
+     "7_action_cost": {
+      "answer": "unknown. RuleConfig 273 attributes Action to 完成战斗/遭遇 rather than to movement, which is why ordinary moves cost none -- but whether a jump is priced as movement is exactly what is unresolved.",
+      "status": "UNKNOWN"
+     },
+     "8_buff_consumption": {
+      "answer": "unknown. No client code decrements gains[].remaining_steps for any action, so 迅疾 / 兵粮 / 战勋 consumption by a jump cannot be read locally.",
+      "status": "SERVER_ONLY"
+     },
+     "9_intermediate_unopened_grids": {
+      "answer": "unknown. Whether they stay unoccupied, become occupied, grant Rank EXP, cost Challenge Food or Action, or are absent from the request entirely, is decided by the server and arrives only as a replaced state.",
+      "status": "SERVER_ONLY"
+     },
+     "10_final_challenge_separate": {
+      "answer": "YES, and this one IS closed: operate=3 moves, operate=4 resolves the tile. NinkaiEnseiMapView.moveToTargetGrid takes the challenge handler as a callback fired after the move response returns.",
+      "status": "CLOSED_CLIENT"
+     },
+     "11_request_opcode": {
+      "answer": "operate = 3 with dst_grid and an optional path -- the same request an ordinary move uses. If GRID_JUMP is a distinct server behaviour, it is distinguished by the server's interpretation of dst_grid, not by anything the client sends.",
+      "status": "CLOSED_CLIENT"
+     },
+     "12_response_state": {
+      "answer": "a complete ClientNinkaiEnsei replacement. Position, ownership bitset, Action, Food and gains all arrive as new values.",
+      "status": "SERVER_ONLY"
+     }
+    },
+    "what_this_does_and_does_not_show": {
+     "does_show": [
+      "the client imposes NO reachability restriction of its own",
+      "the protocol explicitly supports a move request whose client path is empty",
+      "movement price and legality are both server-owned",
+      "there is no separate jump opcode, so a jump would be operate=3 like any move"
+     ],
+     "does_not_show": [
+      "that 跳格子 does not exist -- the client simply cannot answer",
+      "that 跳格子 is the same as OWN_TERRITORY_MOVE",
+      "what a jump costs, or whether 八卦 applies to it",
+      "what happens to intermediate unopened grids"
+     ]
+    },
+    "stop_reason": "STRICT SERVER BOUNDARY RULE: every remaining sub-question resolves to a server-returned field. The branch is stopped here rather than guessed at.",
+    "live_observation_needed": "MV-18"
+   },
+   "closed_by_v16_evidence": {
+    "id": "V16-GRID-JUMP-LIVE-SAMPLE",
+    "date": "2026-08-22",
+    "source": "USER_CONFIRMED",
+    "medium": "live gameplay video supplied by the user; no live action was taken by this project",
+    "target_grid_label": "approximately 17,25",
+    "target_tile_id": 1725,
+    "target_tile_check": {
+     "canonical_type": 201,
+     "canonical_level": 6,
+     "base_challenge_food": 150,
+     "bagua_multiplier": 0.8,
+     "expected_challenge": 120,
+     "observed_challenge": 120,
+     "verdict": "MATCHES — an independent corroboration that the target really is tile 1725, because the Lv6 challenge ladder was closed long before this sample and 150 x 0.8 = 120 was not fitted to it"
+    },
+    "observed": {
+     "move_food": 200,
+     "challenge_food": 120,
+     "combined_confirmation": 320,
+     "food_before": 3658,
+     "food_after_move": 3458,
+     "food_delta_on_move_alone": -200,
+     "undo_move_refund": 200,
+     "bagua_active": true
+    },
+    "what_it_proves": [
+     "the MOVE and the target CHALLENGE are separate state transitions with separate costs — the confirmation dialog sums them only to test affordability, and 撤销移动 returns the 200 without touching the 120",
+     "the move alone charged exactly 200 Food, so the movement price is not bundled into the challenge",
+     "the challenge charged exactly the already-closed Lv6 ladder value under 八卦"
+    ],
+    "user_stated_rule": {
+     "normal": "10 Food per moved grid",
+     "with_bagua": "8 Food per moved grid",
+     "implied_step_count": 25,
+     "arithmetic": "200 / 8 = 25",
+     "status": "USER_CONFIRMED"
+    },
+    "explicitly_corrected": "the flat-plus-distance readings 50 + 10n and 40 + 8n must NOT be reintroduced as the GRID_JUMP formula. They are OWN_TERRITORY_MOVE's rule and the user has corrected that interpretation directly."
+   }
+  }
+ ],
+ "v16_blocker_status": {
+  "UNK-GRID-JUMP-PATH-LENGTH": "SERVER_AUTHORITATIVE",
+  "UNK-GRID-JUMP-ACTION-COST": "STRONG_CLIENT_EVIDENCE",
+  "UNK-SWIFT-ZERO-ACTION": "STRONG_CLIENT_EVIDENCE",
+  "UNK-TELEPORT-STATE-TRANSITION": "SERVER_ONLY"
+ },
+ "v16_readiness": {
+  "state": "REAL_MAP_DAY1_EXACT_WITH_PRICED_GRID_JUMP",
+  "status": "USER_CONFIRMED",
+  "means": "the Day-1 horizon is solved exactly on real Map28 data: the admissible bound meets the achieved value, so the optimum is proven for the installed rule model. GRID_JUMP is a spendable transition. Longer horizons remain bounded runs and no full-season claim is made.",
+  "forbidden": [
+   "an uncontrolled full-season solve",
+   "running Day 7 / Day 30 / Day 90 in this checkpoint",
+   "claiming Gap = 0 beyond a horizon actually solved exactly",
+   "claiming a theoretical S24 maximum",
+   "treating GRID_JUMP as SKIP_BATTLE, as AUTO_MARCH, or as a topology-ignoring teleport",
+   "pricing GRID_JUMP with OWN_TERRITORY_MOVE's 50 + 10n / 40 + 8n formula",
+   "letting GRID_JUMP cross an ordinary-movement component barrier",
+   "deleting the RuleConfig 270 50-Food rule because the per-grid rule undercuts it",
+   "requesting a live game action that changes season progress"
+  ]
+ },
+ "v16_live_sample": {
+  "id": "V16-GRID-JUMP-LIVE-SAMPLE",
+  "date": "2026-08-22",
+  "source": "USER_CONFIRMED",
+  "medium": "live gameplay video supplied by the user; no live action was taken by this project",
+  "target_grid_label": "approximately 17,25",
+  "target_tile_id": 1725,
+  "target_tile_check": {
+   "canonical_type": 201,
+   "canonical_level": 6,
+   "base_challenge_food": 150,
+   "bagua_multiplier": 0.8,
+   "expected_challenge": 120,
+   "observed_challenge": 120,
+   "verdict": "MATCHES — an independent corroboration that the target really is tile 1725, because the Lv6 challenge ladder was closed long before this sample and 150 x 0.8 = 120 was not fitted to it"
+  },
+  "observed": {
+   "move_food": 200,
+   "challenge_food": 120,
+   "combined_confirmation": 320,
+   "food_before": 3658,
+   "food_after_move": 3458,
+   "food_delta_on_move_alone": -200,
+   "undo_move_refund": 200,
+   "bagua_active": true
+  },
+  "what_it_proves": [
+   "the MOVE and the target CHALLENGE are separate state transitions with separate costs — the confirmation dialog sums them only to test affordability, and 撤销移动 returns the 200 without touching the 120",
+   "the move alone charged exactly 200 Food, so the movement price is not bundled into the challenge",
+   "the challenge charged exactly the already-closed Lv6 ladder value under 八卦"
+  ],
+  "user_stated_rule": {
+   "normal": "10 Food per moved grid",
+   "with_bagua": "8 Food per moved grid",
+   "implied_step_count": 25,
+   "arithmetic": "200 / 8 = 25",
+   "status": "USER_CONFIRMED"
+  },
+  "explicitly_corrected": "the flat-plus-distance readings 50 + 10n and 40 + 8n must NOT be reintroduced as the GRID_JUMP formula. They are OWN_TERRITORY_MOVE's rule and the user has corrected that interpretation directly."
+ },
+ "v16_movement_topology": {
+  "id": "V16-MOVEMENT-COMPONENTS",
+  "what": "the ordinary-movement graph of Map28 and the components it falls into",
+  "graph": "walkable tiles, hex adjacency, TELEPORT LINKS EXCLUDED",
+  "walkable_tiles": 1452,
+  "component_count": 5,
+  "component_sizes": [
+   932,
+   361,
+   66,
+   50,
+   43
+  ],
+  "cross_component_teleports": 8,
+  "finding": "every one of the 8 configured teleport pairs joins two DIFFERENT ordinary-movement components. That is the client-side shape of the user's live observation: a region can hold occupied frontier tiles and still be unenterable by a jump, because entering it at all requires the teleport.",
+  "pairs": [
+   {
+    "a": 435,
+    "b": 4250
+   },
+   {
+    "a": 754,
+    "b": 1857
+   },
+   {
+    "a": 808,
+    "b": 5630
+   },
+   {
+    "a": 1117,
+    "b": 3020
+   },
+   {
+    "a": 1139,
+    "b": 1845
+   },
+   {
+    "a": 1225,
+    "b": 5142
+   },
+   {
+    "a": 1619,
+    "b": 3446
+   },
+   {
+    "a": 2846,
+    "b": 3451
+   }
+  ],
+  "team_start": {
+   "tile": 4615,
+   "component_size": 361
+  },
+  "two_graphs_on_purpose": "legality uses the ordinary-movement graph (rules_engine.topology) and must NOT invent an edge; the admissible upper bound uses the same edges PLUS every teleport pair as a free edge (solver.reachability, solver.connected) and must NOT omit one, because the fixed-teleport first activation is unresolved and a bound that assumed a region unreachable could be inadmissible. The two conventions are opposite, deliberately, and live in different modules so the difference cannot be lost.",
+  "status": "CONFIRMED_CONFIG (adjacency) + USER_CONFIRMED (that the barrier binds a jump)",
+  "canonical_cross_check": "canonical/map.json -> regions_normal_adjacency_only"
+ },
+ "v16_mechanic_separation": {
+  "SKIP_BATTLE": {
+   "cn": "跳过战斗",
+   "kind": "COMBAT_RESOLUTION",
+   "is_movement_family": false,
+   "status": "CLOSED_CLIENT",
+   "modelled_as": "a flag on OCCUPY; objective-neutral, so no transition branches on it",
+   "unchanged_since": "v15"
+  },
+  "AUTO_MARCH": {
+   "cn": "自动行军",
+   "kind": "BATCHED_EXPANSION",
+   "is_movement_family": false,
+   "status": "STRONG_CLIENT_EVIDENCE",
+   "modelled_as": "repeated CONTINUOUS_EXPANSION + OCCUPY",
+   "why_not_a_jump": "it challenges and occupies every grid it advances through"
+  },
+  "OWN_TERRITORY_MOVE": {
+   "cn": "己方领地移动",
+   "kind": "MOVEMENT",
+   "is_movement_family": true,
+   "status": "CONFIRMED_TEXT + VIDEO_CONFIRMED",
+   "price": "10 Food per owned step (8 under 八卦), plus 50/40 to finish on unowned ground"
+  },
+  "GRID_JUMP": {
+   "cn": "跳格子",
+   "kind": "MOVEMENT",
+   "is_movement_family": true,
+   "status": "USER_LIVE_CONFIRMED (cost + legality) / SERVER_AUTHORITATIVE (path-length convention, Action cost)",
+   "price": "10 Food per moved grid, 8 under 八卦; target Challenge separate",
+   "legality": "frontier target AND same ordinary-movement component",
+   "v16_change": "priced and legalised; v15 carried it unpriced and exact runs could not spend it"
+  },
+  "FLYING_RAIJIN": {
+   "cn": "时空间传送 / 飞雷神",
+   "kind": "MOVEMENT",
+   "is_movement_family": true,
+   "status": "USER_CONFIRMED",
+   "price": "0 Food / 0 Action, max 3 per season"
+  },
+  "FIXED_TELEPORT": {
+   "cn": "固定传送",
+   "kind": "MOVEMENT",
+   "is_movement_family": true,
+   "status": "SERVER_ONLY",
+   "note": "the ONLY family that may cross an ordinary-movement component boundary"
+  }
+ },
+ "v16_manual_test_MV19": {
+  "id": "MV-19",
+  "title": "the residual 跳格子 questions: exact path length, and Action",
+  "priority": "P2 — neither can change legality or Rank EXP, and Day-1 exactness is measured to be independent of both",
+  "record": [
+   "for a jump whose SOURCE tile is also recorded: the displayed 移动路径 in full, its grid count, and the Move Cost — that pins the counting convention exactly",
+   "Action before / after the move alone, read before the Challenge is confirmed"
+  ],
+  "automation": "NEVER run automatically, and NEVER to be requested as a deliberate live test: it spends Food and route position in a live season. It is worth recording only if it happens incidentally during normal play."
+ },
+ "v16_MV18_outcome": {
+  "id": "MV-18",
+  "status": "ANSWERED_BY_USER_LIVE_EVIDENCE",
+  "answered_on": "2026-08-22",
+  "answer": "前往 appears. The Move Cost is quoted separately from the Challenge Cost, the move alone charges it, and 撤销移动 returns it. Intermediate grids are not occupied and pay no Rank EXP. Legality is frontier-plus-component, not unrestricted.",
+  "not_run_by_this_project": "the evidence came from the user's own play and supplied video; this project took no live action, as MV-18 required"
+ },
+ "v16_bound_correction": {
+  "id": "V16-BOUND-WAR-MERIT-AND-CONNECTIVITY",
+  "v15_diagnosis": "v15 reported an 84-EXP Day-1 gap and attributed it to the bound counting six individually-reachable high-value tiles that no connected expansion could collect together.",
+  "what_it_actually_was": "the 战勋 relaxation. The six best tiles within six occupations of 4615 are all ordinary Lv1 tiles worth 35 base; the bound valued each at 35 + floor(35 x 40/100) = 49 because it applied the 战勋 multiplier to every tile unconditionally. 6 x 49 = 294 against the incumbent's 6 x 35 = 210, and 6 x 14 = 84 — the gap exactly. Connectivity was not the problem: an exact connected-expansion enumeration from 4615 with k = 6 returns the same 294, because those six tiles ARE connected.",
+  "the_fix": "budget the multiplier. A real plan can apply 战勋 to at most the counts it holds plus the counts it can still take, and counts come only from a 战勋 watchtower — the nearest of which (2708) is 22 occupations from the start. On Day 1 that budget is 0, so the bound values the six tiles at 35 each and reads 500 + 210 = 710, which the incumbent meets.",
+  "connectivity_still_implemented": "the connected-expansion bound was implemented anyway, because it is the right structural constraint and it binds in other states even though it did not bind at the Day-1 root. Two admissible forms: a staircase relaxation from the fact that the i-th tile taken has expansion distance <= i, and an exact small-k enumeration. The smaller of two upper bounds is an upper bound.",
+  "third_correction": "expansion distance now counts ACTION-COSTING occupations only. Teleport points, camps and 历练之地 cost 0 Action to take, so charging them 1 over-stated the work a chain needs, and an over-stated distance filters reachable reward tiles out of an UPPER bound — the one direction it may not err in.",
+  "fourth_correction": "历练 training EXP is paid for 0 Action, so no action budget constrains it and the bound needs an explicit term for it. Nothing within four days of 4615 reaches a 历练之地, so the term is 0 at every horizon run here — it closes a hole rather than changing a number."
+ },
+ "v16_supersedes": "v16 closes UNK-GRID-JUMP-TRANSITION on USER_CONFIRMED live evidence: 跳格子 costs 10 Food per moved grid (8 under 八卦), its target Challenge is a separate transition, and it is legal only onto a frontier tile inside the team's own ordinary-movement component. The v15 mechanic separation is UNCHANGED and still binding; what changed is that the movement family now carries numbers. Two narrower ids replace it: UNK-GRID-JUMP-PATH-LENGTH and UNK-GRID-JUMP-ACTION-COST.",
+ "v12_client_evidence": {
+  "date": "2026-08-19",
+  "report": "reports/CLIENT_EVIDENCE_V12.md",
+  "scope": "the four v12 35.E blockers only, in the order 35.G fixes",
+  "client_owns_no_cost_model": {
+   "claim": "the client never computes a Food cost for anything on the expedition map",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "evidence": [
+    "ClientNinkaiEnseiGrid.move_cost = 2 and .occupy_cost = 5 are naruto.Item, filled by the server in the operate=2 (query grid) response",
+    "ProtoNinkaiComputeCostRequest { step = 1 } -> ProtoNinkaiComputeCostResponse { cost_value = 2 }: for auto-march the client sends a step COUNT and displays the returned int32",
+    "NinkaiEnseiGridInfoDialog.onConfirmClick only compares TotalCost against the player's food; NinkaiEnseiTargetSweepDialog.refreshCost only re-queries and re-prints",
+    "grep for any arithmetic on move_cost / occupy_cost across extracted/lua: none exists"
+   ],
+   "consequence": "every Food question below is SERVER_AUTHORITATIVE by construction. What the client can still prove is structure — which destinations it offers, what it counts as an action budget, and which operate code an interaction uses."
+  },
+  "findings": {
+   "UNK-JUMP-TRANSITION": {
+    "blocker": "P0-1",
+    "title": "Jump / 跳格子 exact state transition",
+    "status": "SERVER_AUTHORITATIVE",
+    "structural_status": "STRONG_CLIENT_EVIDENCE",
+    "summary": "There is no separate Jump opcode. All team movement is operate=3 (NinkaiEnseiController.moveToGrid) carrying dst_grid and an optional client path; Flying Raijin is the same request plus use_free_move=true. What the client *does* own is the shape of a move: its pathfinder walks ONLY tiles the team already owns, and a destination's reachability is announced by the server.",
+    "chain": [
+     "NinkaiEnseiMapView.onGridSelectChange -> NinkaiEnseiController.queryGrid (operate=2, dst_grid) -> ClientNinkaiEnseiGrid { move_cost, occupy_cost, path }",
+     "NinkaiEnseiSelectGrid.setSelectGrid / updateSelectData:50,92 — `if QueryRes...grid.move_cost.id > 0 or hasTeamInGrid then FightBtn else InfoBtn`: the 前往 button exists only when the SERVER returned a move cost. There is no local legality predicate.",
+     "NinkaiEnseiMapView.moveToTargetGrid -> NinkaiEnseiController.moveToGrid (operate=3) -> model.setData(rsp.client_ninkai_ensei)",
+     "then, separately, getGridChallengeCallback(gridId) dispatches by tile type to triggerBattle / triggerQuestion / triggerExchange / triggerTower / triggerTeleport, each of which ends in attackGrid (operate=4)"
+    ],
+    "pathfinder": {
+     "type": "NinkaiEnseiMapPath (C#), reached from Lua as map.MapPath",
+     "members": [
+      "get_AllGrid",
+      "UpdateGridOwnStatus(gridStatus)",
+      "CalcPath(sourceGridId, destGridId)",
+      "FindMinFvalGrid",
+      "GetSurroundAvailableGrid(row, column, dataList)",
+      "IsGridAvailable",
+      "GetGrid",
+      "CalcDistance",
+      "m_OpenList",
+      "m_CloseList",
+      "ODD_SURROUND_GRID_OFFSET",
+      "EVEN_SURROUND_GRID_OFFSET"
+     ],
+     "node_members": [
+      "NinkaiEnseiMapPathGrid: get_IsOwn / SetOwn / m_IsOwn",
+      "get_G / get_H / get_F / SetGval / SetHval / SetParent"
+     ],
+     "source": "il2cpp identifier strings in raw/Android_data/com.tencent.hyrzol/files/il2cpp/Metadata/global-metadata.dat (the header is encrypted, the identifier blob is not)",
+     "reading": "a textbook A* whose ONLY availability input is the ownership bitset (UpdateGridOwnStatus is fed NinkaiEnseiModel.getGridOwnStatus(), i.e. NinkaiEnsei.grid_bitset) and which has no cost, weight or Food field at all. It produces a route, never a price."
+    },
+    "decisive_corroboration": "NinkaiEnseiModel.calcAllOccupyMapPath(source, dest) exists precisely because the real pathfinder cannot reach unowned ground: it temporarily overwrites ownership with gridAllOccupyData (every non-barrier tile marked owned), calls CalcPath, then restores the true bitset. A conquest route has to be planned on a fictional map.",
+    "answers": {
+     "1_legal_destination": "SERVER_AUTHORITATIVE — decided by whether the operate=2 response carries a move_cost item. STRONG_CLIENT_EVIDENCE for the shape: the client can only route through owned tiles, so a reachable destination is an owned tile, or an unowned tile adjacent to owned territory.",
+     "2_move_food_formula": "SERVER_AUTHORITATIVE. RuleConfig 270 states the rates — 50 onto an unoccupied tile, 10 per step across occupied ground — and the v10 sample 7x10+50=120 displayed as 96 shows a single move spanning 8 grids. No client code derives it.",
+     "3_bagua_applies_to_move": "YES. RuleConfig 270 rates 50/10 become 40/8 with the 8-badge set; the 120->96 sample is exactly x0.8 on a whole multi-grid move.",
+     "4_jump_costs_action": "NO for the move itself — RuleConfig 273 attributes Action consumption to 完成战斗/遭遇, not to movement. The auto-march dialog bounds the number of grids advanced by the Action budget because each advanced grid is an occupation, not because moving costs Action.",
+     "5_jump_costs_buff_counts": "SERVER_ONLY — no client code decrements gains[].remaining_steps (see UNK-TELEPORT-STATE-TRANSITION below).",
+     "6_challenge_is_separate": "CLOSED = YES. operate=3 moves, operate=4 resolves the tile; NinkaiEnseiMapView.moveToTargetGrid takes the challenge handler as a callback fired after the move response returns.",
+     "7_what_the_10_per_grid_sample_means": "It is the price of walking across the team's OWN territory inside one move action, not a way to reach unconquered ground. The client warns about exactly this case — NinkaiEnseiGridInfoDialog.onConfirmClick raises '移动路线上有已占领的地块，是否确认移动？' when the returned path is longer than two tiles and contains an owned tile — because those steps are what make a long move expensive."
+    },
+    "negative_search": "no 跳格 / 跳跃 / jump string and no jump-shaped opcode exists in any of the 21 decompressed *ninkaiensei* bundles or in extracted/lua. The only expedition 多格 mechanic in the client is 自动行军 (auto-march), which conquers each grid.",
+    "auto_march": {
+     "what_it_is": "NinkaiEnseiTargetSweepDialog — advance N grids along a preset target",
+     "n_is_bounded_by": "the number of UNOWNED tiles on the target path, then by the team's action budget (see UNK-SWIFT-ZERO-ACTION)",
+     "cost": "ProtoNinkaiComputeCostRequest{step=N} -> cost_value, server-computed",
+     "source": "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:113-175, NinkaiEnseiTargetSweepDialog.lua:96-108",
+     "reading": "batched normal expansion, not a jump: every advanced grid is challenged and costs one Action unless 迅疾 covers it"
+    },
+    "open": "whether the server will price a move whose route would have to cross UNOWNED tiles. The client would never offer it, but the client is not the authority. One in-game reading settles it — see the manual test in the report."
+   },
+   "UNK-ROUNDING": {
+    "blocker": "P0-2",
+    "title": "Food arithmetic and rounding",
+    "status": "CLOSED",
+    "resolution": "ROUNDING_UNREACHABLE_UNDER_S24_MODEL",
+    "summary": "Rounding cannot be observed in S24 because no reachable Food calculation is fractional. Every atomic cost is a multiple of 10 (0 / 10 / 50 / 100 / 110 / 120 / 130 / 140 / 150 / 200) and every reachable multiplier is a multiple of 0.2 (1.0, 0.8 with 八卦, 0.6 with 兵粮, 0.4 with both), so every product is a multiple of 2. Multi-grid moves are linear in the step count and inherit the property.",
+    "audit": "reports/FOOD_ARITHMETIC_V12.json, produced by tools.food_arithmetic_audit with exact rational arithmetic (no floating point)",
+    "coverage": "normal battle Lv1-6, Boss, Tower, Trial, Slate, Merchant, Camp, fixed teleport, Training, single- and multi-grid Move including the unoccupied final step, x 4 modifier combinations, plus 484 enumerated multi-grid move forms",
+    "jump_included": "yes — a Jump is a move, and a move is 10k (+50) with the 八卦 forms 8k (+40); k was enumerated to 120 steps, beyond any route on a 60x60 map",
+    "wire_evidence": "independently, every Food value that crosses the wire is an integer field: naruto.Item.num (int32) for move_cost / occupy_cost and ProtoNinkaiComputeCostResponse.cost_value (int32) for the auto-march total",
+    "worked_check": "Lv5 normal tile with 八卦 + 兵粮: 140 x 0.4 = 56, matching the live sample exactly",
+    "consequence": "the Solver may use exact integer Food arithmetic. A server floor/ceil/round difference cannot change any reachable value, so it cannot change the optimum.",
+    "reopens_if": "a new modifier that is not a multiple of 0.2, or an atomic cost that is not a multiple of 10, enters the model. The audit is regenerated from canonical/ and asserted by tests, so such a change fails the suite rather than passing silently."
+   },
+   "UNK-SWIFT-ZERO-ACTION": {
+    "blocker": "P0-3",
+    "title": "迅疾 with raw action_times = 0",
+    "status": "STRONG_CLIENT_EVIDENCE",
+    "server_note": "SERVER_AUTHORITATIVE on the final admission",
+    "summary": "Every client-side gate that exists treats 迅疾 as spendable action budget, and no gate anywhere tests raw action_times on its own. The one true operation gate found — the auto-march launcher, which decides whether the operation can start at all and how many grids may be taken — computes `actionRemain = action_times + sum(remaining_steps of gains with gain_type == 1)` and rejects only when that TOTAL is <= 0.",
+    "gates_examined": [
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:113-131 (onTargetSweepBtnClick)",
+      "kind": "operation gate — rejects before any request is sent",
+      "test": "actionRemain = action_times; for gains with gain_type==1: actionRemain += remaining_steps  (source comment 可以0消耗走路); if actionRemain <= 0 then showTip('小队挑战次数不足'); return",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:154-160",
+      "kind": "capacity gate — how many grids the operation may advance",
+      "test": "forwardGridMaxTimes = count of unowned tiles on the path, then math.min(forwardGridMaxTimes, actionRemain)  -- the SAME swift-inclusive total",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua:446-455 (onConfirmClick, the 前往 button on a single tile)",
+      "kind": "request-sending gate for a manual move + challenge",
+      "test": "only `Model.getEnseiItemNum(ITEM_FOOD) < TotalCost` — Food. Actions are never consulted.",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiSelectGrid.lua:50,92",
+      "kind": "button enable/disable on the map",
+      "test": "grid.move_cost.id > 0 or a team stands on the tile — server reachability, not actions",
+      "uses_raw_action_times_alone": false
+     },
+     {
+      "where": "extracted/lua/common_lua_res/NinkaiEnseiTargetSweepDialog.lua:onAddForwardClick",
+      "kind": "UI clamp inside the dialog",
+      "test": "`if inputValGroup[2] == ActionTimes then showTip('小队剩余行动次数不足')` — ActionTimes here is data[2], which the launcher passed as the swift-inclusive actionRemain, not the raw count",
+      "uses_raw_action_times_alone": false
+     }
+    ],
+    "separate_raw_check_found": false,
+    "counter_evidence": "RuleConfig 273 【行动次数】 says 当小队拥有的行动次数耗尽时，当前小队将无法再触发远征中的战斗、遭遇. That is the base rule text and it never mentions 迅疾, so on its own it cannot distinguish 'swift raises the budget' from 'swift skips the decrement'. The client's own arithmetic resolves it in favour of the former.",
+    "protocol_note": "ProtoNinkaiEnseiGameOperateRequest carries { operate, dst_grid, answer, path, step, section_id, use_free_move } — no action field — so the server re-derives the check and has the final word.",
+    "conclusion_for_solver": "model raw Action 0 with 迅疾 remaining as ABLE to start and complete an occupation, and keep it flagged so a single in-game counter-observation can flip it."
+   },
+   "UNK-TELEPORT-STATE-TRANSITION": {
+    "blocker": "P0-4",
+    "title": "fixed teleport first activation and the suspected buff decrement",
+    "status": "SERVER_ONLY",
+    "summary": "The client contributes nothing to either question. A teleport is issued as operate=4 — the same opcode as occupying a battle tile — on the endpoint the team already stands on, and every consequence arrives as a wholesale replacement of the client's state from the response.",
+    "d1_first_activation": {
+     "chain": [
+      "NinkaiEnseiMapView.getGridChallengeCallback: tile type 305 -> triggerTeleport",
+      "moveToTargetGrid sends operate=3 first if the team is not already on the tile",
+      "triggerTeleport -> NinkaiEnseiTeleportDialog(gridId, cfg.args[1], map, cb)",
+      "NinkaiEnseiTeleportDialog.onForwardBtnClick:139-149 -> NinkaiEnseiController.attackGrid(SourceGrid, -1) = operate=4 on the SOURCE tile",
+      "response -> NinkaiEnseiModel.setData(rsp.client_ninkai_ensei); the client then only calls MapContainer:FocusGrid(DestGrid)"
+     ],
+     "state_delta_visibility": "none. NinkaiEnseiModel.updateGrid takes a whole grid_bitset and replaces it; updateTeam:423-465 replaces team['single_team'] wholesale with the server message. The client cannot tell which of {occupied, activated, patrol-eligible, Rank EXP granted, Action charged, buff charged} changed — it just re-renders.",
+     "warning": "do NOT read meaning into the opcode name. operate=4 is used for battle tiles, quiz tiles, merchants, towers, camps and teleports alike; it is 'resolve the thing on this tile', not 'occupy'.",
+     "what_is_known_from_text": "NinkaiEnseiGridSummaryConfig type 305: food 0, 到达后直接占领, 使用传送点不消耗行动次数. RuleConfig 270: 首次到达地图传送地块可激活2个一组的传送点."
+    },
+    "d2_buff_decrement": {
+     "verdict": "SERVER_ONLY — no client logic exists to investigate",
+     "proof": "gains[].remaining_steps appears in exactly two places in all 3019 extracted Lua modules: NinkaiEnseiMapTeamItem.lua:125 reads it to widen the action budget, and NinkaiEnseiMapTeamOnGrid.lua:132 prints it as 'N步'. There is no assignment, no decrement, and no generic movement-completion hook that touches it. The count the player sees is whatever naruto.EnseiTeam.Gain.remaining_steps held in the last response.",
+     "consequence": "the user's observation that a fixed teleport sometimes 'eats' a buff count can neither be confirmed nor refuted from the client, and no amount of further grepping will change that. It has to be measured in game: read remaining_steps immediately before and after a teleport.",
+     "stop": true
+    },
+    "open_for_solver": [
+     "does first activation charge an Action?",
+     "does first activation charge a strategic-buff count?",
+     "does the auto-activated remote endpoint pay its own Rank EXP?",
+     "does the remote endpoint enter the patrol candidate set?",
+     "do later pure teleports charge anything?"
+    ]
+   }
+  }
+ },
+ "discrepancies": [
+  {
+   "id": "DISC-TOWER-GRIDS",
+   "between": [
+    "SRC_V10 (sections 24, 33.B)",
+    "SRC_MAPCONFIG"
+   ],
+   "v10_says": "strategic-buff watchtowers at grids 3411, 2115, 2608, 3731, 2815",
+   "client_config_says": "the only type-304 watchtowers on map 28 are 2215, 2427, 2708, 2915, 3511, 3831; all five v10 grids are type-201 normal battle tiles",
+   "observation": "each reported grid + 100 (exactly one map row) is a real watchtower, and for four of the five the resulting tower's level also matches the level v10 states. This looks like a systematic one-row transcription offset.",
+   "unresolved_case": "T-E: 2815+100 = 2915 is a level-1 tower but v10 states level 3; the only unused level-3 tower is 2427. v10 itself already rates T-E lower (HIGH_CONFIDENCE_COORDINATE_MATCH) than T-A..T-D.",
+   "handling": "both readings recorded; simulator shows reported and resolved grids side by side with the attribution status; nothing overwritten",
+   "v11_resolution": "CLOSED 2026-08-19. The live game's 详细信息 -> 瞭望塔 -> 所在地块 list names the six towers as 3831(Lv3), 2427(Lv3), 2708(Lv2), 2215(Lv2), 3511(Lv1), 2915(Lv1) - exactly the client config set - so the one-row-offset reading is confirmed and the older grids are retracted. T-E stays unresolved on the buff side only: 2915 is level 1, so 2815 cannot be repaired by +100, and 2427 is the only unused level-3 tower.",
+   "v11_evidence": "USER_CONFIRMED",
+   "tracked_as": "CLOSED (UNK-TOWER-GRID-OFFSET); buff attribution continues as UNK-TOWER-STRATEGIC-BUFF-MAP"
+  },
+  {
+   "id": "DISC-INITIAL-EXP",
+   "between": [
+    "USER_CONFIRMED_FACTS.md fact 8",
+    "SRC_V10_VIDEO"
+   ],
+   "old_says": "Day 1 starts at Level 1 with EXP = 1",
+   "v10_says": "Day 1 starts at Level 1 with EXP = 0/100",
+   "handling": "v10 is newer and explicitly retracts the older record after frame-level review, so it is the current project state. The original user-confirmed fact is kept in canonical/user_confirmed_facts.json with its supersession recorded.",
+   "tracked_as": "CLOSED (UNK-INITIAL-EXP)"
+  },
+  {
+   "id": "DISC-PATROL-LV4",
+   "between": [
+    "SRC_V10 (section 18)",
+    "SRC_GRIDLEVELCONFIG + SRC_REWARDPOOL"
+   ],
+   "v10_says": "patrol Lv4 = 230 is a very strong linear inference still wanting a direct sample",
+   "client_config_says": "reward pool 79992183 for tile level 4 carries exactly 230 conquest points",
+   "handling": "not a conflict - the client config independently confirms the inferred value. Recorded as an evidence upgrade to CONFIRMED_CONFIG.",
+   "tracked_as": "CLOSED (UNK-PATROL-REWARD-SCALE)"
+  },
+  {
+   "id": "DISC-SKIP-BATTLE-SEMANTICS",
+   "status": "CLOSED",
+   "between": [
+    "v14 section 37.C (the user's live-UI reading of 跳过战斗)",
+    "the 2026-08-21 client trace (CONFIRMED_CLIENT_CODE)"
+   ],
+   "tracked_as": "UNK-SKIP-BATTLE-TRANSITION (now closed); the MOVEMENT question it had absorbed is tracked separately as UNK-GRID-JUMP-TRANSITION",
+   "handling": "CLOSED in favour of the client trace, which both sides now agree describes 跳过战斗. The closure is scoped to that checkbox alone: the movement question v14 had folded into it reopens as UNK-GRID-JUMP-TRANSITION (P0), and MV-18 replaces the withdrawn MV-17.",
+   "closed_on": "2026-08-21",
+   "resolution": "The client trace is accepted: 跳过战斗 is a combat-power-gated battle-presentation preference on one target grid, and is not a movement mechanic. Both sources were describing that checkbox, so there is no residual disagreement about it.",
+   "important_caveat": "This closure covers 跳过战斗 ONLY. The movement question the previous pass folded into it is NOT closed and is now tracked separately as UNK-GRID-JUMP-TRANSITION (P0). Closing this discrepancy must never be read as closing the jump.",
+   "superseded_test": "MV-17 is withdrawn -- it existed to contradict a trace that is now accepted. MV-18 replaces it and asks the movement question directly."
+  },
+  {
+   "id": "DISC-GRID-JUMP-200-SAMPLE-AMBIGUOUS",
+   "status": "DISPROVED_BY_LIVE_SERVER_2026_11_27",
+   "between": [
+    "historical hypothesis: cross-unoccupied 跳格子 / GRID_JUMP",
+    "OWN_TERRITORY_MOVE's confirmed formula: 40 + 8 x 20 = 200 over pure owned territory"
+   ],
+   "handling": "PERMANENTLY CLOSED & DISPROVED (2026-11-27): 12 zero-cost live server queries on S25 Map 29 proved cross-unoccupied GRID_JUMP does not exist. The historical 200-food video sample was simply a 20-step pure OWN_TERRITORY_MOVE (40 + 8 x 20 = 200), directly confirmed by 2131->2647 (16 edges) = 160 (40 + 8 x 15). Do NOT reopen.",
+   "tracked_as": "DISPROVED_BY_LIVE_SERVER_2026_11_27"
+  },
+  {
+   "id": "DISC-GRID-JUMP-VS-50-FOOD-UNOCCUPIED-ENTRY",
+   "status": "DISPROVED_BY_LIVE_SERVER_2026_11_27",
+   "between": [
+    "RuleConfig 270, CONFIRMED_TEXT: 移动至未占领的地块需要消耗50粮草 (40 under 八卦)",
+    "historical disproved v16 GRID_JUMP reading"
+   ],
+   "handling": "PERMANENTLY CLOSED & DISPROVED (2026-11-27): cross-unoccupied GRID_JUMP does not exist on the live server. RuleConfig 270 + pure owned-graph OWN_TERRITORY_MOVE is the sole walking rule. Do NOT reopen.",
+   "tracked_as": "DISPROVED_BY_LIVE_SERVER_2026_11_27"
+  }
+ ],
+ "v38_corrections": [
+  {
+   "id": "V38-GRID-JUMP-COST-CORRECTION",
+   "date": "2026-08-31",
+   "source": "USER_CONFIRMED",
+   "supersedes": "V16-GRID-JUMP-LIVE-SAMPLE user_stated_rule (pure per-grid 10 / 8)",
+   "user_statement_cn": "「每移动1格10粮」的意思是：基础费用 + 每移动1格额外费用",
+   "user_statement_en": "'10 Food per moved grid' names the INCREMENTAL half of a two-part price, not the whole price: there is a base fee, and then a per-grid fee on top of it.",
+   "formula": {
+    "without_bagua": "50 + 10 × moved_grids",
+    "with_bagua": "40 + 8 × moved_grids",
+    "base_food": 50,
+    "base_food_bagua": 40,
+    "per_grid_food": 10,
+    "per_grid_food_bagua": 8
+   },
+   "target_challenge": "still a SEPARATE transition, charged on top; unchanged by this correction and still proved by the live 撤销移动 refund",
+   "status": "USER_CONFIRMED",
+   "regression_example": {
+    "day": 9,
+    "team": "T1",
+    "from_tile": 5227,
+    "to_tile": 5229,
+    "moved_grids": 2,
+    "bagua_active": false,
+    "v16_model_food": 20,
+    "corrected_food": 70,
+    "note": "the v16 model priced the cheapest reposition in the game at less than a third of what it costs. Every route optimised under it is optimised against the wrong movement economy."
+   },
+   "consequence_for_published_routes": "V37's published Day90 route spends 1,212 GRID_JUMP transitions, so its 68,886 Rank EXP is not a valid baseline under the corrected rule and must not be rebased, extended or 'improved'. V38 restarts from the Day 1 root.",
+   "what_must_not_happen_again": "quoting the v16 prohibition — 'NOT 50 + 10n and NOT 40 + 8n' — as authority. That sentence recorded a misreading of the user's rule statement and is withdrawn. The flat-plus-per-grid shape IS the 跳格子 formula; it is ALSO OWN_TERRITORY_MOVE's shape, and the two families sharing a shape is a fact about the game rather than a modelling error."
+  },
+  {
+   "id": "V38-ACTION-TARGET-INTEGRITY",
+   "what": "RulesEngine.apply resolved OCCUPY, TRAIN and TRADE on team.tile_id and read action.target_tile_id as a label, so an action naming tile X applied while the team stood on tile Y silently resolved Y.",
+   "why_it_matters": "a route could claim to occupy a tile it never stood on and still replay clean, which is exactly the class of error strict replay validation policy names: one wrong tile changes the occupied set, the frontier, and every later reachability decision.",
+   "fix": "the engine now REFUSES any tile-resolved action whose target_tile_id is present and differs from the acting team's position. The check lives in RulesEngine, not in a planner, so no caller can opt out of it.",
+   "status": "USER_CONFIRMED",
+   "date": "2026-08-31"
+  }
+ ],
+ "client_evidence_sweep": {
+  "date": "2026-08-19",
+  "report": "reports/CLIENT_EVIDENCE_V11.md",
+  "scope": "every active v11 unknown, against extracted/config_json, extracted/lua, extracted/schemas and the decompressed asset bundles",
+  "by_status": {
+   "SUPPORTS": 1,
+   "PARTIALLY_RESOLVED": 9,
+   "CLOSED": 2,
+   "DOES_NOT_RESOLVE": 3
+  },
+  "strategic_buff_gain_types": {
+   "1": "迅疾",
+   "2": "兵粮",
+   "3": "战勋"
+  },
+  "strategic_buff_gain_type_evidence": {
+   "status": "CONFIRMED_ASSET",
+   "source": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/ui/ui_ninkaienseimapview",
+   "chain": "prefab NinkaiEnseiMapTeamOnGrid/NinjaProfileIcon/Buff/{1,2,3} -> Image.m_Sprite named 迅疾 / 兵粮 / 战勋; read back by NinkaiEnseiMapTeamOnGrid.lua:129 game.findObj(buff, tostring(gain.gain_type)) and NinkaiEnseiGridInfoDialog.lua:423",
+   "protocol": "naruto.EnseiTeam.Gain { gain_type=1, remaining_steps=2, gain_value=3, watchtower_id=4 }",
+   "note": "gain_value is an integer percentage, remaining_steps is the 5/8/10 count, and watchtower_id names the tower that granted the gain."
+  },
+  "new_mechanics_found": [
+   {
+    "id": "MECH-UNDO-MOVE",
+    "title": "撤销操作 / undo the last team move",
+    "evidence": "CONFIRMED_TEXT",
+    "rule_text": "RuleConfig 270: 撤销操作可回溯最近一次远征小队移动，如果在移动后已完成战斗或遭遇则无法进行撤销，且无法进行连续多次移动撤销。",
+    "client_chain": "NinkaiEnseiController.cancelReq() sends operate=14 to read client_ninkai_ensei.undo.last_use_liangcao, confirms with the player (将撤销最近一次移动并返还已消耗的%s粮草), then doCancelReq() sends operate=13. Protocol: NinkaiEnsei.UndoMove { team_id, src_grid_id, liangcao_cost } and ClientNinkaiEnsei.undo { last_use_liangcao }.",
+    "effect": "restores the team to src_grid_id and refunds liangcao_cost food",
+    "constraints": [
+     "blocked once a battle or encounter has been completed after the move",
+     "no consecutive undos"
+    ],
+    "solver_impact": "a free retry on movement decisions; not currently modelled by the rules engine",
+    "status": "RECORDED_NOT_IMPLEMENTED"
+   },
+   {
+    "id": "MECH-PATROL-FLAG",
+    "title": "巡逻令旗 gates patrol - one per day, plus one per week purchasable",
+    "evidence": "CONFIRMED_TEXT",
+    "rule_text": "RuleConfig 274: 每日巡逻令旗每日5点自动恢复至1个，巡逻时优先消耗；普通巡逻令旗可使用征服积分在积分商店中兑换，每周限量1个。每巡逻1个地块需要消耗10分钟。",
+    "solver_impact": "patrol is at most once a day (twice in a week where the shop flag is bought), and a full patrol takes 10 minutes per tile, so it consumes real time as well as a flag",
+    "status": "RECORDED_NOT_IMPLEMENTED"
+   },
+   {
+    "id": "MECH-DAILY-FOOD-REQUIRES-LOGIN",
+    "title": "the daily food grant requires logging in that day",
+    "evidence": "CONFIRMED_TEXT",
+    "rule_text": "RuleConfig 270: 根据远征令状等级，固定每日5点发放粮草（必须当日登录游戏才会发放）；粮草在赛季内可无限累加，赛季结束后才会被清空。",
+    "solver_impact": "food is not an automatic 90-day accrual - a missed day is lost food. Also explains part of the day-1 starting-food spread.",
+    "status": "RECORDED_NOT_IMPLEMENTED"
+   },
+   {
+    "id": "MECH-TRIAL-BUFF-SEASON-LONG",
+    "title": "试炼场 buffs last the whole season, at most 6 per team",
+    "evidence": "CONFIRMED_TEXT",
+    "rule_text": "RuleConfig 270: 使用远征小队击败试炼场敌人后可夺取其增益，每个小队最多可获得6个增益，增益将在整个远征赛季生效。",
+    "crosscheck": "NinkaiEnseiSeasonConfig seasonId 24 buffNum = 6",
+    "solver_impact": "combat-only under the always-win assumption, but it bounds trial value",
+    "status": "RECORDED_NOT_IMPLEMENTED"
+   },
+   {
+    "id": "MECH-ENEMY-STATE-DAILY-RESET",
+    "title": "a failed battle records enemy state, which resets at 05:00",
+    "evidence": "CONFIRMED_TEXT",
+    "rule_text": "RuleConfig 270: 战斗失败则会记录敌人状态，可重复挑战（敌人状态会在早上5点被重置）。",
+    "crosscheck": "NinkaiEnsei.Grid.ninjas carries per-position hp_percent",
+    "solver_impact": "none under the always-win assumption; recorded for completeness",
+    "status": "RECORDED_NOT_IMPLEMENTED"
+   }
+  ],
+  "policy": "client evidence can close a static configuration fact outright, but never upgrades a server-authoritative behaviour to CONFIRMED on its own (v11 section 34.D)."
+ },
+ "policy": "An unknown is only closed when a source of at least USER_CONFIRMED strength states the value. Discrepancies between sources are recorded on both sides and never silently resolved (single-source-of-truth policy)."
+}

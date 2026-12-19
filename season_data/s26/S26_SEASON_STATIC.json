@@ -1,0 +1,47 @@
+{
+  "seasonId": 26,
+  "mapId": 30,
+  "campTimes": 1,
+  "disposeTimes": 1,
+  "actionTimes": 6,
+  "upgradeNeed": 100,
+  "advancedStartLevel": 210,
+  "advancedDiffLevel": 10,
+  "silverRewardId": [
+    80002913
+  ],
+  "silverRewardNum": [
+    1
+  ],
+  "goldRewardId": [
+    80002913,
+    0
+  ],
+  "goldRewardNum": [
+    1,
+    0
+  ],
+  "goldPackPic": [
+    "https://dlied5.qq.com/NarutoTBS/cdnupload/20190129164058_b045a729fa13ee27ebef643e6800113b_BattlePass0002.png",
+    "https://dlied5.qq.com/NarutoTBS/cdnupload/20261210113018_b1c0c306a0c6e6b70c3ed7c0a419b31a_hiruzen.png"
+  ],
+  "advancedEndLevel": 9999,
+  "advancedRewardDesc": "基础令状每10级可获得限定宝箱*1；\n精英令状每10级可获得限定宝箱*2。",
+  "badgeThemes": [
+    1,
+    2,
+    3
+  ],
+  "beginTime": "2026/12/18 5:00",
+  "endTime": "2027/3/18 5:00",
+  "exchangeActivityId": 210004,
+  "drawActivityId": 210001,
+  "shopActivityId": 210003,
+  "enseiRankActivityId": 210005,
+  "rankId": 102,
+  "assistTimes": 3,
+  "buffNum": 6,
+  "enseiTaskActivityId": 210002,
+  "maxActionTimes": 18,
+  "evidence": "NinkaiEnseiSeasonConfig 3.85.92.213, SHA256 29dd44428ab88d76fb0e9aea8c2be5b29dc830b69012cf2967082b31b4bb8ddd"
+}

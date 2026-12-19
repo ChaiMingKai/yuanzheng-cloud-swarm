@@ -1,0 +1,74 @@
+{
+  "season": 25,
+  "map_id": 29,
+  "client_version": "3.84.114",
+  "purpose": "S25 (Map 29) client-binary verified static tables from 3.84.114 common_config_bytes & common_lua_* bundles, with server-dynamic boundaries explicitly isolated.",
+  "verified_static": {
+    "map29_rows_in_source": 1701,
+    "map_type_counts": {
+      "101_barrier": 75,
+      "201_normal_battle": 1467,
+      "202_boss": 7,
+      "203_trial": 18,
+      "302_merchant": 40,
+      "303_tablet": 60,
+      "304_watchtower": 6,
+      "305_teleport": 10,
+      "306_camp": 15,
+      "901_experience_ground": 3
+    },
+    "towers_config_exact": 6,
+    "tower_grid_ids_total": 67,
+    "teleport_endpoints": 10,
+    "teleport_pairs": 5,
+    "camp_count": 15,
+    "merchant_count": 40,
+    "tablet_count": 60,
+    "special_reward_ids": 15,
+    "special_reward_placements": 19,
+    "special_reward_pool_contents": 15,
+    "camp_stage_pools_resolved": 6,
+    "special_exp_item_id": 20600000,
+    "scroll_item_id": 20600008,
+    "trial_buffs_resolved": 18
+  },
+  "server_dynamic_fields": {
+    "start_grid": "SERVER_DYNAMIC (sent in ProtoEnseiEnterResponse.client_ninkai_ensei grid_bitset/teams; not in NinkaiEnseiMapConfig or Lua)",
+    "watchtower_strategic_gain": "SERVER_DYNAMIC (WatchtowerResult in client_ninkai_ensei.proto: gain_type, gain_name, gain_step_count, gain_value, gain_description)",
+    "camp_food_stage_selection": "SERVER_DYNAMIC (YingdiResult.reward_item_pool_id selecting among 70111601..70111605)",
+    "per_tile_server_move_occupy_cost": "SERVER_DYNAMIC (ClientNinkaiEnseiGrid.move_cost / occupy_cost via OPERATE_TYPE_GRID_QUERY=2)",
+    "playable_days_90_vs_calendar_97": "USER_CONFIRMED_97_PLAYABLE_DAYS (season window 2026/9/11 5:00 - 2026/12/17 5:00 spans 97 calendar days; playable_days=97, calendar_window_days=97)",
+    "playable_days": 97,
+    "calendar_window_days": 97
+  },
+  "source": {
+    "common_config_bytes": {
+      "git_path": "raw/Release/android/assetbundles/common/common_config_bytes",
+      "git_blob_sha": "0cf44385fbd0712ae6e0d443a390f9d60c5ac2b1",
+      "lfs_oid_sha256": "01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834",
+      "size_bytes": 6755056,
+      "on_disk": true
+    },
+    "common_lua_bytes": {
+      "git_path": "raw/Release/android/assetbundles/common/common_lua_bytes",
+      "git_blob_sha": "5d1a6812e391679bb7ca74a413d602383308c658",
+      "lfs_oid_sha256": "b727ddc7c7252ea94966956f14ef1213eab5ca9a4da475d33990a1d380c6e462",
+      "size_bytes": 370651,
+      "on_disk": true
+    },
+    "common_lua_core": {
+      "git_path": "raw/Release/android/assetbundles/common/common_lua_core",
+      "git_blob_sha": "e240471addc4c133253278fca62fb33623c91cb0",
+      "lfs_oid_sha256": "293e92ec4afe1cfcfe4c4927fbb51648c8f3017233fe0c1aebc0190f6fb7db82",
+      "size_bytes": 384598,
+      "on_disk": true
+    },
+    "common_lua_res": {
+      "git_path": "raw/Release/android/assetbundles/common/common_lua_res",
+      "git_blob_sha": "5d4f191592bfd508a24449ae20f2526ccdd865eb",
+      "lfs_oid_sha256": "6b803f3fbbd96b32f15e425fbb23afd4b64631f47763fcb0a96389462accc661",
+      "size_bytes": 3952467,
+      "on_disk": true
+    }
+  }
+}

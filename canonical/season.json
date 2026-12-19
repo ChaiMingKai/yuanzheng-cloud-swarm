@@ -1,0 +1,110 @@
+{
+ "_meta": {
+  "description": "Season 24 identity and schedule",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_SEASONCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiSeasonConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiSeasonConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiSeasonConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE271",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=271 '远征令状'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   }
+  ]
+ },
+ "season_id": 24,
+ "map_id": 28,
+ "begin_time_local": "2026/6/12 5:00",
+ "end_time_local": "2026/9/10 5:00",
+ "timezone_note": "Config stores wall-clock strings; the client parses them with CS.MaouTime (server time). Daily/weekly rollovers happen at 05:00 in the same clock.",
+ "duration_days": 90,
+ "duration_days_status": "DERIVED_FROM_CONFIRMED_DATA",
+ "exp_per_level": 100,
+ "daily_action_recovery": 6,
+ "max_action_storage": 18,
+ "daily_team_reconfigure_times": 1,
+ "camp_times": 1,
+ "assist_times": 3,
+ "max_team_buffs": 6,
+ "advanced_start_level": 210,
+ "advanced_level_step": 10,
+ "advanced_end_level": 9999,
+ "advanced_reward_desc": "基础令状每10级可获得限定宝箱*1；\n精英令状每10级可获得限定宝箱*2。",
+ "badge_theme_ids": [
+  1,
+  2,
+  3
+ ],
+ "rank_id": 102,
+ "linked_activities": {
+  "exchange": 210004,
+  "draw": 210001,
+  "shop": 210003,
+  "rank": 210005,
+  "task": 210002
+ },
+ "raw_config_row": {
+  "seasonId": 24,
+  "mapId": 28,
+  "campTimes": 1,
+  "disposeTimes": 1,
+  "actionTimes": 6,
+  "upgradeNeed": 100,
+  "advancedStartLevel": 210,
+  "advancedDiffLevel": 10,
+  "silverRewardId": [
+   80002877
+  ],
+  "silverRewardNum": [
+   1
+  ],
+  "goldRewardId": [
+   80002877,
+   0
+  ],
+  "goldRewardNum": [
+   1,
+   0
+  ],
+  "goldPackPic": [
+   "https://dlied5.qq.com/NarutoTBS/cdnupload/20190129164058_b045a729fa13ee27ebef643e6800113b_BattlePass0002.png",
+   "https://dlied5.qq.com/NarutoTBS/cdnupload/20260604170205_e5b2ad746f8a66e436a86282df721ecf_minato.png"
+  ],
+  "advancedEndLevel": 9999,
+  "advancedRewardDesc": "基础令状每10级可获得限定宝箱*1；\n精英令状每10级可获得限定宝箱*2。",
+  "badgeThemes": [
+   1,
+   2,
+   3
+  ],
+  "beginTime": "2026/6/12 5:00",
+  "endTime": "2026/9/10 5:00",
+  "exchangeActivityId": 210004,
+  "drawActivityId": 210001,
+  "shopActivityId": 210003,
+  "enseiRankActivityId": 210005,
+  "rankId": 102,
+  "assistTimes": 3,
+  "buffNum": 6,
+  "enseiTaskActivityId": 210002,
+  "maxActionTimes": 18
+ }
+}

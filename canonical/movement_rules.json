@@ -1,0 +1,372 @@
+{
+ "_meta": {
+  "description": "Movement, occupation and scroll rules",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_GRIDSUMMARY",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiGridSummaryConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiGridSummaryConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiGridSummaryConfig.json"
+   },
+   {
+    "source_id": "SRC_LUA_CONTROLLER",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_core",
+    "container": "TextAsset 'NinkaiEnseiController.lua'",
+    "extracted_to": "extracted/lua/common_lua_core/NinkaiEnseiController.lua"
+   },
+   {
+    "source_id": "SRC_PROTO_ENSEI",
+    "status": "CONFIRMED_PROTOCOL",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_bytes",
+    "container": "TextAsset 'client_ninkai_ensei.proto' (serialized FileDescriptorSet)",
+    "extracted_to": "extracted/proto/client_ninkai_ensei.protobin"
+   }
+  ]
+ },
+ "move_food_cost": {
+  "to_unoccupied_tile": {
+   "value": 50,
+   "evidence": "CONFIRMED_TEXT"
+  },
+  "per_step_over_occupied_tile": {
+   "value": 10,
+   "evidence": "CONFIRMED_TEXT"
+  },
+  "with_bagua_badge_set": {
+   "to_unoccupied_tile": 40,
+   "per_step_over_occupied_tile": 8,
+   "evidence": "VIDEO_CONFIRMED",
+   "source": "SRC_V10_VIDEO",
+   "note": "v10: 8 远征/八卦 badges reduce Move as well as Challenge. Path evidence: a raw 7x10+50=120 route displayed as 96."
+  },
+  "note": "RuleConfig 270: '移动至未占领的地块需要消耗50粮草，在已占领的地块上每移动一格需要消耗10粮草'. The authoritative number for a specific move is the server-sent ClientNinkaiEnseiGrid.move_cost.",
+  "authoritative_source": "SERVER_DYNAMIC"
+ },
+ "move_action_cost": {
+  "value": 0,
+  "evidence": "INFERRED_STRONG",
+  "note": "RuleConfig 273 attributes action consumption to 战斗/遭遇, not to movement itself."
+ },
+ "operations": {
+  "1": "team operate: select default team (NinkaiEnseiTeamOperate)",
+  "2": "query grid",
+  "3": "move to grid (optionally use_free_move for the time-space scroll)",
+  "4": "attack / trigger grid",
+  "5": "patrol execute",
+  "6": "patrol end",
+  "7": "patrol query",
+  "8": "set target path",
+  "10": "open assist",
+  "13": "confirm undo",
+  "14": "query undo"
+ },
+ "operations_evidence": "CONFIRMED_CLIENT_CODE",
+ "teleport_scroll": {
+  "name": "传送卷轴 / 时空间传送",
+  "season_start_count": 1,
+  "max_per_season": 3,
+  "source": "defeating a level-6 tile boss grants an extra scroll",
+  "effect": "move to any reachable position without spending food",
+  "food_cost": 0,
+  "action_cost": 0,
+  "action_cost_status": "USER_CONFIRMED",
+  "action_cost_note": "v12 35.D closes this at 0; v10/v11 left it UNKNOWN.",
+  "known_legal_targets": [
+   "boss tile",
+   "fixed teleport tile",
+   "unoccupied training tile"
+  ],
+  "known_legal_targets_evidence": "VIDEO_CONFIRMED",
+  "relocation_only": true,
+  "relocation_only_note": "arriving does NOT occupy the target tile and does NOT grant that tile's first-clear Rank EXP",
+  "relocation_only_evidence": "VIDEO_CONFIRMED",
+  "confirm_dialog_cancellable": true,
+  "forbidden_targets": "anything not adjacent to occupied territory; it cannot reach a disconnected area",
+  "forbidden_targets_status": "USER_CONFIRMED",
+  "strategic_buff_cost": 0,
+  "strategic_buff_cost_status": "USER_CONFIRMED",
+  "v12_legal_target_rule": "an unoccupied tile adjacent to at least one already-occupied tile — a legal expansion frontier. It cannot be used to reach a completely disconnected area.",
+  "v12_followed_by": "the ordinary Challenge / Occupy transition, resolved separately",
+  "v12_section": "35.D",
+  "ownership": "GLOBAL (item count; protocol field NinkaiEnsei.already_free_move_times, ClientNinkaiEnseiGrid.free_move_item_id / season_free_times)",
+  "evidence": "CONFIRMED_TEXT",
+  "note": "Distinct from the map's white-line teleport points (tile type 305)."
+ },
+ "undo": {
+  "operation": "query with operate=14, confirm with operate=13",
+  "effect": "reverts the most recent team move and refunds the food it cost",
+  "restrictions": [
+   "not possible if a battle or encounter was completed after the move",
+   "consecutive undos are not allowed"
+  ],
+  "protocol": "NinkaiEnsei.UndoMove {team_id, src_grid_id, liangcao_cost}",
+  "evidence": "CONFIRMED_TEXT"
+ },
+ "auto_march": {
+  "max_repeat_challenges_per_tile": 3,
+  "stops_on": [
+   "repeat limit exceeded",
+   "an 遭遇 tile is triggered",
+   "action_times reaches 0"
+  ],
+  "supports_teleport": false,
+  "evidence": "CONFIRMED_TEXT"
+ },
+ "cost_modifiers": {
+  "model": "additive on the challenge/occupy cost, applied to the base cost",
+  "evidence": "VIDEO_CONFIRMED",
+  "source": "SRC_V10_VIDEO",
+  "bagua_badge_set_challenge": -0.2,
+  "supply_binliang_challenge": -0.4,
+  "combined_example": {
+   "base": 140,
+   "modifiers": [
+    -0.2,
+    -0.4
+   ],
+   "result": 56
+  },
+  "note": "八卦 -20% + 兵粮 -40% = -60% total, NOT 0.8 x 0.6. Verified on a Lv5 normal tile: 140 -> 56.",
+  "supply_does_not_affect_move": true,
+  "rounding_for_non_integer_results": {
+   "value": null,
+   "status": "UNKNOWN",
+   "note": "every closed sample is an integer; see unknowns.json UNK-ROUNDING"
+  }
+ },
+ "skip_battle": {
+  "condition": "team combat power >= tile args[2]",
+  "applies_to_types": [
+   201
+  ],
+  "excluded": "试炼场 (203), 首领 (202), badge tiles",
+  "evidence": "CONFIRMED_TEXT"
+ },
+ "debt_food": {
+  "field": "ClientNinkaiEnsei.ClientNinkaiEnseiDebt.liangcao",
+  "meaning": "the client tracks a negative-food debt value (NinkaiEnseiModel.DebtLiangcao); its rules are server-side",
+  "status": "UNVERIFIED_SERVER_SIDE"
+ },
+ "v12_movement_model": {
+  "status": "USER_CONFIRMED",
+  "section": "35.D",
+  "retracted_assumption": "that an occupied tile is a freely traversable highway, so any two points could be joined by cheap 10-Food steps. The Solver must not treat occupied territory as a way to reach unoccupied ground.",
+  "normal_expansion": "if 8 unoccupied tiles lie between A and B, each of the 8 must be challenged and occupied in turn — paying that tile's Food and Action, consuming a strategic-buff count, and earning that tile's Rank EXP.",
+  "jump": "a separate transition that crosses intermediate tiles for extra movement Food, skipping their cost, their Action and their Rank EXP.",
+  "must_be_separate_transitions": [
+   "NORMAL_EXPANSION",
+   "JUMP"
+  ],
+  "no_greedy_rule": "Jump being cheaper never justifies always jumping: normal expansion buys the intermediate tiles' Rank EXP. Both successor states must be compared globally.",
+  "transitions": {
+   "MOVE": {
+    "definition": "one hex step onto an adjacent tile",
+    "legal": "the destination is already occupied, OR the destination is unoccupied and the team currently stands on occupied ground (stepping onto the frontier)",
+    "illegal": "unoccupied -> unoccupied. A team may never wander through unconquered ground.",
+    "food": "10 per step over occupied ground, 50 onto an unoccupied tile (8 / 40 with the 八卦 badge set)",
+    "action": 0,
+    "strategic_buff_counts": 0,
+    "wire": "operate=3 (NinkaiEnseiController.moveToGrid)"
+   },
+   "JUMP": {
+    "definition": "one move action spanning two or more hex steps, crossing the team's OWN occupied territory, optionally finishing on one unoccupied frontier tile",
+    "legal": "every intermediate tile of the path must already be occupied",
+    "food": "10 x steps (+50 for an unoccupied final step); 8 / 40 with 八卦",
+    "action": 0,
+    "strategic_buff_counts": 0,
+    "wire": "operate=3 with the same fields; the client sends dst_grid and the server returns move_cost and the path",
+    "why_a_separate_transition": "it skips the intermediate tiles' Food, Action and Rank EXP, so its successor state is not reachable by repeating MOVE + OCCUPY. The Solver must branch on both and compare (v12 35.D / 35.H)."
+   },
+   "NORMAL_EXPANSION": {
+    "definition": "MOVE onto a frontier tile followed by OCCUPY, repeated",
+    "cost": "each tile's own Food and Action, one strategic-buff count each",
+    "gain": "each tile's Rank EXP, and the tile joins the occupied set"
+   }
+  },
+  "client_evidence": {
+   "blocker": "P0-1",
+   "title": "Jump / 跳格子 exact state transition",
+   "status": "SERVER_AUTHORITATIVE",
+   "structural_status": "STRONG_CLIENT_EVIDENCE",
+   "summary": "There is no separate Jump opcode. All team movement is operate=3 (NinkaiEnseiController.moveToGrid) carrying dst_grid and an optional client path; Flying Raijin is the same request plus use_free_move=true. What the client *does* own is the shape of a move: its pathfinder walks ONLY tiles the team already owns, and a destination's reachability is announced by the server.",
+   "chain": [
+    "NinkaiEnseiMapView.onGridSelectChange -> NinkaiEnseiController.queryGrid (operate=2, dst_grid) -> ClientNinkaiEnseiGrid { move_cost, occupy_cost, path }",
+    "NinkaiEnseiSelectGrid.setSelectGrid / updateSelectData:50,92 — `if QueryRes...grid.move_cost.id > 0 or hasTeamInGrid then FightBtn else InfoBtn`: the 前往 button exists only when the SERVER returned a move cost. There is no local legality predicate.",
+    "NinkaiEnseiMapView.moveToTargetGrid -> NinkaiEnseiController.moveToGrid (operate=3) -> model.setData(rsp.client_ninkai_ensei)",
+    "then, separately, getGridChallengeCallback(gridId) dispatches by tile type to triggerBattle / triggerQuestion / triggerExchange / triggerTower / triggerTeleport, each of which ends in attackGrid (operate=4)"
+   ],
+   "pathfinder": {
+    "type": "NinkaiEnseiMapPath (C#), reached from Lua as map.MapPath",
+    "members": [
+     "get_AllGrid",
+     "UpdateGridOwnStatus(gridStatus)",
+     "CalcPath(sourceGridId, destGridId)",
+     "FindMinFvalGrid",
+     "GetSurroundAvailableGrid(row, column, dataList)",
+     "IsGridAvailable",
+     "GetGrid",
+     "CalcDistance",
+     "m_OpenList",
+     "m_CloseList",
+     "ODD_SURROUND_GRID_OFFSET",
+     "EVEN_SURROUND_GRID_OFFSET"
+    ],
+    "node_members": [
+     "NinkaiEnseiMapPathGrid: get_IsOwn / SetOwn / m_IsOwn",
+     "get_G / get_H / get_F / SetGval / SetHval / SetParent"
+    ],
+    "source": "il2cpp identifier strings in raw/Android_data/com.tencent.hyrzol/files/il2cpp/Metadata/global-metadata.dat (the header is encrypted, the identifier blob is not)",
+    "reading": "a textbook A* whose ONLY availability input is the ownership bitset (UpdateGridOwnStatus is fed NinkaiEnseiModel.getGridOwnStatus(), i.e. NinkaiEnsei.grid_bitset) and which has no cost, weight or Food field at all. It produces a route, never a price."
+   },
+   "decisive_corroboration": "NinkaiEnseiModel.calcAllOccupyMapPath(source, dest) exists precisely because the real pathfinder cannot reach unowned ground: it temporarily overwrites ownership with gridAllOccupyData (every non-barrier tile marked owned), calls CalcPath, then restores the true bitset. A conquest route has to be planned on a fictional map.",
+   "answers": {
+    "1_legal_destination": "SERVER_AUTHORITATIVE — decided by whether the operate=2 response carries a move_cost item. STRONG_CLIENT_EVIDENCE for the shape: the client can only route through owned tiles, so a reachable destination is an owned tile, or an unowned tile adjacent to owned territory.",
+    "2_move_food_formula": "SERVER_AUTHORITATIVE. RuleConfig 270 states the rates — 50 onto an unoccupied tile, 10 per step across occupied ground — and the v10 sample 7x10+50=120 displayed as 96 shows a single move spanning 8 grids. No client code derives it.",
+    "3_bagua_applies_to_move": "YES. RuleConfig 270 rates 50/10 become 40/8 with the 8-badge set; the 120->96 sample is exactly x0.8 on a whole multi-grid move.",
+    "4_jump_costs_action": "NO for the move itself — RuleConfig 273 attributes Action consumption to 完成战斗/遭遇, not to movement. The auto-march dialog bounds the number of grids advanced by the Action budget because each advanced grid is an occupation, not because moving costs Action.",
+    "5_jump_costs_buff_counts": "SERVER_ONLY — no client code decrements gains[].remaining_steps (see UNK-TELEPORT-STATE-TRANSITION below).",
+    "6_challenge_is_separate": "CLOSED = YES. operate=3 moves, operate=4 resolves the tile; NinkaiEnseiMapView.moveToTargetGrid takes the challenge handler as a callback fired after the move response returns.",
+    "7_what_the_10_per_grid_sample_means": "It is the price of walking across the team's OWN territory inside one move action, not a way to reach unconquered ground. The client warns about exactly this case — NinkaiEnseiGridInfoDialog.onConfirmClick raises '移动路线上有已占领的地块，是否确认移动？' when the returned path is longer than two tiles and contains an owned tile — because those steps are what make a long move expensive."
+   },
+   "negative_search": "no 跳格 / 跳跃 / jump string and no jump-shaped opcode exists in any of the 21 decompressed *ninkaiensei* bundles or in extracted/lua. The only expedition 多格 mechanic in the client is 自动行军 (auto-march), which conquers each grid.",
+   "auto_march": {
+    "what_it_is": "NinkaiEnseiTargetSweepDialog — advance N grids along a preset target",
+    "n_is_bounded_by": "the number of UNOWNED tiles on the target path, then by the team's action budget (see UNK-SWIFT-ZERO-ACTION)",
+    "cost": "ProtoNinkaiComputeCostRequest{step=N} -> cost_value, server-computed",
+    "source": "extracted/lua/common_lua_res/NinkaiEnseiMapTeamItem.lua:113-175, NinkaiEnseiTargetSweepDialog.lua:96-108",
+    "reading": "batched normal expansion, not a jump: every advanced grid is challenged and costs one Action unless 迅疾 covers it"
+   },
+   "open": "CLOSED_AND_DISPROVED (2026-11-27): 12 zero-cost live server queries on S25 Map 29 proved 100% that the server NEVER routes across unowned tiles; it strictly uses pure owned-territory A* (OWN_TERRITORY_MOVE). See grid_jump_disproved_by_live_server below."
+  },
+  "reclassified_sample": {
+   "sample": "a raw 7x10+50 = 120 route displayed as 96 under 八卦",
+   "old_reading": "occupied tiles are a free highway between any two points",
+   "v12_reading": "one move action spanned 8 grids: 7 steps across the team's OWN territory at 10 each plus a final step onto an unoccupied tile at 50, the whole total then discounted 20%. It prices crossing your own ground; it is not a way to reach unconquered ground.",
+   "status": "VIDEO_CONFIRMED"
+  }
+ },
+ "grid_jump_disproved_by_live_server": {
+  "status": "DISPROVED_BY_LIVE_SERVER",
+  "date": "2026-11-27",
+  "authority": "LIVE_SERVER_ZERO_COST_QUERY_12_SAMPLES (S25 Map 29, food=3362, occupied=855)",
+  "replaces_and_retires": [
+   "v16_grid_jump",
+   "v38_grid_jump"
+  ],
+  "conclusion_cn": "跨未占领地块的 GRID_JUMP（跳格子）规则已于 2026-11-27 通过 S25 (Map 29) 实机 12 组零消耗服务器询价 100% 证伪并彻底移除。实机服务器严格只使用纯已占领连通图 OWN_TERRITORY_MOVE（50 + 10 * k_owned，八卦后 40 + 8 * k_owned，对应客户端 C# NinkaiEnseiMapPath 基于 grid_bitset 的 A* 寻路），绝不跨越任何未占领格。",
+  "conclusion_en": "Cross-unoccupied GRID_JUMP was 100% disproved on 2026-11-27 via 12 zero-cost live server queries on S25 (Map 29) and permanently removed from the rules engine and canonical schema. The live server strictly uses pure owned-territory connected-graph OWN_TERRITORY_MOVE (50 + 10 * k_owned, or 40 + 8 * k_owned under Bagua, matching NinkaiEnseiMapPath A* over grid_bitset).",
+  "authoritative_walking_rule": {
+   "families": [
+    "CONTINUOUS_EXPANSION",
+    "OWN_TERRITORY_MOVE"
+   ],
+   "formula_normal": "50 + 10 * k_owned (for frontier target) or 10 * k_owned (for owned target)",
+   "formula_bagua": "40 + 8 * k_owned (for frontier target) or 8 * k_owned (for owned target)",
+   "routing_graph": "strictly occupied tiles only (NinkaiEnsei.grid_bitset); never crosses unoccupied ground"
+  },
+  "live_server_evidence_2026_11_27": {
+   "season": 25,
+   "map_id": 29,
+   "account_snapshot": {
+    "food": 3362,
+    "occupied_tiles": 855,
+    "bagua_active": true
+   },
+   "sample_count": 12,
+   "decisive_samples": [
+    {
+     "query": "2547 -> 2845 vs 2547 -> 2843",
+     "observed": "2547->2845 (d_norm=4) = 80 food > 2547->2843 (d_norm=5) = 72 food",
+     "proves": "Closer tile in normal map distance costs MORE than farther tile because the route must detour over owned territory; rules out any normal-graph shortest-path GRID_JUMP."
+    },
+    {
+     "query": "2131 -> 2129 (d_norm=2, separated by 1 unoccupied tile)",
+     "observed": "80 food (40 + 8*5, +32f north-shore detour across owned tiles instead of 40 + 8*1 = 48 or 40 + 8*2 = 56)",
+     "proves": "Server cannot jump across even a single unoccupied tile."
+    },
+    {
+     "query": "2131 -> 2427 and 2131 -> 2326",
+     "observed": "2131->2427 = 96 food (40 + 8*7); 2131->2326 = 104 food (40 + 8*8)",
+     "proves": "Exact match to owned-graph BFS steps k_owned * 8 + 40."
+    },
+    {
+     "query": "2131 -> 2647 (16 edges)",
+     "observed": "160 food (= 40 + 8 * 15 owned steps)",
+     "proves": "Long-range single move is pure OWN_TERRITORY_MOVE; directly explains the historical 200-food video sample as a 20-step pure OTM (40 + 8*20 = 200)."
+    },
+    {
+     "query": "interior non-frontier tile 2328 and cross-component Comp0 -> Comp1",
+     "observed": "magnifying glass only (InfoBtn), no move cost returned by server",
+     "proves": "Server refuses both non-frontier interior targets and cross-component targets without fixed teleport / Flying Raijin."
+    }
+   ]
+  },
+  "warning_for_future_ai": "DO NOT REOPEN OR RE-PROPOSE GRID_JUMP. Cross-unoccupied 跳格子 has been 100% disproved by live server queries (2026-11-27) and permanently deleted from rules_engine/, canonical/, and universal_adapter.py. Every movement family in the live game is strictly one of: CONTINUOUS_EXPANSION, OWN_TERRITORY_MOVE, FLYING_RAIJIN, FIXED_TELEPORT."
+ },
+ "live_server_seal_2026_11_27": {
+  "status": "SEALED_LIVE_VERIFIED",
+  "seal_version": "2026-11-27-v1-live-verified",
+  "date": "2026-11-27",
+  "authority": "LIVE_SERVER_ZERO_COST_QUERY_17_SAMPLES (S25 Map 29, food=3362, occupied=855, Bagua active) + USER_CONFIRMED S24 + S24 LIVE LEADERBOARD (2026-09-09)",
+  "batch2_live_probes": [
+   {
+    "query": "Activated fixed teleport 9,20 from Team 2 at 9,30 (23 owned steps)",
+    "observed": "move_cost = 184 food (= 23 * 8); no +40 unoccupied surcharge, no free reuse, no step discount",
+    "proves": "Moving over owned territory to a reusable occupied tile (305 teleport) strictly follows move_food_occupied * steps (8 * k_owned under Bagua, 10 * k_owned pre-Bagua), matching rules_engine/movement.py."
+   },
+   {
+    "query": "Plain occupied tiles 10,29 and 10,28 adjacent to Team 2",
+    "observed": "Non-clickable (no action icon / move prompt)",
+    "proves": "Plain occupied tiles cannot be selected as standalone stop targets; only frontier unoccupied tiles and reusable tiles (305 teleport / 901 training) accept interaction."
+   },
+   {
+    "query": "Unoccupied Lv5 Trial (203) at 23,27",
+    "observed": "challenge_cost = 80 food (= 100 * 0.8), reward = 55 EXP",
+    "proves": "Type 203 Trial charges flat base 100 (80 post-Bagua) regardless of level and awards level-scaled EXP (55 at Lv5), matching rules_engine exactly."
+   },
+   {
+    "query": "Unoccupied Lv3 Normal battle (201) at 8,28",
+    "observed": "challenge_cost = 96 food (= 120 * 0.8), reward = 45 EXP",
+    "proves": "Type 201 Normal battle scales by level (120 * 0.8 = 96 at Lv3, 45 EXP), matching rules_engine exactly."
+   },
+   {
+    "query": "In-game 详细信息 rule panels for 304 Watchtower, 303 Stone Tablet, 305 Teleport, 203 Trial",
+    "observed": "Official displayed food costs: 304=x100, 303=x100, 305=x0, 203=x100",
+    "proves": "All special tile base challenge costs match rules_engine 100%."
+   }
+  ],
+  "s24_leaderboard_corroboration": {
+   "date": "2026-09-09 22:00",
+   "top4_pure_exp": [
+    67106,
+    67091,
+    67086,
+    67081
+   ],
+   "mod5_signature": "all four == 1 (mod 5), exact match to WM=2266 + Lv190 Pure EXP accounting; #4=67081 matches verified baseline to the exact integer."
+  },
+  "warning_for_future_ai": "RULES ENGINE SEALED (封板 v1.0, 2026-11-27). Zero discrepancies exist between rules_engine and the live server. Do NOT edit rules_engine/ or canonical/ or reopen rule hypotheses without explicit user unseal authorization; verify integrity with pytest tests/test_rules_engine_seal.py."
+ },
+ "v38_action_target_integrity": {
+  "id": "V38-ACTION-TARGET-INTEGRITY",
+  "what": "RulesEngine.apply resolved OCCUPY, TRAIN and TRADE on team.tile_id and read action.target_tile_id as a label, so an action naming tile X applied while the team stood on tile Y silently resolved Y.",
+  "why_it_matters": "a route could claim to occupy a tile it never stood on and still replay clean, which is exactly the class of error strict replay validation policy names: one wrong tile changes the occupied set, the frontier, and every later reachability decision.",
+  "fix": "the engine now REFUSES any tile-resolved action whose target_tile_id is present and differs from the acting team's position. The check lives in RulesEngine, not in a planner, so no caller can opt out of it.",
+  "status": "USER_CONFIRMED",
+  "date": "2026-08-31"
+ }
+}

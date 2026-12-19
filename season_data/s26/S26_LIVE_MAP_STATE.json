@@ -1,0 +1,75 @@
+{
+  "season_id": 26,
+  "map_id": 30,
+  "source": "ADB read-only live UI, package com.tencent.hyrzol",
+  "starting_grid": 4730,
+  "starting_grid_status": "LIVE_UI_INFERRED_FROM_ADJACENT_SELECTIONS",
+  "tower_buffs": {
+    "2543": "兵粮",
+    "2815": "兵粮",
+    "3722": "战勋",
+    "3638": "战勋",
+    "5325": "迅疾",
+    "5334": "迅疾"
+  },
+  "tower_levels": {
+    "2543": 3,
+    "2815": 3,
+    "3722": 2,
+    "3638": 2,
+    "5325": 1,
+    "5334": 1
+  },
+  "generic_tower_effect": "占领后降低周围12个有效战斗地块中敌人50%的基础属性，并使占领小队获得一份增益",
+  "challenge_food": 100,
+  "read_only": true,
+  "movement_executed": false,
+  "evidence_dir": "live_evidence",
+  "starting_food": 800,
+  "starting_food_status": "LIVE_UI_READ_FROM_MAP_HUD",
+  "purchase_exp": null,
+  "purchase_exp_status": "NOT_DIRECTLY_VISIBLE_IN_READ_ONLY_MAP_UI",
+  "camp_stages": [
+    {
+      "stage": 1,
+      "from": "2026-12-18 05:00",
+      "to_exclusive": "2027-01-01 05:00",
+      "camp_food": 300,
+      "pool": 70111601,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 2,
+      "from": "2027-01-01 05:00",
+      "to_exclusive": "2027-01-08 05:00",
+      "camp_food": 250,
+      "pool": 70111602,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 3,
+      "from": "2027-01-08 05:00",
+      "to_exclusive": "2027-01-22 05:00",
+      "camp_food": 200,
+      "pool": 70111603,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 4,
+      "from": "2027-01-22 05:00",
+      "to_exclusive": "2027-02-12 05:00",
+      "camp_food": 150,
+      "pool": 70111604,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 5,
+      "from": "2027-02-12 05:00",
+      "to_exclusive": "2027-03-18 05:00",
+      "camp_food": 100,
+      "pool": 70111605,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    }
+  ],
+  "camp_stage_dates_status": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+}

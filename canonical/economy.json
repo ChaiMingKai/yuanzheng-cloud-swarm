@@ -1,0 +1,1135 @@
+{
+ "_meta": {
+  "description": "Expedition-scoped items, currencies and scores",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_ITEMCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'ItemConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/ItemConfig.json"
+   },
+   {
+    "source_id": "SRC_LUA_MODEL",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_core",
+    "container": "TextAsset 'NinkaiEnseiModel.lua'",
+    "extracted_to": "extracted/lua/common_lua_core/NinkaiEnseiModel.lua"
+   },
+   {
+    "source_id": "SRC_REWARDPOOL",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAssets 'RewardPoolConfig' and 'RewardConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/RewardPoolConfig.json"
+   }
+  ]
+ },
+ "expedition_items": {
+  "20600000": {
+   "id": 20600000,
+   "name": "远征令状经验",
+   "desc": "用于提升远征[令状等级]，在远征中[占领地块]及完成[远征任务]可获得。"
+  },
+  "20600001": {
+   "id": 20600001,
+   "name": "征服积分",
+   "desc": "用于在[积分商店]中兑换奖励，在远征中进行[巡逻]可获得。"
+  },
+  "20600002": {
+   "id": 20600002,
+   "name": "粮草",
+   "desc": "远征小队移动及占领地块所需要的基础资源，根据令状等级[每日5点发放]。"
+  },
+  "20600003": {
+   "id": 20600003,
+   "name": "巡逻令旗",
+   "desc": "巡逻所需要的令旗，每次巡逻消耗1个。可在[积分商店]中兑换获得。"
+  },
+  "20600004": {
+   "id": 20600004,
+   "name": "每日巡逻令旗",
+   "desc": "巡逻所需要的令旗，每次巡逻消耗1个，[每日5点补充]且只能在当天使用，巡逻会优先消耗每日巡逻令旗。"
+  },
+  "20600005": {
+   "id": 20600005,
+   "name": "饰品补给券",
+   "desc": "[饰品补给]所需的抽奖券。在远征中[占领地块]可获得，也可在[远征物资-积分商店][饰品培养-兑换]中兑换获得。"
+  },
+  "20600006": {
+   "id": 20600006,
+   "name": "徽章精华",
+   "desc": "用于提升[徽章等级]的精华。在远征中[占领普通宝箱地块]可获得，也可在[积分商店]中兑换。"
+  },
+  "10019961": {
+   "id": 10019961,
+   "name": "初级远征灵玉",
+   "desc": "远征队探索得来的宝贵材料，可以用于远征饰品的1-20级强化"
+  },
+  "10019962": {
+   "id": 10019962,
+   "name": "中级远征灵玉",
+   "desc": "远征队探索得来的宝贵材料，可以用于远征饰品的21-40级强化"
+  },
+  "10019963": {
+   "id": 10019963,
+   "name": "高级远征灵玉",
+   "desc": "远征队探索得来的宝贵材料，可以用于远征饰品的41-60级强化"
+  }
+ },
+ "lua_constants": {
+  "ITEM_EXP": 20600000,
+  "ITEM_SCORE": 20600001,
+  "ITEM_FOOD": 20600002,
+  "ITEM_FLAG": 20600003,
+  "ITEM_FLAG_DAILY": 20600004,
+  "ITEM_COUPON": 20600005,
+  "ITEM_BADGE_COST": 20600006
+ },
+ "lua_constants_evidence": "CONFIRMED_CLIENT_CODE",
+ "distinct_value_systems": [
+  {
+   "name": "远征令状经验",
+   "id": 20600000,
+   "role": "warrant EXP -> warrant level",
+   "ranking_relevant": "UNKNOWN"
+  },
+  {
+   "name": "征服积分",
+   "id": 20600001,
+   "role": "conquest points, point-shop currency",
+   "sources": [
+    "patrol"
+   ],
+   "sinks": [
+    "point shop",
+    "merchant tile (1000)"
+   ]
+  },
+  {
+   "name": "粮草",
+   "id": 20600002,
+   "role": "movement/occupation resource"
+  },
+  {
+   "name": "历练 score",
+   "id": null,
+   "role": "per-历练-tile high score (kill_score + damage_score + round_score)",
+   "status": "SERVER_DYNAMIC"
+  },
+  {
+   "name": "expedition ranking value",
+   "id": null,
+   "role": "rankId 102 leaderboard",
+   "status": "UNVERIFIED_SERVER_SIDE"
+  }
+ ],
+ "tile_reward_pools_by_level": {
+  "1": 79992174,
+  "2": 79992175,
+  "3": 79992176,
+  "4": 79992177,
+  "5": 79992178,
+  "6": 79992179
+ },
+ "referenced_pool_ids": [
+  70111131,
+  71000234,
+  71000332,
+  71000333,
+  71000334,
+  71000335,
+  71000336,
+  71000337,
+  71000338,
+  71000339,
+  71000340,
+  71000341,
+  71000342,
+  71000343,
+  71000347,
+  71000348,
+  71000349,
+  79992174,
+  79992175,
+  79992176,
+  79992177,
+  79992178,
+  79992179,
+  79992180,
+  79992181,
+  79992182,
+  79992183,
+  79992184,
+  79992185,
+  79992190
+ ],
+ "tile_reward_pool_contents": {
+  "70111131": [
+   {
+    "PoolID": 70111131,
+    "ItemID": 20600002,
+    "ItemCount": 200,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000234": [
+   {
+    "PoolID": 71000234,
+    "ItemID": 20600000,
+    "ItemCount": 40,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000234,
+    "ItemID": 20600006,
+    "ItemCount": 600,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000234,
+    "ItemID": 20600005,
+    "ItemCount": 5,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000332": [
+   {
+    "PoolID": 71000332,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000332,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000332,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000332,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000332,
+    "ItemID": 21380011,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000333": [
+   {
+    "PoolID": 71000333,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000333,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000333,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000333,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000333,
+    "ItemID": 21380012,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000334": [
+   {
+    "PoolID": 71000334,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000334,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000334,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000334,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000334,
+    "ItemID": 21380013,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000335": [
+   {
+    "PoolID": 71000335,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000335,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000335,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000335,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000335,
+    "ItemID": 21380014,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000336": [
+   {
+    "PoolID": 71000336,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000336,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000336,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000336,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000336,
+    "ItemID": 21380015,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000337": [
+   {
+    "PoolID": 71000337,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000337,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000337,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000337,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000337,
+    "ItemID": 21380016,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000338": [
+   {
+    "PoolID": 71000338,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000338,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000338,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000338,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000338,
+    "ItemID": 21390011,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000339": [
+   {
+    "PoolID": 71000339,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000339,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000339,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000339,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000339,
+    "ItemID": 21390012,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000340": [
+   {
+    "PoolID": 71000340,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000340,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000340,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000340,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000340,
+    "ItemID": 21390013,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000341": [
+   {
+    "PoolID": 71000341,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000341,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000341,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000341,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000341,
+    "ItemID": 21390014,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000342": [
+   {
+    "PoolID": 71000342,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000342,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000342,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000342,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000342,
+    "ItemID": 21390015,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000343": [
+   {
+    "PoolID": 71000343,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000343,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000343,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000343,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000343,
+    "ItemID": 21390016,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000347": [
+   {
+    "PoolID": 71000347,
+    "ItemID": 20600000,
+    "ItemCount": 300,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000347,
+    "ItemID": 20600005,
+    "ItemCount": 5,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000347,
+    "ItemID": 80002879,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000348": [
+   {
+    "PoolID": 71000348,
+    "ItemID": 20600000,
+    "ItemCount": 500,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000348,
+    "ItemID": 20600005,
+    "ItemCount": 10,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000348,
+    "ItemID": 80002880,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "71000349": [
+   {
+    "PoolID": 71000349,
+    "ItemID": 20600000,
+    "ItemCount": 1000,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000349,
+    "ItemID": 20600005,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000349,
+    "ItemID": 80002880,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 71000349,
+    "ItemID": 20600008,
+    "ItemCount": 1,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992174": [
+   {
+    "PoolID": 79992174,
+    "ItemID": 20600000,
+    "ItemCount": 35,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992174,
+    "ItemID": 20600005,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992174,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992174,
+    "ItemID": 10019962,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992175": [
+   {
+    "PoolID": 79992175,
+    "ItemID": 20600000,
+    "ItemCount": 40,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992175,
+    "ItemID": 20600005,
+    "ItemCount": 4,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992175,
+    "ItemID": 10019961,
+    "ItemCount": 130,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992175,
+    "ItemID": 10019962,
+    "ItemCount": 12,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992176": [
+   {
+    "PoolID": 79992176,
+    "ItemID": 20600000,
+    "ItemCount": 45,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992176,
+    "ItemID": 20600005,
+    "ItemCount": 5,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992176,
+    "ItemID": 10019961,
+    "ItemCount": 110,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992176,
+    "ItemID": 10019962,
+    "ItemCount": 15,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992177": [
+   {
+    "PoolID": 79992177,
+    "ItemID": 20600000,
+    "ItemCount": 50,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992177,
+    "ItemID": 20600005,
+    "ItemCount": 6,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992177,
+    "ItemID": 10019961,
+    "ItemCount": 100,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992177,
+    "ItemID": 10019962,
+    "ItemCount": 9,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992177,
+    "ItemID": 10019963,
+    "ItemCount": 2,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992178": [
+   {
+    "PoolID": 79992178,
+    "ItemID": 20600000,
+    "ItemCount": 55,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992178,
+    "ItemID": 20600005,
+    "ItemCount": 7,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992178,
+    "ItemID": 10019961,
+    "ItemCount": 70,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992178,
+    "ItemID": 10019962,
+    "ItemCount": 11,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992178,
+    "ItemID": 10019963,
+    "ItemCount": 3,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992179": [
+   {
+    "PoolID": 79992179,
+    "ItemID": 20600000,
+    "ItemCount": 60,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992179,
+    "ItemID": 20600005,
+    "ItemCount": 8,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992179,
+    "ItemID": 10019961,
+    "ItemCount": 50,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992179,
+    "ItemID": 10019962,
+    "ItemCount": 13,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992179,
+    "ItemID": 10019963,
+    "ItemCount": 4,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992180": [
+   {
+    "PoolID": 79992180,
+    "ItemID": 20600001,
+    "ItemCount": 200,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992180,
+    "ItemID": 10019961,
+    "ItemCount": 150,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992181": [
+   {
+    "PoolID": 79992181,
+    "ItemID": 20600001,
+    "ItemCount": 210,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992181,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992181,
+    "ItemID": 10019962,
+    "ItemCount": 15,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992182": [
+   {
+    "PoolID": 79992182,
+    "ItemID": 20600001,
+    "ItemCount": 220,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992182,
+    "ItemID": 10019961,
+    "ItemCount": 170,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992182,
+    "ItemID": 10019962,
+    "ItemCount": 16,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992183": [
+   {
+    "PoolID": 79992183,
+    "ItemID": 20600001,
+    "ItemCount": 230,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992183,
+    "ItemID": 10019961,
+    "ItemCount": 180,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992183,
+    "ItemID": 10019962,
+    "ItemCount": 17,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992183,
+    "ItemID": 10019963,
+    "ItemCount": 2,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992184": [
+   {
+    "PoolID": 79992184,
+    "ItemID": 20600001,
+    "ItemCount": 240,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992184,
+    "ItemID": 10019961,
+    "ItemCount": 190,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992184,
+    "ItemID": 10019962,
+    "ItemCount": 19,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992184,
+    "ItemID": 10019963,
+    "ItemCount": 2,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992185": [
+   {
+    "PoolID": 79992185,
+    "ItemID": 20600001,
+    "ItemCount": 250,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992185,
+    "ItemID": 10019961,
+    "ItemCount": 200,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992185,
+    "ItemID": 10019962,
+    "ItemCount": 20,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992185,
+    "ItemID": 10019963,
+    "ItemCount": 2,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992190": [
+   {
+    "PoolID": 79992190,
+    "ItemID": 20600000,
+    "ItemCount": 30,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992190,
+    "ItemID": 20600005,
+    "ItemCount": 5,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ]
+ },
+ "tile_reward_pool_descs": {
+  "70111131": "远征-营地奖励",
+  "71000234": "远征-第20赛季-遗迹石板新",
+  "71000332": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬耳环",
+  "71000333": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬项链",
+  "71000334": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬手镯",
+  "71000335": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬戒指",
+  "71000336": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬腰带",
+  "71000337": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬徽章",
+  "71000338": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄耳环",
+  "71000339": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄项链",
+  "71000340": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄手镯",
+  "71000341": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄戒指",
+  "71000342": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄腰带",
+  "71000343": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄徽章",
+  "71000347": "远征-第24赛季-地块掉落-BOSS1",
+  "71000348": "远征-第24赛季-地块掉落-BOSS2",
+  "71000349": "远征-第24赛季-地块掉落-BOSS3",
+  "79992174": "远征-地块掉落-等级1普通战斗",
+  "79992175": "远征-地块掉落-等级2普通战斗",
+  "79992176": "远征-地块掉落-等级3普通战斗",
+  "79992177": "远征-地块掉落-等级4普通战斗",
+  "79992178": "远征-地块掉落-等级5普通战斗",
+  "79992179": "远征-地块掉落-等级6普通战斗",
+  "79992180": "远征-巡逻奖励-等级1",
+  "79992181": "远征-巡逻奖励-等级2",
+  "79992182": "远征-巡逻奖励-等级3",
+  "79992183": "远征-巡逻奖励-等级4",
+  "79992184": "远征-巡逻奖励-等级5",
+  "79992185": "远征-巡逻奖励-等级6",
+  "79992190": "远征-地块掉落-商人"
+ },
+ "pool_coverage_note": "every reward pool referenced by a map-28 tile plus the six patrol pools is included; no pool is omitted",
+ "external_food_source": {
+  "what": "忍者部屋 planting hut (种植小屋) rice",
+  "per_harvest_food": 100,
+  "season_cap": 6000,
+  "evidence": "CONFIRMED_TEXT",
+  "protocol_field": "ZoneEnseiInfo.Property.garden_gain_count"
+ }
+}

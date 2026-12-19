@@ -1,0 +1,103 @@
+{
+  "season_id": 23,
+  "map_id": 27,
+  "title": "忍界远征队-新赛季",
+  "from": "2026-03-13 05:00",
+  "to_exclusive": "2026-06-11 05:00",
+  "minimum_protagonist_level": 60,
+  "new_ornament_sets": [
+    "紫藤",
+    "冰霜"
+  ],
+  "warrant_rewards": {
+    "exclusive_ninja": "不风",
+    "expedition_costume": "往日风华",
+    "other": [
+      "头像框"
+    ]
+  },
+  "previous_season_end": "2026-03-12 05:00",
+  "camp_food_stages": [
+    {
+      "stage": 1,
+      "from": "2026-03-13 05:00",
+      "to_exclusive": "2026-03-27 05:00",
+      "camp_food": 300,
+      "source": "USER_SUPPLIED_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 2,
+      "from": "2026-03-27 05:00",
+      "to_exclusive": "2026-04-03 05:00",
+      "camp_food": 250,
+      "source": "USER_SUPPLIED_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 3,
+      "from": "2026-04-03 05:00",
+      "to_exclusive": "2026-04-24 05:00",
+      "camp_food": 200,
+      "source": "USER_SUPPLIED_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 4,
+      "from": "2026-04-24 05:00",
+      "to_exclusive": "2026-05-15 05:00",
+      "camp_food": 150,
+      "source": "USER_SUPPLIED_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 5,
+      "from": "2026-05-15 05:00",
+      "to_exclusive": "2026-06-11 05:00",
+      "camp_food": 100,
+      "source": "USER_SUPPLIED_OFFICIAL_NOTICE"
+    }
+  ],
+  "watchtower_mechanics": {
+    "source": "USER_SUPPLIED_OFFICIAL_S23_NOTICE",
+    "new_strategic_gain_types": {
+      "迅疾": {
+        "effect": "占领小队的后续一定次数有效行动不消耗行动次数",
+        "skip_action_cost": true,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      },
+      "兵粮": {
+        "effect": "挑战消耗粮草降低50%；移动消耗不变",
+        "challenge_food_multiplier": 0.5,
+        "movement_food_unchanged": true,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      },
+      "战勋": {
+        "effect": "占领地块所得远征令状经验增加50%",
+        "occupation_warrant_exp_multiplier": 1.5,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      }
+    },
+    "gain_on_successful_watchtower_challenge": "CHALLENGING_TEAM_ONLY_NOT_SHARED",
+    "decrement_remaining_steps_on": "SUCCESSFUL_OCCUPATION_OF_ANY_TILE",
+    "only_movement_decrements_steps": false,
+    "same_gain_type": "STACK_REMAINING_STEPS_NOT_MAGNITUDE",
+    "different_gain_types": "STACK_IN_PARALLEL",
+    "gain_steps_by_tower_level": {
+      "1": 5,
+      "2": 8,
+      "3": 10
+    },
+    "gain_steps_status": "S23_2026_03_25_SEASON_GUIDE_SUPPORTED",
+    "per_tower_gain_type_assignment": "BY_TOWER_LEVEL_FROM_S23_2026_03_25_GUIDE",
+    "per_tower_gain_status": "GUIDE_SUPPORTED_CROSS_CHECKED_WITH_ARCHIVE_MAP27_NOT_DIRECT_SERVER_CAPTURE",
+    "combat_weakening_buff_id": 21,
+    "combat_weakening_effect": "受塔影响的敌方地块，敌人基础体/忍/防/抗下降50%",
+    "combat_weakening_effect_source": "S24_ERA_BUFF_CATALOG_AND_USER_CLAIM",
+    "combat_weakening_target_lists": null,
+    "combat_weakening_target_lists_status": "EXACT_TOWERCONFIG_GRIDIDS_NOT_RETRIEVED; GIT_LFS_POINTER_ONLY",
+    "binliang_challenge_food_reduction_announcement_percent": 50,
+    "binliang_challenge_food_reduction_guide_percent": 40,
+    "binliang_food_reduction_conflict": "CONFLICT_PUBLIC_2026_03_25_GUIDE_VS_USER_SUPPLIED_2026_03_13_OFFICIAL_NOTICE",
+    "s23_guide_url": "https://shouyou.3dmgame.com/news/75999.html",
+    "s23_mirror_url": "https://news.17173.com/content/03252026/170203667.shtml"
+  },
+  "evidence_status": "USER_SUPPLIED_OFFICIAL_S23_NOTICE",
+  "note": "Notice applies to S23. It does not establish specific tower strategic gain assignments or unknown S23 movement, EXP, battle costs."
+}

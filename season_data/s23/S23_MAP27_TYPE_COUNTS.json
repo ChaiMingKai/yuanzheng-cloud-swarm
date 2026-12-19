@@ -1,0 +1,12 @@
+{
+  "101_barrier": 191,
+  "201_normal_battle": 1374,
+  "202_boss": 7,
+  "203_trial": 18,
+  "302_merchant": 40,
+  "303_tablet": 60,
+  "304_watchtower": 6,
+  "305_teleport": 12,
+  "306_camp": 15,
+  "901_experience_ground": 3
+}

@@ -1,0 +1,1333 @@
+{
+ "_meta": {
+  "description": "Expedition badges / medals (yellow markers) and their themes",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_BADGECONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAssets 'NinkaiEnseiBadgesConfig', 'NinkaiEnseiBadgesThemeConfig', 'NinkaiEnseiBadgesLevelConfig', 'NinkaiEnseiBadgesLevelEffectConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/NinkaiEnseiBadges*.json"
+   },
+   {
+    "source_id": "SRC_RULE276",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=276 '徽章'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_USER_FACTS",
+    "status": "USER_CONFIRMED",
+    "raw_file": "USER_CONFIRMED_FACTS.md",
+    "container": "facts supplied directly by the user from gameplay observation"
+   }
+  ]
+ },
+ "badge_tile_count": 15,
+ "themes": {
+  "1": {
+   "theme_id": 1,
+   "name": "远征徽章",
+   "effect": "粮草消耗减少20%",
+   "param": 20,
+   "badge_count": 8,
+   "badge_ids": [
+    20610006,
+    20610001,
+    20610007,
+    20610002,
+    20610003,
+    20610004,
+    20610005,
+    20610008
+   ],
+   "collection_effect_requires_all": 8,
+   "modifies": "food consumption (-20%)",
+   "rounding": "UNKNOWN — the client never applies these locally; the server computes the result.",
+   "rounding_status": "UNVERIFIED_SERVER_SIDE"
+  },
+  "2": {
+   "theme_id": 2,
+   "name": "“晓”徽章",
+   "effect": "对首领伤害提高50%",
+   "param": 1244,
+   "badge_count": 4,
+   "badge_ids": [
+    20610201,
+    20610202,
+    20610203,
+    20610204
+   ],
+   "collection_effect_requires_all": 4,
+   "modifies": "boss damage (+50%)",
+   "rounding": "UNKNOWN — the client never applies these locally; the server computes the result.",
+   "rounding_status": "UNVERIFIED_SERVER_SIDE"
+  },
+  "3": {
+   "theme_id": 3,
+   "name": "木叶徽章",
+   "effect": "征服积分获取增加10%",
+   "param": 10,
+   "badge_count": 3,
+   "badge_ids": [
+    20610102,
+    20610103,
+    20610101
+   ],
+   "collection_effect_requires_all": 3,
+   "modifies": "conquest point gain (+10%)",
+   "rounding": "UNKNOWN — the client never applies these locally; the server computes the result.",
+   "rounding_status": "UNVERIFIED_SERVER_SIDE"
+  }
+ },
+ "food_related_theme": {
+  "theme_id": 1,
+  "name": "远征徽章",
+  "effect": "粮草消耗减少20%",
+  "matches_user_fact": "user-confirmed 'yellow medal markers are the 粮草 Buff medal'; theme 1 (远征徽章, 8 badges) grants 粮草消耗减少20% when all 8 are collected"
+ },
+ "level_costs": [
+  {
+   "level": 1,
+   "cost": 300
+  },
+  {
+   "level": 2,
+   "cost": 350
+  },
+  {
+   "level": 3,
+   "cost": 450
+  },
+  {
+   "level": 4,
+   "cost": 500
+  },
+  {
+   "level": 5,
+   "cost": 600
+  },
+  {
+   "level": 6,
+   "cost": 700
+  },
+  {
+   "level": 7,
+   "cost": 800
+  },
+  {
+   "level": 8,
+   "cost": 900
+  },
+  {
+   "level": 9,
+   "cost": 1000
+  },
+  {
+   "level": 10
+  }
+ ],
+ "level_cost_item": 20600006,
+ "level_effects": [
+  {
+   "themeId": 1,
+   "level": 1,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 2,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 3,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 4,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 5,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 6,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 7,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 8,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 9,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 10,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 11,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 12,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 13,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 14,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 15,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 16,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 17,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 18,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 19,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 20,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 21,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 22,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 23,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 1,
+   "level": 24,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 25,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 1,
+   "level": 26,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 27,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 28,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 29,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 30,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 31,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 32,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 33,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 34,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 35,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 36,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 37,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 38,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 39,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 40,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 41,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 42,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 43,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 44,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 45,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 46,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 47,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 48,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 49,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 50,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 51,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 52,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 53,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 54,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 55,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 56,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 57,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 58,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 59,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 60,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 61,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 62,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 63,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 64,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 65,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 66,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 67,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 68,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 69,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 70,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 71,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 72,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 73,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 74,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 75,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 76,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 1,
+   "level": 77,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 78,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 1,
+   "level": 79,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 1,
+   "level": 80,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 1,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 2,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 2,
+   "level": 3,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 2,
+   "level": 4,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 2,
+   "level": 5,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 2,
+   "level": 6,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 7,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 2,
+   "level": 8,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 2,
+   "level": 9,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 2,
+   "level": 10,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 2,
+   "level": 11,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 12,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 2,
+   "level": 13,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 2,
+   "level": 14,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 2,
+   "level": 15,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 2,
+   "level": 16,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 2,
+   "level": 17,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 18,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 19,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 20,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 21,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 2,
+   "level": 22,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 23,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 24,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 25,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 26,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 2,
+   "level": 27,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 28,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 29,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 30,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 31,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 2,
+   "level": 32,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 33,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 34,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 35,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 36,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 2,
+   "level": 37,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 38,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 2,
+   "level": 39,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 2,
+   "level": 40,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 1,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 2,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 3,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 4,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 5,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 6,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 7,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 8,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 9,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 10,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 11,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 12,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 13,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 14,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 15,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 16,
+   "attrType": 1,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 17,
+   "attrType": 2,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 18,
+   "attrType": 3,
+   "attrValue": 300
+  },
+  {
+   "themeId": 3,
+   "level": 19,
+   "attrType": 4,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 20,
+   "attrType": 5,
+   "attrValue": 270
+  },
+  {
+   "themeId": 3,
+   "level": 21,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 3,
+   "level": 22,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 3,
+   "level": 23,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 3,
+   "level": 24,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 25,
+   "attrType": 5,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 26,
+   "attrType": 1,
+   "attrValue": 900
+  },
+  {
+   "themeId": 3,
+   "level": 27,
+   "attrType": 2,
+   "attrValue": 550
+  },
+  {
+   "themeId": 3,
+   "level": 28,
+   "attrType": 3,
+   "attrValue": 550
+  },
+  {
+   "themeId": 3,
+   "level": 29,
+   "attrType": 4,
+   "attrValue": 500
+  },
+  {
+   "themeId": 3,
+   "level": 30,
+   "attrType": 5,
+   "attrValue": 500
+  }
+ ],
+ "badges": [
+  {
+   "badge_id": 20610201,
+   "name": "白",
+   "desc": "徽章纹样为“晓”中的【白】，收集后可提高【“晓”徽章】等级上限。集齐4个后可激活【对首领伤害提高50%】的效果。",
+   "theme_id": 2,
+   "theme_name": "“晓”徽章",
+   "theme_collection_effect": "对首领伤害提高50%",
+   "theme_collection_param": 1244,
+   "tile_id": 1150,
+   "game_coordinate": {
+    "row": 11,
+    "col": 50
+   },
+   "tile_type": 201,
+   "tile_level": 4,
+   "jump_to_grid": 4524,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610102,
+   "name": "奈良",
+   "desc": "徽章纹样为木叶中的【奈良】，收集后可提高【木叶徽章】等级上限。集齐3个后可激活【征服积分获取增加10%】的效果。",
+   "theme_id": 3,
+   "theme_name": "木叶徽章",
+   "theme_collection_effect": "征服积分获取增加10%",
+   "theme_collection_param": 10,
+   "tile_id": 1808,
+   "game_coordinate": {
+    "row": 18,
+    "col": 8
+   },
+   "tile_type": 201,
+   "tile_level": 2,
+   "jump_to_grid": 4130,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610202,
+   "name": "朱",
+   "desc": "徽章纹样为“晓”中的【朱】，收集后可提高【“晓”徽章】等级上限。集齐4个后可激活【对首领伤害提高50%】的效果。",
+   "theme_id": 2,
+   "theme_name": "“晓”徽章",
+   "theme_collection_effect": "对首领伤害提高50%",
+   "theme_collection_param": 1244,
+   "tile_id": 1838,
+   "game_coordinate": {
+    "row": 18,
+    "col": 38
+   },
+   "tile_type": 201,
+   "tile_level": 4,
+   "jump_to_grid": 4639,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610203,
+   "name": "青",
+   "desc": "徽章纹样为“晓”中的【青】，收集后可提高【“晓”徽章】等级上限。集齐4个后可激活【对首领伤害提高50%】的效果。",
+   "theme_id": 2,
+   "theme_name": "“晓”徽章",
+   "theme_collection_effect": "对首领伤害提高50%",
+   "theme_collection_param": 1244,
+   "tile_id": 2152,
+   "game_coordinate": {
+    "row": 21,
+    "col": 52
+   },
+   "tile_type": 201,
+   "tile_level": 4,
+   "jump_to_grid": 5227,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610103,
+   "name": "山中",
+   "desc": "徽章纹样为木叶中的【山中】，收集后可提高【木叶徽章】等级上限。集齐3个后可激活【征服积分获取增加10%】的效果。",
+   "theme_id": 3,
+   "theme_name": "木叶徽章",
+   "theme_collection_effect": "征服积分获取增加10%",
+   "theme_collection_param": 10,
+   "tile_id": 2316,
+   "game_coordinate": {
+    "row": 23,
+    "col": 16
+   },
+   "tile_type": 201,
+   "tile_level": 2,
+   "jump_to_grid": 4144,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610006,
+   "name": "艮",
+   "desc": "徽章纹样为八卦中的【艮】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 2723,
+   "game_coordinate": {
+    "row": 27,
+    "col": 23
+   },
+   "tile_type": 202,
+   "tile_level": 3,
+   "jump_to_grid": 2723,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610204,
+   "name": "玄",
+   "desc": "徽章纹样为“晓”中的【玄】，收集后可提高【“晓”徽章】等级上限。集齐4个后可激活【对首领伤害提高50%】的效果。",
+   "theme_id": 2,
+   "theme_name": "“晓”徽章",
+   "theme_collection_effect": "对首领伤害提高50%",
+   "theme_collection_param": 1244,
+   "tile_id": 3136,
+   "game_coordinate": {
+    "row": 31,
+    "col": 36
+   },
+   "tile_type": 201,
+   "tile_level": 4,
+   "jump_to_grid": 5433,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610101,
+   "name": "秋道",
+   "desc": "徽章纹样为木叶中的【秋道】，收集后可提高【木叶徽章】等级上限。集齐3个后可激活【征服积分获取增加10%】的效果。",
+   "theme_id": 3,
+   "theme_name": "木叶徽章",
+   "theme_collection_effect": "征服积分获取增加10%",
+   "theme_collection_param": 10,
+   "tile_id": 3315,
+   "game_coordinate": {
+    "row": 33,
+    "col": 15
+   },
+   "tile_type": 201,
+   "tile_level": 1,
+   "jump_to_grid": 3721,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610001,
+   "name": "离",
+   "desc": "徽章纹样为八卦中的【离】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 3721,
+   "game_coordinate": {
+    "row": 37,
+    "col": 21
+   },
+   "tile_type": 201,
+   "tile_level": 3,
+   "jump_to_grid": 1150,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610007,
+   "name": "震",
+   "desc": "徽章纹样为八卦中的【震】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 4130,
+   "game_coordinate": {
+    "row": 41,
+    "col": 30
+   },
+   "tile_type": 202,
+   "tile_level": 3,
+   "jump_to_grid": 3136,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610002,
+   "name": "坤",
+   "desc": "徽章纹样为八卦中的【坤】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 4144,
+   "game_coordinate": {
+    "row": 41,
+    "col": 44
+   },
+   "tile_type": 201,
+   "tile_level": 3,
+   "jump_to_grid": 1808,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610003,
+   "name": "兑",
+   "desc": "徽章纹样为八卦中的【兑】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 4524,
+   "game_coordinate": {
+    "row": 45,
+    "col": 24
+   },
+   "tile_type": 201,
+   "tile_level": 3,
+   "jump_to_grid": 1838,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610004,
+   "name": "乾",
+   "desc": "徽章纹样为八卦中的【乾】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 4639,
+   "game_coordinate": {
+    "row": 46,
+    "col": 39
+   },
+   "tile_type": 201,
+   "tile_level": 3,
+   "jump_to_grid": 2152,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610005,
+   "name": "坎",
+   "desc": "徽章纹样为八卦中的【坎】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 5227,
+   "game_coordinate": {
+    "row": 52,
+    "col": 27
+   },
+   "tile_type": 201,
+   "tile_level": 3,
+   "jump_to_grid": 2316,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "badge_id": 20610008,
+   "name": "巽",
+   "desc": "徽章纹样为八卦中的【巽】，收集后可提高【远征徽章】等级上限。集齐8个后可激活【粮草消耗减少20%】的效果。",
+   "theme_id": 1,
+   "theme_name": "远征徽章",
+   "theme_collection_effect": "粮草消耗减少20%",
+   "theme_collection_param": 20,
+   "tile_id": 5433,
+   "game_coordinate": {
+    "row": 54,
+    "col": 33
+   },
+   "tile_type": 202,
+   "tile_level": 3,
+   "jump_to_grid": 3315,
+   "activation": "occupy the tile (win the battle on it)",
+   "activation_evidence": "CONFIRMED_TEXT"
+  }
+ ]
+}

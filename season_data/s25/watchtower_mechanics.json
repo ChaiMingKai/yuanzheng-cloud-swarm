@@ -1,0 +1,283 @@
+{
+  "mechanics": {
+    "source": "CLIENT_BINARY_VERIFIED_3_84_114_PLUS_OFFICIAL_S25_NOTICE",
+    "new_strategic_gain_types": {
+      "迅疾": {
+        "effect": "占领小队的后续一定次数有效行动不消耗行动次数",
+        "skip_action_cost": true,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      },
+      "兵粮": {
+        "effect": "挑战消耗粮草降低；移动消耗不变",
+        "movement_food_unchanged": true,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      },
+      "战勋": {
+        "effect": "占领地块所得远征令状经验按gain_value百分比增加 (客户端展示公式 num + floor(num * gain_value / 100))",
+        "scope": "OCCUPYING_TEAM_ONLY"
+      }
+    },
+    "gain_on_successful_watchtower_challenge": "CHALLENGING_TEAM_ONLY_NOT_SHARED",
+    "per_tower_gain_type_assignment": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+    "per_tower_gain_status": "SERVER_DYNAMIC_PER_CLIENT_NINKAI_ENSEI_PROTO_WATCHTOWER_RESULT",
+    "combat_weakening_buff_id": 21,
+    "combat_weakening_title": "敌方被削弱",
+    "combat_weakening_effect": "敌人[体忍防抗]降低[50%]。",
+    "combat_weakening_effect_source": "CLIENT_BINARY_VERIFIED_3_84_114_NINKAIENSEIBUFFCONFIG_ID21",
+    "combat_weakening_target_lists": {
+      "133": [
+        5043,
+        5143,
+        4944,
+        5044,
+        4945,
+        5145,
+        4946,
+        5046,
+        5047
+      ],
+      "134": [
+        5434,
+        5534,
+        5634,
+        5535,
+        5635,
+        5436,
+        5636,
+        5537,
+        5637,
+        5438,
+        5538
+      ],
+      "135": [
+        4435,
+        4535,
+        4635,
+        4436,
+        4536,
+        4437,
+        4637,
+        4438,
+        4538,
+        4439,
+        4539,
+        4639
+      ],
+      "136": [
+        4720,
+        4820,
+        4920,
+        4821,
+        4921,
+        4722,
+        4922,
+        4823,
+        4923,
+        4724,
+        4824,
+        4924
+      ],
+      "137": [
+        3215,
+        3315,
+        3415,
+        3216,
+        3316,
+        3217,
+        3417,
+        3218,
+        3318,
+        3219,
+        3319,
+        3419
+      ],
+      "138": [
+        3728,
+        3828,
+        3928,
+        3829,
+        3929,
+        3730,
+        3930,
+        3831,
+        3931,
+        3732,
+        3832
+      ]
+    },
+    "combat_weakening_target_lists_status": "CLIENT_BINARY_VERIFIED_3_84_114_NINKAIENSEITOWERCONFIG_133_138"
+  },
+  "towers": [
+    {
+      "grid_id": 5045,
+      "row": 50,
+      "col": 45,
+      "level": 1,
+      "tower_config_id": 133,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        5043,
+        5143,
+        4944,
+        5044,
+        4945,
+        5145,
+        4946,
+        5046,
+        5047
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "affected_count": 9,
+      "excluded_special_or_missing": {
+        "4943": 101,
+        "4947": 302,
+        "5147": "MISSING"
+      }
+    },
+    {
+      "grid_id": 5536,
+      "row": 55,
+      "col": 36,
+      "level": 1,
+      "tower_config_id": 134,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        5434,
+        5534,
+        5634,
+        5535,
+        5635,
+        5436,
+        5636,
+        5537,
+        5637,
+        5438,
+        5538
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "5638": "MISSING"
+      }
+    },
+    {
+      "grid_id": 4537,
+      "row": 45,
+      "col": 37,
+      "level": 2,
+      "tower_config_id": 135,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        4435,
+        4535,
+        4635,
+        4436,
+        4536,
+        4437,
+        4637,
+        4438,
+        4538,
+        4439,
+        4539,
+        4639
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "affected_count": 12,
+      "excluded_special_or_missing": {}
+    },
+    {
+      "grid_id": 4822,
+      "row": 48,
+      "col": 22,
+      "level": 2,
+      "tower_config_id": 136,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        4720,
+        4820,
+        4920,
+        4821,
+        4921,
+        4722,
+        4922,
+        4823,
+        4923,
+        4724,
+        4824,
+        4924
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "affected_count": 12,
+      "excluded_special_or_missing": {}
+    },
+    {
+      "grid_id": 3317,
+      "row": 33,
+      "col": 17,
+      "level": 3,
+      "tower_config_id": 137,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3215,
+        3315,
+        3415,
+        3216,
+        3316,
+        3217,
+        3417,
+        3218,
+        3318,
+        3219,
+        3319,
+        3419
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "affected_count": 12,
+      "excluded_special_or_missing": {}
+    },
+    {
+      "grid_id": 3830,
+      "row": 38,
+      "col": 30,
+      "level": 3,
+      "tower_config_id": 138,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3728,
+        3828,
+        3928,
+        3829,
+        3929,
+        3730,
+        3930,
+        3831,
+        3931,
+        3732,
+        3832
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "3932": 302
+      }
+    }
+  ]
+}

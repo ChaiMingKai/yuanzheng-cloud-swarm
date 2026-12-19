@@ -1,0 +1,1710 @@
+{
+  "badges": [
+    {
+      "grid_id": 913,
+      "row": 9,
+      "col": 13,
+      "level": 2,
+      "badge_id": 20610102,
+      "badge_category": "木叶",
+      "badge_effect_claim": {
+        "value": 10,
+        "units": "percent",
+        "claimed_effect": "征伐积分增加10%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 1520,
+      "row": 15,
+      "col": 20,
+      "level": 1,
+      "badge_id": 20610101,
+      "badge_category": "木叶",
+      "badge_effect_claim": {
+        "value": 10,
+        "units": "percent",
+        "claimed_effect": "征伐积分增加10%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 1649,
+      "row": 16,
+      "col": 49,
+      "level": 4,
+      "badge_id": 20610201,
+      "badge_category": "晓",
+      "badge_effect_claim": {
+        "value": 50,
+        "units": "percent",
+        "claimed_effect": "首领伤害增加50%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 2017,
+      "row": 20,
+      "col": 17,
+      "level": 2,
+      "badge_id": 20610103,
+      "badge_category": "木叶",
+      "badge_effect_claim": {
+        "value": 10,
+        "units": "percent",
+        "claimed_effect": "征伐积分增加10%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 2139,
+      "row": 21,
+      "col": 39,
+      "level": 4,
+      "badge_id": 20610202,
+      "badge_category": "晓",
+      "badge_effect_claim": {
+        "value": 50,
+        "units": "percent",
+        "claimed_effect": "首领伤害增加50%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 2417,
+      "row": 24,
+      "col": 17,
+      "level": 3,
+      "badge_id": 20610006,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 2511,
+      "row": 25,
+      "col": 11,
+      "level": 4,
+      "badge_id": 20610203,
+      "badge_category": "晓",
+      "badge_effect_claim": {
+        "value": 50,
+        "units": "percent",
+        "claimed_effect": "首领伤害增加50%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 2738,
+      "row": 27,
+      "col": 38,
+      "level": 3,
+      "badge_id": 20610001,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 3025,
+      "row": 30,
+      "col": 25,
+      "level": 3,
+      "badge_id": 20610002,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 3216,
+      "row": 32,
+      "col": 16,
+      "level": 3,
+      "badge_id": 20610003,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 3744,
+      "row": 37,
+      "col": 44,
+      "level": 3,
+      "badge_id": 20610007,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 4308,
+      "row": 43,
+      "col": 8,
+      "level": 4,
+      "badge_id": 20610204,
+      "badge_category": "晓",
+      "badge_effect_claim": {
+        "value": 50,
+        "units": "percent",
+        "claimed_effect": "首领伤害增加50%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 4426,
+      "row": 44,
+      "col": 26,
+      "level": 3,
+      "badge_id": 20610008,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 4437,
+      "row": 44,
+      "col": 37,
+      "level": 3,
+      "badge_id": 20610004,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    },
+    {
+      "grid_id": 4830,
+      "row": 48,
+      "col": 30,
+      "level": 3,
+      "badge_id": 20610005,
+      "badge_category": "八卦",
+      "badge_effect_claim": {
+        "value": 20,
+        "units": "percent",
+        "claimed_effect": "移动粮草降低20%",
+        "status": "USER_SUPPLIED_EFFECT_NOT_S23_SERVER_VERIFIED"
+      }
+    }
+  ],
+  "trial_buffs": [
+    {
+      "grid_id": 831,
+      "row": 8,
+      "col": 31,
+      "level": 1,
+      "trial_buff_id": 22,
+      "trial_buff_name": "必杀绝技",
+      "trial_buff_description": "战斗开始时，己方小队忍者恢复200必杀值。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1215,
+      "row": 12,
+      "col": 15,
+      "level": 2,
+      "trial_buff_id": 29,
+      "trial_buff_name": "查克拉充盈",
+      "trial_buff_description": "战斗开始时，己方小队恢复40查克拉。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1327,
+      "row": 13,
+      "col": 27,
+      "level": 1,
+      "trial_buff_id": 23,
+      "trial_buff_name": "治疗心得",
+      "trial_buff_description": "己方小队忍者治疗量提高100%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1509,
+      "row": 15,
+      "col": 9,
+      "level": 2,
+      "trial_buff_id": 25,
+      "trial_buff_name": "追打技巧",
+      "trial_buff_description": "己方小队忍者追打次数+1。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1635,
+      "row": 16,
+      "col": 35,
+      "level": 1,
+      "trial_buff_id": 24,
+      "trial_buff_name": "召集之力",
+      "trial_buff_description": "己方小队召唤物造成的伤害提升300%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1913,
+      "row": 19,
+      "col": 13,
+      "level": 2,
+      "trial_buff_id": 27,
+      "trial_buff_name": "尾兽之力",
+      "trial_buff_description": "己方小队忍者尾兽技能条件上限-1。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 2220,
+      "row": 22,
+      "col": 20,
+      "level": 2,
+      "trial_buff_id": 40,
+      "trial_buff_name": "背水之战",
+      "trial_buff_description": "小队总血量每降低1%，小队忍者造成伤害提升1%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3112,
+      "row": 31,
+      "col": 12,
+      "level": 4,
+      "trial_buff_id": 33,
+      "trial_buff_name": "定身之术",
+      "trial_buff_description": "战斗开始时，对敌方随机2体忍者造成定身。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3321,
+      "row": 33,
+      "col": 21,
+      "level": 3,
+      "trial_buff_id": 26,
+      "trial_buff_name": "不良免疫",
+      "trial_buff_description": "战斗开始时，己方小队忍者免疫不良状态，持续1回合。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3347,
+      "row": 33,
+      "col": 47,
+      "level": 4,
+      "trial_buff_id": 41,
+      "trial_buff_name": "体术吸收",
+      "trial_buff_description": "己方小队忍者获得30%体术吸血。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3634,
+      "row": 36,
+      "col": 34,
+      "level": 3,
+      "trial_buff_id": 30,
+      "trial_buff_name": "奥义延迟",
+      "trial_buff_description": "敌方忍者奥义进场冷却+1。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3910,
+      "row": 39,
+      "col": 10,
+      "level": 4,
+      "trial_buff_id": 42,
+      "trial_buff_name": "忍术吸收",
+      "trial_buff_description": "己方小队忍者获得30%忍术吸血。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3920,
+      "row": 39,
+      "col": 20,
+      "level": 3,
+      "trial_buff_id": 31,
+      "trial_buff_name": "护盾加成",
+      "trial_buff_description": "己方小队拥有护盾的忍者伤害提升60%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4041,
+      "row": 40,
+      "col": 41,
+      "level": 5,
+      "trial_buff_id": 36,
+      "trial_buff_name": "精力充沛",
+      "trial_buff_description": "回合开始时，己方小队恢复100查克拉。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4126,
+      "row": 41,
+      "col": 26,
+      "level": 6,
+      "trial_buff_id": 44,
+      "trial_buff_name": "秽土转生",
+      "trial_buff_description": "己方小队忍者战败后，次回合以30%血量复活。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4648,
+      "row": 46,
+      "col": 48,
+      "level": 5,
+      "trial_buff_id": 37,
+      "trial_buff_name": "驱散失效",
+      "trial_buff_description": "敌方忍者的不良状态无法被驱散。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4825,
+      "row": 48,
+      "col": 25,
+      "level": 3,
+      "trial_buff_id": 32,
+      "trial_buff_name": "奥义充能",
+      "trial_buff_description": "战斗开始时，己方小队忍者奥义进场冷却清零。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 5412,
+      "row": 54,
+      "col": 12,
+      "level": 5,
+      "trial_buff_id": 43,
+      "trial_buff_name": "混乱之术",
+      "trial_buff_description": "战斗开始时，对敌方随机2体忍者造成混乱。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    }
+  ],
+  "ornaments": [
+    {
+      "grid_id": 931,
+      "row": 9,
+      "col": 31,
+      "level": 1,
+      "show_ornament_id": 21350014,
+      "reward_name": "紫藤戒指",
+      "reward_id": 71000305,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350014,
+          "item_name": "紫藤戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 935,
+      "row": 9,
+      "col": 35,
+      "level": 1,
+      "show_ornament_id": 21350012,
+      "reward_name": "紫藤项链",
+      "reward_id": 71000303,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350012,
+          "item_name": "紫藤项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 937,
+      "row": 9,
+      "col": 37,
+      "level": 1,
+      "show_ornament_id": 21350011,
+      "reward_name": "紫藤耳环",
+      "reward_id": 71000302,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350011,
+          "item_name": "紫藤耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1033,
+      "row": 10,
+      "col": 33,
+      "level": 1,
+      "show_ornament_id": 21350013,
+      "reward_name": "紫藤手镯",
+      "reward_id": 71000304,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350013,
+          "item_name": "紫藤手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1129,
+      "row": 11,
+      "col": 29,
+      "level": 1,
+      "show_ornament_id": 21350015,
+      "reward_name": "紫藤腰带",
+      "reward_id": 71000306,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350015,
+          "item_name": "紫藤腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1137,
+      "row": 11,
+      "col": 37,
+      "level": 1,
+      "show_ornament_id": 21360011,
+      "reward_name": "冰霜耳环",
+      "reward_id": 71000308,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360011,
+          "item_name": "冰霜耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1227,
+      "row": 12,
+      "col": 27,
+      "level": 1,
+      "show_ornament_id": 21350016,
+      "reward_name": "紫藤徽章",
+      "reward_id": 71000307,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350016,
+          "item_name": "紫藤徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1337,
+      "row": 13,
+      "col": 37,
+      "level": 1,
+      "show_ornament_id": 21360012,
+      "reward_name": "冰霜项链",
+      "reward_id": 71000309,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360012,
+          "item_name": "冰霜项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1435,
+      "row": 14,
+      "col": 35,
+      "level": 1,
+      "show_ornament_id": 21360013,
+      "reward_name": "冰霜手镯",
+      "reward_id": 71000310,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360013,
+          "item_name": "冰霜手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1529,
+      "row": 15,
+      "col": 29,
+      "level": 1,
+      "show_ornament_id": 21360016,
+      "reward_name": "冰霜徽章",
+      "reward_id": 71000313,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360016,
+          "item_name": "冰霜徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1531,
+      "row": 15,
+      "col": 31,
+      "level": 1,
+      "show_ornament_id": 21360015,
+      "reward_name": "冰霜腰带",
+      "reward_id": 71000312,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360015,
+          "item_name": "冰霜腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    },
+    {
+      "grid_id": 1533,
+      "row": 15,
+      "col": 33,
+      "level": 1,
+      "show_ornament_id": 21360014,
+      "reward_name": "冰霜戒指",
+      "reward_id": 71000311,
+      "pool_pass_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360014,
+          "item_name": "冰霜戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ]
+    }
+  ],
+  "watchtowers": [
+    {
+      "grid_id": 1222,
+      "row": 12,
+      "col": 22,
+      "level": 1,
+      "tower_config_id": 121,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        1120,
+        1220,
+        1320,
+        1221,
+        1321,
+        1122,
+        1322,
+        1223,
+        1323,
+        1124,
+        1324
+      ],
+      "watchtower_strategic_gain_name": "迅疾",
+      "watchtower_gain_step_count": 5,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "1224": 302
+      }
+    },
+    {
+      "grid_id": 1731,
+      "row": 17,
+      "col": 31,
+      "level": 1,
+      "tower_config_id": 122,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        1629,
+        1729,
+        1829,
+        1630,
+        1730,
+        1631,
+        1831,
+        1632,
+        1732,
+        1633,
+        1733
+      ],
+      "watchtower_strategic_gain_name": "迅疾",
+      "watchtower_gain_step_count": 5,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "1833": 302
+      }
+    },
+    {
+      "grid_id": 2223,
+      "row": 22,
+      "col": 23,
+      "level": 2,
+      "tower_config_id": 123,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        2121,
+        2221,
+        2321,
+        2122,
+        2222,
+        2323,
+        2124,
+        2125,
+        2225
+      ],
+      "watchtower_strategic_gain_name": "兵粮",
+      "watchtower_gain_step_count": 8,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 9,
+      "excluded_special_or_missing": {
+        "2123": 101,
+        "2224": 101,
+        "2325": 101
+      }
+    },
+    {
+      "grid_id": 2622,
+      "row": 26,
+      "col": 22,
+      "level": 2,
+      "tower_config_id": 124,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        2620,
+        2720,
+        2721,
+        2522,
+        2623,
+        2723,
+        2624
+      ],
+      "watchtower_strategic_gain_name": "兵粮",
+      "watchtower_gain_step_count": 8,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 7,
+      "excluded_special_or_missing": {
+        "2520": 101,
+        "2621": 101,
+        "2722": 101,
+        "2524": 303,
+        "2724": 302
+      }
+    },
+    {
+      "grid_id": 3338,
+      "row": 33,
+      "col": 38,
+      "level": 3,
+      "tower_config_id": 125,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3236,
+        3336,
+        3436,
+        3337,
+        3437,
+        3238,
+        3438,
+        3339,
+        3439,
+        3240,
+        3340,
+        3440
+      ],
+      "watchtower_strategic_gain_name": "战勋",
+      "watchtower_gain_step_count": 10,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 12,
+      "excluded_special_or_missing": {}
+    },
+    {
+      "grid_id": 3825,
+      "row": 38,
+      "col": 25,
+      "level": 3,
+      "tower_config_id": 126,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3723,
+        3823,
+        3923,
+        3724,
+        3824,
+        3727,
+        3827,
+        3927
+      ],
+      "watchtower_strategic_gain_name": "战勋",
+      "watchtower_gain_step_count": 10,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 8,
+      "excluded_special_or_missing": {
+        "3725": 101,
+        "3925": 101,
+        "3726": 101,
+        "3826": 101
+      }
+    }
+  ],
+  "teleports": [
+    {
+      "grid_id": 920,
+      "row": 9,
+      "col": 20,
+      "level": 1,
+      "teleport_destination": 1824
+    },
+    {
+      "grid_id": 1405,
+      "row": 14,
+      "col": 5,
+      "level": 2,
+      "teleport_destination": 4515
+    },
+    {
+      "grid_id": 1824,
+      "row": 18,
+      "col": 24,
+      "level": 3,
+      "teleport_destination": 920
+    },
+    {
+      "grid_id": 2009,
+      "row": 20,
+      "col": 9,
+      "level": 2,
+      "teleport_destination": 2210
+    },
+    {
+      "grid_id": 2210,
+      "row": 22,
+      "col": 10,
+      "level": 4,
+      "teleport_destination": 2009
+    },
+    {
+      "grid_id": 3926,
+      "row": 39,
+      "col": 26,
+      "level": 6,
+      "teleport_destination": 4916
+    },
+    {
+      "grid_id": 4515,
+      "row": 45,
+      "col": 15,
+      "level": 4,
+      "teleport_destination": 1405
+    },
+    {
+      "grid_id": 4916,
+      "row": 49,
+      "col": 16,
+      "level": 5,
+      "teleport_destination": 3926
+    },
+    {
+      "grid_id": 5223,
+      "row": 52,
+      "col": 23,
+      "level": 3,
+      "teleport_destination": 5418
+    },
+    {
+      "grid_id": 5418,
+      "row": 54,
+      "col": 18,
+      "level": 5,
+      "teleport_destination": 5223
+    },
+    {
+      "grid_id": 5656,
+      "row": 56,
+      "col": 56,
+      "level": 5,
+      "teleport_destination": 5741
+    },
+    {
+      "grid_id": 5741,
+      "row": 57,
+      "col": 41,
+      "level": 6,
+      "teleport_destination": 5656
+    }
+  ],
+  "camps": [
+    {
+      "grid_id": 548,
+      "row": 5,
+      "col": 48,
+      "level": 6,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 807,
+      "row": 8,
+      "col": 7,
+      "level": 2,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 1312,
+      "row": 13,
+      "col": 12,
+      "level": 2,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 2508,
+      "row": 25,
+      "col": 8,
+      "level": 4,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 2824,
+      "row": 28,
+      "col": 24,
+      "level": 2,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 3132,
+      "row": 31,
+      "col": 32,
+      "level": 3,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 3351,
+      "row": 33,
+      "col": 51,
+      "level": 4,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 3526,
+      "row": 35,
+      "col": 26,
+      "level": 6,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 3717,
+      "row": 37,
+      "col": 17,
+      "level": 3,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 4304,
+      "row": 43,
+      "col": 4,
+      "level": 4,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 4454,
+      "row": 44,
+      "col": 54,
+      "level": 5,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 4821,
+      "row": 48,
+      "col": 21,
+      "level": 3,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 5036,
+      "row": 50,
+      "col": 36,
+      "level": 6,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 5045,
+      "row": 50,
+      "col": 45,
+      "level": 5,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    },
+    {
+      "grid_id": 5210,
+      "row": 52,
+      "col": 10,
+      "level": 5,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      }
+    }
+  ],
+  "special_rewards_references": [
+    {
+      "grid_id": 931,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000305,
+      "args": [
+        105211,
+        200000
+      ],
+      "name": "紫藤戒指",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 935,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000303,
+      "args": [
+        105216,
+        200000
+      ],
+      "name": "紫藤项链",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 937,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000302,
+      "args": [
+        105844,
+        200000
+      ],
+      "name": "紫藤耳环",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 946,
+      "type": 202,
+      "level": 6,
+      "reward_id": 71000319,
+      "args": [
+        1509219,
+        0
+      ],
+      "name": "BOSS3",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 1000,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1033,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000304,
+      "args": [
+        105199,
+        200000
+      ],
+      "name": "紫藤手镯",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1129,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000306,
+      "args": [
+        105136,
+        200000
+      ],
+      "name": "紫藤腰带",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1137,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000308,
+      "args": [
+        105842,
+        200000
+      ],
+      "name": "冰霜耳环",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1227,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000307,
+      "args": [
+        105189,
+        200000
+      ],
+      "name": "紫藤徽章",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1337,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000309,
+      "args": [
+        105841,
+        200000
+      ],
+      "name": "冰霜项链",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1435,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000310,
+      "args": [
+        105122,
+        200000
+      ],
+      "name": "冰霜手镯",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1529,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000313,
+      "args": [
+        105137,
+        200000
+      ],
+      "name": "冰霜徽章",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1531,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000312,
+      "args": [
+        105164,
+        200000
+      ],
+      "name": "冰霜腰带",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 1533,
+      "type": 201,
+      "level": 1,
+      "reward_id": 71000311,
+      "args": [
+        105125,
+        200000
+      ],
+      "name": "冰霜戒指",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 35,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 2417,
+      "type": 202,
+      "level": 3,
+      "reward_id": 71000317,
+      "args": [
+        1509214,
+        0
+      ],
+      "name": "BOSS1",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 300,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 3744,
+      "type": 202,
+      "level": 3,
+      "reward_id": 71000317,
+      "args": [
+        1509215,
+        0
+      ],
+      "name": "BOSS1",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 300,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 4052,
+      "type": 202,
+      "level": 5,
+      "reward_id": 71000318,
+      "args": [
+        1509217,
+        0
+      ],
+      "name": "BOSS2",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 500,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 4426,
+      "type": 202,
+      "level": 3,
+      "reward_id": 71000317,
+      "args": [
+        1509216,
+        0
+      ],
+      "name": "BOSS1",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 300,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 5009,
+      "type": 202,
+      "level": 5,
+      "reward_id": 71000318,
+      "args": [
+        1509218,
+        0
+      ],
+      "name": "BOSS2",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 500,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    },
+    {
+      "grid_id": 5539,
+      "type": 202,
+      "level": 6,
+      "reward_id": 71000319,
+      "args": [
+        1509220,
+        0
+      ],
+      "name": "BOSS3",
+      "source": "Map27 NinkaiEnseiMapConfig + RewardConfig",
+      "pool_pass_exp": 1000,
+      "reward_exp_evidence": "HISTORIC_CLIENT_REWARD_POOL_CONFIG_VERIFIED"
+    }
+  ],
+  "start_and_video_rules": {
+    "season": 23,
+    "map_id": 27,
+    "first_team_start_grid": {
+      "value": 1039,
+      "team_index": 0,
+      "status": "INFERRED_STRONG_S23_VIDEO_LANDMARK_TRIANGULATION",
+      "not_direct_grid_id_frame": true,
+      "first_day_route": [
+        1039,
+        1139,
+        1239,
+        1238,
+        1337,
+        1336,
+        1436
+      ],
+      "evidence_path": "analysis/s23_video_parity/DAY1_VISUAL_REPLAY_TRACE.json"
+    },
+    "original_video_verified": {
+      "unoccupied_one_step_food": {
+        "value": 50,
+        "scope": "observed unbuffed adjacent Day1-3 moves"
+      },
+      "ordinary_base_challenge_food_by_level": {
+        "1": 100,
+        "2": 110,
+        "3": 120,
+        "4": "MODEL_130_NOT_DIRECT_VIDEO_VERIFIED",
+        "5": "MODEL_140_FROM_112_AFTER_BAGUA20",
+        "6": "MODEL_150_NOT_DIRECT_VIDEO_VERIFIED"
+      },
+      "owned_path_food_per_intermediate": {
+        "value": 10,
+        "status": "S23_VIDEO_COST_DECOMPOSITION_INFERRED"
+      },
+      "eight_bagua_reduction_percent": {
+        "value": 20,
+        "status": "S23_VIDEO_SUPPORTED_AFTER_FULL_8_OF_8",
+        "post_bagua_move_food": 40,
+        "post_bagua_owned_path_edge_food": 8
+      },
+      "supply_tower": {
+        "grid_ids": [
+          2223,
+          2622
+        ],
+        "battle_food_reduction_percent": 40,
+        "charges_per_tower_per_team": 8,
+        "scope": "challenge_food_only",
+        "evidence": "S23 Day4-6 original source video",
+        "discounted_challenges_observed": 16,
+        "next_full_price_battle": "Day6 grid2927"
+      },
+      "crosscheck": {
+        "original_s23_video_challenge_food_debits_matching": 122,
+        "original_s23_video_move_food_debits_matching": 135,
+        "status": "SCOPED_VIDEO_REFERENCE_REPLAY_NOT_COMPLETE_NATIVE_DAY90_ENGINE"
+      },
+      "first_day_visible_food": 3200,
+      "user_confirmed_full_opening_food_obtainable": 6800
+    },
+    "remaining_exclusions": [
+      "No full independently executed S23 Day1-90 engine or solver acceptance",
+      "Direct on-screen numeric ID for team0 initial grid 1039 not captured",
+      "Do not automatically assume all future complex buffs stack",
+      "S23 Day13 portal5223 72 Food routing legality unresolved",
+      "All original Day1-90 video events not reconstructed",
+      "Source video challenge/EXP observation is context-specific; not equivalent to server parameter closure"
+    ],
+    "source": {
+      "repo": "ChaiMingKai/YUANZHENG-SOLVER",
+      "branch": "analysis/s23-video-day90-parity-20261017",
+      "sha": "a7205ef333ec8d4a6e1b7d06e39492078ecfccb6",
+      "source_paths": [
+        "analysis/s23_video_parity/STATE.json",
+        "analysis/s23_video_parity/DAY1_VISUAL_REPLAY_TRACE.json",
+        "analysis/s23_video_parity/S23_RULE_SETTLEMENT_GATE.md",
+        "rules_engine/s23_observed_rules.py"
+      ]
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+ "_meta": {
+  "description": "User-confirmed facts and what independent client evidence says about each",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_USER_FACTS",
+    "status": "USER_CONFIRMED",
+    "raw_file": "USER_CONFIRMED_FACTS.md",
+    "container": "facts supplied directly by the user from gameplay observation"
+   }
+  ]
+ },
+ "facts": [
+  {
+   "n": 1,
+   "fact": "Target system is 忍界远征 / Expedition, not 大世界 / World Map",
+   "client_evidence": "Separate subsystem 'ninkaiensei' with its own configs, Lua modules, UI bundles and protocol; 大世界 uses map/map_config AllMapData with a different structure.",
+   "status": "CONFIRMED_INDEPENDENTLY"
+  },
+  {
+   "n": 2,
+   "fact": "Target season is S24",
+   "client_evidence": "NinkaiEnseiSeasonConfig seasonId 24, 2026/6/12 05:00 - 2026/9/10 05:00, mapId 28.",
+   "status": "CONFIRMED_INDEPENDENTLY"
+  },
+  {
+   "n": 3,
+   "fact": "The map is a hexagonal tile map",
+   "client_evidence": "NinkaiEnseiMapGridItem.lua defines exactly six surrounding offsets with parity-dependent tables; the fitted reference-image lattice is a staggered hex layout.",
+   "status": "CONFIRMED_INDEPENDENTLY"
+  },
+  {
+   "n": 4,
+   "fact": "White lines are teleport / special-transfer connections",
+   "client_evidence": "Tile type 305 stores its partner tile in args[0]; normal adjacency leaves 5 disconnected regions and the 8 teleport pairs merge them into 1.",
+   "status": "CONFIRMED_INDEPENDENTLY"
+  },
+  {
+   "n": 4.5,
+   "fact": "(v10) Team 1 starts on grid 4615 = (46,15)",
+   "client_evidence": "4615 exists on map 28 at row 46, col 15 and is a walkable type-201 tile.",
+   "status": "CONFIRMED_INDEPENDENTLY (coordinate validity)",
+   "current_evidence": "USER_CONFIRMED"
+  },
+  {
+   "n": 5,
+   "fact": "Blue circular markers are 远征粮草帐篷 / Food Tents",
+   "client_evidence": "Tile type 306 远征营地 (camp), 15 of them, grants food and +1 action; summary text says it appears on 帐篷 (tents).",
+   "status": "CONFIRMED_INDEPENDENTLY (client name is 远征营地/Camp)"
+  },
+  {
+   "n": 6,
+   "fact": "Green circular markers are 瞭望塔 / Watchtowers",
+   "client_evidence": "Tile type 304 瞭望塔, 6 of them, each with an explicit affected-tile list and buff 21.",
+   "status": "CONFIRMED_INDEPENDENTLY"
+  },
+  {
+   "n": 7,
+   "fact": "Yellow medal markers are the 粮草 Buff medal / food-related medal objects",
+   "client_evidence": "Badge theme 1 (远征徽章, 8 badges) grants 粮草消耗减少20%; badges sit on 15 specific tiles via NinkaiEnseiMapConfig.badge.",
+   "status": "CONFIRMED_INDEPENDENTLY (only theme 1 of 3 is food-related)"
+  },
+  {
+   "n": 8,
+   "fact": "Day 1 starts at Level 1 with EXP = 1",
+   "client_evidence": "NOT FOUND in client data.",
+   "status": "SUPERSEDED_BY_V10",
+   "superseded_by": "v10 handoff (2026-08-18): the natural S24 start is Lv1 with EXP 0/100. The handoff explicitly retracts the EXP=1 record after frame-level review of S24_MERGED_PART01 ~00:15, corroborated by a second account.",
+   "current_value": {
+    "level": 1,
+    "exp": 0,
+    "display": "0/100"
+   },
+   "current_evidence": "VIDEO_CONFIRMED"
+  },
+  {
+   "n": 9,
+   "fact": "EXP is not discarded when levelling up",
+   "client_evidence": "Client never computes level from EXP; upgradeNeed=100 flat.",
+   "status": "CONFIRMED_BY_V10",
+   "current_evidence": "VIDEO_CONFIRMED",
+   "detail": "level = floor(total_exp/100) + 1 with overflow preserved"
+  },
+  {
+   "n": 10,
+   "fact": "At zero action count a team can still perform 历练 challenge activity",
+   "client_evidence": "历练 (type 901) battles use fight type 104, not FIGHT_TYPE_NINKAI_ENSEI, i.e. a different pipeline; the tile costs 0 food and is repeatable.",
+   "status": "CONFIRMED_BY_V10",
+   "current_evidence": "USER_CONFIRMED",
+   "detail": "v10 confirms 0-action challenge is allowed. Rank EXP is granted only on the first clear of a node; repeats grant none."
+  },
+  {
+   "n": 11,
+   "fact": "The optimiser must optimise the whole season globally",
+   "client_evidence": "N/A (project requirement).",
+   "status": "REQUIREMENT"
+  },
+  {
+   "n": 12,
+   "fact": "The HD map is the simulator's visual base",
+   "client_evidence": "Registration fitted exactly: 1510/1510 tiles land on opaque pixels, 0/2090 empty lattice points do.",
+   "status": "CONFIRMED_INDEPENDENTLY"
+  },
+  {
+   "n": 13,
+   "fact": "Simulator should support overlay toggles",
+   "client_evidence": "N/A (requirement)",
+   "status": "REQUIREMENT"
+  },
+  {
+   "n": 14,
+   "fact": "Clicking a tile should expose verified info",
+   "client_evidence": "N/A (requirement)",
+   "status": "REQUIREMENT"
+  }
+ ]
+}

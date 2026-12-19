@@ -1,0 +1,292 @@
+{
+  "mechanics": {
+    "source": "USER_SUPPLIED_OFFICIAL_S23_NOTICE",
+    "new_strategic_gain_types": {
+      "迅疾": {
+        "effect": "占领小队的后续一定次数有效行动不消耗行动次数",
+        "skip_action_cost": true,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      },
+      "兵粮": {
+        "effect": "挑战消耗粮草降低50%；移动消耗不变",
+        "challenge_food_multiplier": 0.5,
+        "movement_food_unchanged": true,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      },
+      "战勋": {
+        "effect": "占领地块所得远征令状经验增加50%",
+        "occupation_warrant_exp_multiplier": 1.5,
+        "scope": "OCCUPYING_TEAM_ONLY"
+      }
+    },
+    "gain_on_successful_watchtower_challenge": "CHALLENGING_TEAM_ONLY_NOT_SHARED",
+    "decrement_remaining_steps_on": "SUCCESSFUL_OCCUPATION_OF_ANY_TILE",
+    "only_movement_decrements_steps": false,
+    "same_gain_type": "STACK_REMAINING_STEPS_NOT_MAGNITUDE",
+    "different_gain_types": "STACK_IN_PARALLEL",
+    "gain_steps_by_tower_level": {
+      "1": 5,
+      "2": 8,
+      "3": 10
+    },
+    "gain_steps_status": "S23_2026_03_25_SEASON_GUIDE_SUPPORTED",
+    "per_tower_gain_type_assignment": "BY_TOWER_LEVEL_FROM_S23_2026_03_25_GUIDE",
+    "per_tower_gain_status": "GUIDE_SUPPORTED_CROSS_CHECKED_WITH_ARCHIVE_MAP27_NOT_DIRECT_SERVER_CAPTURE",
+    "combat_weakening_buff_id": 21,
+    "combat_weakening_effect": "受塔影响的敌方地块，敌人基础体/忍/防/抗下降50%",
+    "combat_weakening_effect_source": "S24_ERA_BUFF_CATALOG_AND_USER_CLAIM",
+    "combat_weakening_target_lists": {
+      "121": [
+        1120,
+        1220,
+        1320,
+        1221,
+        1321,
+        1122,
+        1322,
+        1223,
+        1323,
+        1124,
+        1324
+      ],
+      "122": [
+        1629,
+        1729,
+        1829,
+        1630,
+        1730,
+        1631,
+        1831,
+        1632,
+        1732,
+        1633,
+        1733
+      ],
+      "123": [
+        2121,
+        2221,
+        2321,
+        2122,
+        2222,
+        2323,
+        2124,
+        2125,
+        2225
+      ],
+      "124": [
+        2620,
+        2720,
+        2721,
+        2522,
+        2623,
+        2723,
+        2624
+      ],
+      "125": [
+        3236,
+        3336,
+        3436,
+        3337,
+        3437,
+        3238,
+        3438,
+        3339,
+        3439,
+        3240,
+        3340,
+        3440
+      ],
+      "126": [
+        3723,
+        3823,
+        3923,
+        3724,
+        3824,
+        3727,
+        3827,
+        3927
+      ]
+    },
+    "combat_weakening_target_lists_status": "VERIFIED_HISTORICAL_NINKAIENSEITOWERCONFIG_BLOB_237af3fa85",
+    "binliang_challenge_food_reduction_announcement_percent": 50,
+    "binliang_challenge_food_reduction_guide_percent": 40,
+    "binliang_food_reduction_conflict": "CONFLICT_PUBLIC_2026_03_25_GUIDE_VS_USER_SUPPLIED_2026_03_13_OFFICIAL_NOTICE",
+    "s23_guide_url": "https://shouyou.3dmgame.com/news/75999.html",
+    "s23_mirror_url": "https://news.17173.com/content/03252026/170203667.shtml"
+  },
+  "towers": [
+    {
+      "grid_id": 1222,
+      "row": 12,
+      "col": 22,
+      "level": 1,
+      "tower_config_id": 121,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        1120,
+        1220,
+        1320,
+        1221,
+        1321,
+        1122,
+        1322,
+        1223,
+        1323,
+        1124,
+        1324
+      ],
+      "watchtower_strategic_gain_name": "迅疾",
+      "watchtower_gain_step_count": 5,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "1224": 302
+      }
+    },
+    {
+      "grid_id": 1731,
+      "row": 17,
+      "col": 31,
+      "level": 1,
+      "tower_config_id": 122,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        1629,
+        1729,
+        1829,
+        1630,
+        1730,
+        1631,
+        1831,
+        1632,
+        1732,
+        1633,
+        1733
+      ],
+      "watchtower_strategic_gain_name": "迅疾",
+      "watchtower_gain_step_count": 5,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "1833": 302
+      }
+    },
+    {
+      "grid_id": 2223,
+      "row": 22,
+      "col": 23,
+      "level": 2,
+      "tower_config_id": 123,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        2121,
+        2221,
+        2321,
+        2122,
+        2222,
+        2323,
+        2124,
+        2125,
+        2225
+      ],
+      "watchtower_strategic_gain_name": "兵粮",
+      "watchtower_gain_step_count": 8,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 9,
+      "excluded_special_or_missing": {
+        "2123": 101,
+        "2224": 101,
+        "2325": 101
+      }
+    },
+    {
+      "grid_id": 2622,
+      "row": 26,
+      "col": 22,
+      "level": 2,
+      "tower_config_id": 124,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        2620,
+        2720,
+        2721,
+        2522,
+        2623,
+        2723,
+        2624
+      ],
+      "watchtower_strategic_gain_name": "兵粮",
+      "watchtower_gain_step_count": 8,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 7,
+      "excluded_special_or_missing": {
+        "2520": 101,
+        "2621": 101,
+        "2722": 101,
+        "2524": 303,
+        "2724": 302
+      }
+    },
+    {
+      "grid_id": 3338,
+      "row": 33,
+      "col": 38,
+      "level": 3,
+      "tower_config_id": 125,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3236,
+        3336,
+        3436,
+        3337,
+        3437,
+        3238,
+        3438,
+        3339,
+        3439,
+        3240,
+        3340,
+        3440
+      ],
+      "watchtower_strategic_gain_name": "战勋",
+      "watchtower_gain_step_count": 10,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 12,
+      "excluded_special_or_missing": {}
+    },
+    {
+      "grid_id": 3825,
+      "row": 38,
+      "col": 25,
+      "level": 3,
+      "tower_config_id": 126,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3723,
+        3823,
+        3923,
+        3724,
+        3824,
+        3727,
+        3827,
+        3927
+      ],
+      "watchtower_strategic_gain_name": "战勋",
+      "watchtower_gain_step_count": 10,
+      "strategic_gain_status": "S23_SEASON_GUIDE_LEVEL_MATCH_NOT_SERVER_CAPTURE",
+      "precise_target_gridids_status": "VERIFIED_HISTORICAL_CONFIG",
+      "affected_count": 8,
+      "excluded_special_or_missing": {
+        "3725": 101,
+        "3925": 101,
+        "3726": 101,
+        "3826": 101
+      }
+    }
+  ]
+}

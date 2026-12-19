@@ -1,0 +1,109 @@
+{
+ "_meta": {
+  "description": "The season-terminal lexicographic objective (v18)",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_USER_FACTS",
+    "status": "USER_CONFIRMED",
+    "raw_file": "USER_CONFIRMED_FACTS.md",
+    "container": "facts supplied directly by the user from gameplay observation"
+   },
+   {
+    "source_id": "SRC_V10",
+    "status": "MULTI_SOURCE_SUPPORTED",
+    "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+    "container": "user-supplied consolidated rules handoff, 2026-08-18, v10 (边界条件收敛版)",
+    "note": "Supersedes the CP0 rule snapshot where the two disagree. Individual facts carry their own evidence class inside the document (VIDEO_CONFIRMED / SCREENSHOT_CONFIRMED / USER_CONFIRMED / HIGH_CONFIDENCE / UNKNOWN); this entry records the carrier only.",
+    "extracted_to": "reports/V10_RECONCILIATION.md"
+   },
+   {
+    "source_id": "SRC_GRIDSUMMARY",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiGridSummaryConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiGridSummaryConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiGridSummaryConfig.json"
+   }
+  ],
+  "section": "v18 — season-terminal lexicographic objective, 饰品地块, weekly claim minimisation",
+  "document": "user-supplied S24/Map28 accessory coordinates + the season-terminal objective, 2026-08-23"
+ },
+ "objective": {
+  "kind": "SEASON_TERMINAL_LEXICOGRAPHIC",
+  "comparison": "native lexicographic tuple comparison",
+  "forbidden": "any weighted scalar of the form exp*1e6 + gold*1e3 + accessory*10 - grind",
+  "levels": [
+   {
+    "rank": 1,
+    "name": "final_rank_exp",
+    "sense": "maximise",
+    "detail": "Rank EXP at the END of the selected horizon, which for the real objective is the end of the season."
+   },
+   {
+    "rank": 2,
+    "name": "gold_box_metric",
+    "sense": "maximise",
+    "detail": "远征商人 / gold-box rewards, counted only among routes whose final Rank EXP is EXACTLY equal."
+   },
+   {
+    "rank": 3,
+    "name": "accessory_metric",
+    "sense": "maximise",
+    "detail": "饰品地块 collected, counted only among routes still tied above."
+   },
+   {
+    "rank": 4,
+    "name": "weekly_grind_metric",
+    "sense": "minimise",
+    "detail": "weekly EXP claimed. The user does not want to grind weekly tasks that the optimum does not require."
+   },
+   {
+    "rank": 5,
+    "name": "deterministic_tiebreak",
+    "sense": "stable",
+    "detail": "first route found under the deterministic action ordering. Ordinary tie-break only; it carries no strategic meaning."
+   }
+  ],
+  "invariant": "65000 EXP with 0 gold boxes beats 64999 EXP with 100 gold boxes, always."
+ },
+ "merchant": {
+  "name": "远征商人",
+  "user_term": "金箱子 / gold box",
+  "conquest_point_price": 1000,
+  "food_cost": 0,
+  "rank_exp": 30,
+  "one_transaction_per_node": true,
+  "not_greedy": "30 Rank EXP is LESS than a Lv3 (45), Lv4 (50), Lv5 (55) or Lv6 (60) normal tile. The merchant competes for the primary objective on the same terms as every other tile and may not be preferred by rule.",
+  "conquest_points_are_finite": "1000 points spent here cannot be spent later; the search must be free to decline a transaction."
+ },
+ "weekly_claim_fields": {
+  "CURRENTLY_CLAIMABLE_WEEKLY_EXP": "the EXP of the reward items whose tasks are complete and claimable right now",
+  "MIN_REQUIRED_CLAIM_TODAY": "the SMALLEST legal claim today for which at least one continuation still reaches the globally best higher-priority objective tuple",
+  "MAX_SAFE_CLAIM_TODAY": "the LARGEST legal claim today for which at least one continuation still reaches the globally best higher-priority objective tuple",
+  "RECOMMENDED_CLAIM_TODAY": "among the safe choices, the minimum — because the user wants to minimise unnecessary weekly grind",
+  "higher_priority_tuple": "(final_rank_exp, gold_box_metric, accessory_metric)",
+  "atomic": "claims are subsets of the actual atomic reward items. Under GUARANTEED [100,100,100,200] the legal totals are 0/100/200/300/400/500 and a 200 may never be split into two 100 claims. 150 / 250 / 350 / 450 are illegal.",
+  "no_weekly_to_gold_box_rule": "claiming more weekly EXP does NOT directly produce a gold box. Any difference in gold-box outcome between two claim timings must arise from real downstream state transitions (level thresholds, Food tier, unlock timing, spawn position, route feasibility) or it is not real."
+ },
+ "result_statuses": {
+  "LOCAL_HORIZON_PROVEN_OPTIMAL": "search complete, gap zero, unknowns shown irrelevant — but the objective was the END OF THIS HORIZON ONLY. This route maximises EXP through the horizon and is NOT proven to be part of the full-season optimum.",
+  "SEASON_PRIMARY_PROVEN_OPTIMAL": "the season-terminal objective was used and the PRIMARY component (final Rank EXP) is proven maximal. Gold boxes, accessories and weekly grind are NOT yet proven optimal among the tied routes.",
+  "SEASON_LEXICOGRAPHIC_PROVEN_OPTIMAL": "the season-terminal objective was used and the WHOLE tuple is proven optimal: the tie set was explored, not merely met.",
+  "BEST_FOUND": "a valid, replay-verified incumbent that is not proven optimal.",
+  "CONDITIONAL": "the result rests on an unresolved policy that has not been shown irrelevant.",
+  "INTERRUPTED_BEST_FOUND": "the user stopped the run. The incumbent is real and replay-verified; nothing about optimality is claimed, whatever the displayed gap says."
+ },
+ "forbidden_algorithm": {
+  "name": "CHAINED_LOCAL_OPTIMA",
+  "shape": "solve Day1 -> freeze -> solve Day2 -> freeze -> solve Day3 ...",
+  "why_wrong": "the Day-1 local optimum spends the Flying Raijin scroll for +35 because inside a one-day horizon a saved scroll is worth zero. Freezing that prefix deletes every continuation that wanted the scroll later.",
+  "correct": "for horizon H, start from the real Day-1 initial state and optimise all decisions jointly through H. The H=7 optimum is NOT required to contain the Day-1-local prefix, and a LOWER Day-1 score may be globally superior."
+ },
+ "readiness": {
+  "value": "SEASON_TERMINAL_OBJECTIVE_IMPLEMENTED_USER_RUN_LONG_HORIZONS",
+  "means": "the objective, the artifact statuses, the weekly claim analysis and the user-runnable launcher exist and are tested. No long-horizon run has been performed by the assistant; Day7+ is for the user to run locally."
+ }
+}

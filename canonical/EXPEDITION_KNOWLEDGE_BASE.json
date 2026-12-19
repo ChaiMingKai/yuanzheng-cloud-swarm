@@ -1,0 +1,373 @@
+{
+ "_meta": {
+  "description": "Master entry point for the S24 Expedition knowledge base",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_SEASONCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiSeasonConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiSeasonConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiSeasonConfig.json"
+   },
+   {
+    "source_id": "SRC_LUA_GRIDITEM",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+    "container": "TextAsset 'NinkaiEnseiMapGridItem.lua', constants ODD_SURROUND_GRID_OFFSET / EVEN_SURROUND_GRID_OFFSET",
+    "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiMapGridItem.lua"
+   },
+   {
+    "source_id": "SRC_PROTO_ENSEI",
+    "status": "CONFIRMED_PROTOCOL",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_bytes",
+    "container": "TextAsset 'client_ninkai_ensei.proto' (serialized FileDescriptorSet)",
+    "extracted_to": "extracted/proto/client_ninkai_ensei.protobin"
+   }
+  ]
+ },
+ "checkpoint": "CP0",
+ "game": "火影忍者：忍者新世代 (com.tencent.hyrzol)",
+ "client_version": "3.83.14.136",
+ "subsystem": {
+  "cn": "忍界远征",
+  "en": "Expedition",
+  "internal": "NinkaiEnsei / ninkaiensei"
+ },
+ "season_id": 24,
+ "map_id": 28,
+ "files": {
+  "season": "season.json",
+  "map": "map.json",
+  "tile_types": "tile_types.json",
+  "tiles": "tiles.json",
+  "normal_edges": "normal_edges.json",
+  "teleport_edges": "teleport_edges.json",
+  "entities": "entities.json",
+  "bosses": "bosses.json",
+  "watchtowers": "watchtowers.json",
+  "food_tents": "food_tents.json",
+  "medals": "medals.json",
+  "buffs": "buffs.json",
+  "levels": "levels.json",
+  "teams": "teams.json",
+  "patrol": "patrol.json",
+  "movement_rules": "movement_rules.json",
+  "daily_rules": "daily_rules.json",
+  "weekly_rules": "weekly_rules.json",
+  "season_schedule": "season_schedule.json",
+  "economy": "economy.json",
+  "protocol_notes": "protocol_notes.json",
+  "unknowns": "unknowns.json",
+  "user_confirmed_facts": "user_confirmed_facts.json",
+  "v10_rule_state": "v10_rule_state.json",
+  "strategic_buffs": "strategic_buffs.json",
+  "solver_policies": "solver_policies.json",
+  "accessory_tiles": "accessory_tiles.json",
+  "season_objective": "season_objective.json"
+ },
+ "rule_state_document": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+ "rule_state_version": "v10 (2026-08-18)",
+ "counts": {
+  "tiles": 1510,
+  "walkable_tiles": 1452,
+  "barriers": 58,
+  "normal_edges": 4068,
+  "teleport_endpoints": 16,
+  "teleport_groups": 8,
+  "bosses": 7,
+  "watchtowers": 6,
+  "camps": 15,
+  "merchants": 40,
+  "tablets": 60,
+  "trials": 18,
+  "experience_grounds": 3,
+  "badge_tiles": 15,
+  "unknowns": 4,
+  "unknowns_closed_by_v10": 14,
+  "discrepancies": 3
+ },
+ "evidence_statuses": [
+  "CONFIRMED_CONFIG",
+  "CONFIRMED_CLIENT_CODE",
+  "CONFIRMED_ASSET",
+  "CONFIRMED_PROTOCOL",
+  "CONFIRMED_TEXT",
+  "VIDEO_CONFIRMED",
+  "SCREENSHOT_CONFIRMED",
+  "USER_CONFIRMED",
+  "MULTI_SOURCE_SUPPORTED",
+  "DERIVED_FROM_CONFIRMED_DATA",
+  "HIGH_CONFIDENCE",
+  "INFERRED_STRONG",
+  "INFERRED_WEAK",
+  "UNVERIFIED_SERVER_SIDE",
+  "SERVER_DYNAMIC",
+  "UNKNOWN"
+ ],
+ "evidence_sources": {
+  "SRC_MAPCONFIG": {
+   "source_id": "SRC_MAPCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+   "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+   "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+  },
+  "SRC_SEASONCONFIG": {
+   "source_id": "SRC_SEASONCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'NinkaiEnseiSeasonConfig'",
+   "decoder": "protobuf, descriptor NinkaiEnseiSeasonConfigRoot",
+   "extracted_to": "extracted/config_json/NinkaiEnseiSeasonConfig.json"
+  },
+  "SRC_LEVELCONFIG": {
+   "source_id": "SRC_LEVELCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'NinkaiEnseiLevelConfig'",
+   "decoder": "protobuf, descriptor NinkaiEnseiLevelConfigRoot",
+   "extracted_to": "extracted/config_json/NinkaiEnseiLevelConfig.json"
+  },
+  "SRC_TOWERCONFIG": {
+   "source_id": "SRC_TOWERCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'NinkaiEnseiTowerConfig'",
+   "decoder": "protobuf, descriptor NinkaiEnseiTowerConfigRoot",
+   "extracted_to": "extracted/config_json/NinkaiEnseiTowerConfig.json"
+  },
+  "SRC_BUFFCONFIG": {
+   "source_id": "SRC_BUFFCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'NinkaiEnseiBuffConfig'",
+   "decoder": "protobuf, descriptor NinkaiEnseiBuffConfigRoot",
+   "extracted_to": "extracted/config_json/NinkaiEnseiBuffConfig.json"
+  },
+  "SRC_BADGECONFIG": {
+   "source_id": "SRC_BADGECONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAssets 'NinkaiEnseiBadgesConfig', 'NinkaiEnseiBadgesThemeConfig', 'NinkaiEnseiBadgesLevelConfig', 'NinkaiEnseiBadgesLevelEffectConfig'",
+   "decoder": "protobuf",
+   "extracted_to": "extracted/config_json/NinkaiEnseiBadges*.json"
+  },
+  "SRC_GRIDSUMMARY": {
+   "source_id": "SRC_GRIDSUMMARY",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'NinkaiEnseiGridSummaryConfig'",
+   "decoder": "protobuf, descriptor NinkaiEnseiGridSummaryConfigRoot",
+   "extracted_to": "extracted/config_json/NinkaiEnseiGridSummaryConfig.json"
+  },
+  "SRC_GRIDLEVELCONFIG": {
+   "source_id": "SRC_GRIDLEVELCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'NinkaiEnseiGridLevelConfig'",
+   "decoder": "protobuf, descriptor NinkaiEnseiGridLevelConfigRoot",
+   "extracted_to": "extracted/config_json/NinkaiEnseiGridLevelConfig.json"
+  },
+  "SRC_REWARDPOOL": {
+   "source_id": "SRC_REWARDPOOL",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAssets 'RewardPoolConfig' and 'RewardConfig'",
+   "decoder": "protobuf",
+   "extracted_to": "extracted/config_json/RewardPoolConfig.json"
+  },
+  "SRC_ITEMCONFIG": {
+   "source_id": "SRC_ITEMCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'ItemConfig'",
+   "decoder": "protobuf",
+   "extracted_to": "extracted/config_json/ItemConfig.json"
+  },
+  "SRC_ANSWERCONFIG": {
+   "source_id": "SRC_ANSWERCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'AnswerConfig'",
+   "decoder": "protobuf",
+   "extracted_to": "extracted/config_json/AnswerConfig.json"
+  },
+  "SRC_ACTIVITYCONFIG": {
+   "source_id": "SRC_ACTIVITYCONFIG",
+   "status": "CONFIRMED_CONFIG",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'ActivityConfig'",
+   "decoder": "protobuf",
+   "extracted_to": "extracted/config_json/ActivityConfig.json"
+  },
+  "SRC_RULE270": {
+   "source_id": "SRC_RULE270",
+   "status": "CONFIRMED_TEXT",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+   "decoder": "protobuf, field desc",
+   "extracted_to": "extracted/config_json/RuleConfig.json"
+  },
+  "SRC_RULE271": {
+   "source_id": "SRC_RULE271",
+   "status": "CONFIRMED_TEXT",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'RuleConfig', record id=271 '远征令状'",
+   "extracted_to": "extracted/config_json/RuleConfig.json"
+  },
+  "SRC_RULE273": {
+   "source_id": "SRC_RULE273",
+   "status": "CONFIRMED_TEXT",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'RuleConfig', record id=273 '远征小队'",
+   "extracted_to": "extracted/config_json/RuleConfig.json"
+  },
+  "SRC_RULE274": {
+   "source_id": "SRC_RULE274",
+   "status": "CONFIRMED_TEXT",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'RuleConfig', record id=274 '巡逻'",
+   "extracted_to": "extracted/config_json/RuleConfig.json"
+  },
+  "SRC_RULE275": {
+   "source_id": "SRC_RULE275",
+   "status": "CONFIRMED_TEXT",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'RuleConfig', record id=275 '任务周经验上限'",
+   "extracted_to": "extracted/config_json/RuleConfig.json"
+  },
+  "SRC_RULE276": {
+   "source_id": "SRC_RULE276",
+   "status": "CONFIRMED_TEXT",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'RuleConfig', record id=276 '徽章'",
+   "extracted_to": "extracted/config_json/RuleConfig.json"
+  },
+  "SRC_RULE287": {
+   "source_id": "SRC_RULE287",
+   "status": "CONFIRMED_TEXT",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+   "container": "TextAsset 'RuleConfig', record id=287 '远征挑战'",
+   "extracted_to": "extracted/config_json/RuleConfig.json"
+  },
+  "SRC_LUA_MODEL": {
+   "source_id": "SRC_LUA_MODEL",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_core",
+   "container": "TextAsset 'NinkaiEnseiModel.lua'",
+   "extracted_to": "extracted/lua/common_lua_core/NinkaiEnseiModel.lua"
+  },
+  "SRC_LUA_CONTROLLER": {
+   "source_id": "SRC_LUA_CONTROLLER",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_core",
+   "container": "TextAsset 'NinkaiEnseiController.lua'",
+   "extracted_to": "extracted/lua/common_lua_core/NinkaiEnseiController.lua"
+  },
+  "SRC_LUA_GRIDITEM": {
+   "source_id": "SRC_LUA_GRIDITEM",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+   "container": "TextAsset 'NinkaiEnseiMapGridItem.lua', constants ODD_SURROUND_GRID_OFFSET / EVEN_SURROUND_GRID_OFFSET",
+   "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiMapGridItem.lua"
+  },
+  "SRC_LUA_MAPVIEW": {
+   "source_id": "SRC_LUA_MAPVIEW",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+   "container": "TextAsset 'NinkaiEnseiMapView.lua'",
+   "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiMapView.lua"
+  },
+  "SRC_LUA_GRIDINFO": {
+   "source_id": "SRC_LUA_GRIDINFO",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+   "container": "TextAsset 'NinkaiEnseiGridInfoDialog.lua'",
+   "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua"
+  },
+  "SRC_LUA_FORMATION": {
+   "source_id": "SRC_LUA_FORMATION",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+   "container": "TextAsset 'NinkaiEnseiFormationView.lua'",
+   "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiFormationView.lua"
+  },
+  "SRC_LUA_PATROL": {
+   "source_id": "SRC_LUA_PATROL",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+   "container": "TextAsset 'NinkaiEnseiPatrolDialog.lua'",
+   "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiPatrolDialog.lua"
+  },
+  "SRC_LUA_TELEPORTDLG": {
+   "source_id": "SRC_LUA_TELEPORTDLG",
+   "status": "CONFIRMED_CLIENT_CODE",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+   "container": "TextAsset 'NinkaiEnseiTeleportDialog.lua'",
+   "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiTeleportDialog.lua"
+  },
+  "SRC_PROTO_ENSEI": {
+   "source_id": "SRC_PROTO_ENSEI",
+   "status": "CONFIRMED_PROTOCOL",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_bytes",
+   "container": "TextAsset 'client_ninkai_ensei.proto' (serialized FileDescriptorSet)",
+   "extracted_to": "extracted/proto/client_ninkai_ensei.protobin"
+  },
+  "SRC_UNITY_MAPCOMP": {
+   "source_id": "SRC_UNITY_MAPCOMP",
+   "status": "CONFIRMED_ASSET",
+   "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/ui/ui_ninkaienseimapview",
+   "container": "MonoBehaviour 'NinkaiEnseiMap' (RowNum/ColumnNum/ColumnGap/HorizontalGap/VerticalGap)",
+   "extracted_to": "reports/MAP_STRUCTURE.md"
+  },
+  "SRC_REFERENCE_IMAGE": {
+   "source_id": "SRC_REFERENCE_IMAGE",
+   "status": "CONFIRMED_ASSET",
+   "raw_file": "raw/reference/Map28_HD_transparent.png",
+   "container": "user-supplied high-resolution render of the S24 map",
+   "extracted_to": "extracted/image_registration.json"
+  },
+  "SRC_V10": {
+   "source_id": "SRC_V10",
+   "status": "MULTI_SOURCE_SUPPORTED",
+   "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+   "container": "user-supplied consolidated rules handoff, 2026-08-18, v10 (边界条件收敛版)",
+   "note": "Supersedes the CP0 rule snapshot where the two disagree. Individual facts carry their own evidence class inside the document (VIDEO_CONFIRMED / SCREENSHOT_CONFIRMED / USER_CONFIRMED / HIGH_CONFIDENCE / UNKNOWN); this entry records the carrier only.",
+   "extracted_to": "reports/V10_RECONCILIATION.md"
+  },
+  "SRC_V10_VIDEO": {
+   "source_id": "SRC_V10_VIDEO",
+   "status": "VIDEO_CONFIRMED",
+   "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+   "container": "S24 raw gameplay footage cited in the v10 handoff (S24_MERGED_PART01-07, S24_3rdUP_MERGED_PART01-08, S24_OtherUP_MERGED_PART01-12)",
+   "note": "Frame-level readings quoted in the handoff. The footage itself is not in raw/; the handoff is the carrier of these observations.",
+   "extracted_to": "reports/V10_RECONCILIATION.md"
+  },
+  "SRC_V10_SCREENSHOT": {
+   "source_id": "SRC_V10_SCREENSHOT",
+   "status": "SCREENSHOT_CONFIRMED",
+   "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+   "container": "official in-game rule screenshots cited in the v10 handoff",
+   "extracted_to": "reports/V10_RECONCILIATION.md"
+  },
+  "SRC_USER_FACTS": {
+   "source_id": "SRC_USER_FACTS",
+   "status": "USER_CONFIRMED",
+   "raw_file": "USER_CONFIRMED_FACTS.md",
+   "container": "facts supplied directly by the user from gameplay observation"
+  }
+ }
+}

@@ -1,0 +1,753 @@
+{
+ "_meta": {
+  "description": "White-line teleport network (kept separate from normal adjacency)",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_LUA_GRIDINFO",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+    "container": "TextAsset 'NinkaiEnseiGridInfoDialog.lua'",
+    "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiGridInfoDialog.lua"
+   },
+   {
+    "source_id": "SRC_GRIDSUMMARY",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiGridSummaryConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiGridSummaryConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiGridSummaryConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   }
+  ]
+ },
+ "endpoint_count": 16,
+ "group_count": 8,
+ "groups": [
+  [
+   435,
+   4250
+  ],
+  [
+   754,
+   1857
+  ],
+  [
+   808,
+   5630
+  ],
+  [
+   1117,
+   3020
+  ],
+  [
+   1139,
+   1845
+  ],
+  [
+   1225,
+   5142
+  ],
+  [
+   1619,
+   3446
+  ],
+  [
+   2846,
+   3451
+  ]
+ ],
+ "all_destinations_resolved": true,
+ "all_pairs_bidirectional": true,
+ "endpoints": [
+  {
+   "teleport_id": "TP-435",
+   "source_tile_id": 435,
+   "destination_tile_id": 4250,
+   "source_game_coordinate": {
+    "row": 4,
+    "col": 35
+   },
+   "destination_game_coordinate": {
+    "row": 42,
+    "col": 50
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 435,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 435,
+    "level": 5,
+    "type": 305,
+    "args": [
+     4250,
+     0
+    ],
+    "apperanceType": 5,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-754",
+   "source_tile_id": 754,
+   "destination_tile_id": 1857,
+   "source_game_coordinate": {
+    "row": 7,
+    "col": 54
+   },
+   "destination_game_coordinate": {
+    "row": 18,
+    "col": 57
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 754,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 754,
+    "level": 5,
+    "type": 305,
+    "args": [
+     1857,
+     0
+    ],
+    "apperanceType": 5,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-808",
+   "source_tile_id": 808,
+   "destination_tile_id": 5630,
+   "source_game_coordinate": {
+    "row": 8,
+    "col": 8
+   },
+   "destination_game_coordinate": {
+    "row": 56,
+    "col": 30
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 808,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 808,
+    "level": 2,
+    "type": 305,
+    "args": [
+     5630,
+     0
+    ],
+    "apperanceType": 8,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-1117",
+   "source_tile_id": 1117,
+   "destination_tile_id": 3020,
+   "source_game_coordinate": {
+    "row": 11,
+    "col": 17
+   },
+   "destination_game_coordinate": {
+    "row": 30,
+    "col": 20
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 1117,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 1117,
+    "level": 2,
+    "type": 305,
+    "args": [
+     3020,
+     0
+    ],
+    "apperanceType": 8,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-1139",
+   "source_tile_id": 1139,
+   "destination_tile_id": 1845,
+   "source_game_coordinate": {
+    "row": 11,
+    "col": 39
+   },
+   "destination_game_coordinate": {
+    "row": 18,
+    "col": 45
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 1139,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 1139,
+    "level": 5,
+    "type": 305,
+    "args": [
+     1845,
+     0
+    ],
+    "apperanceType": 5,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-1225",
+   "source_tile_id": 1225,
+   "destination_tile_id": 5142,
+   "source_game_coordinate": {
+    "row": 12,
+    "col": 25
+   },
+   "destination_game_coordinate": {
+    "row": 51,
+    "col": 42
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 1225,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 1225,
+    "level": 6,
+    "type": 305,
+    "args": [
+     5142,
+     0
+    ],
+    "apperanceType": 1,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-1619",
+   "source_tile_id": 1619,
+   "destination_tile_id": 3446,
+   "source_game_coordinate": {
+    "row": 16,
+    "col": 19
+   },
+   "destination_game_coordinate": {
+    "row": 34,
+    "col": 46
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 1619,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 1619,
+    "level": 2,
+    "type": 305,
+    "args": [
+     3446,
+     0
+    ],
+    "apperanceType": 8,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-1845",
+   "source_tile_id": 1845,
+   "destination_tile_id": 1139,
+   "source_game_coordinate": {
+    "row": 18,
+    "col": 45
+   },
+   "destination_game_coordinate": {
+    "row": 11,
+    "col": 39
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 1845,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 1845,
+    "level": 4,
+    "type": 305,
+    "args": [
+     1139,
+     0
+    ],
+    "apperanceType": 4,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-1857",
+   "source_tile_id": 1857,
+   "destination_tile_id": 754,
+   "source_game_coordinate": {
+    "row": 18,
+    "col": 57
+   },
+   "destination_game_coordinate": {
+    "row": 7,
+    "col": 54
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 1857,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 1857,
+    "level": 5,
+    "type": 305,
+    "args": [
+     754,
+     0
+    ],
+    "apperanceType": 5,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-2846",
+   "source_tile_id": 2846,
+   "destination_tile_id": 3451,
+   "source_game_coordinate": {
+    "row": 28,
+    "col": 46
+   },
+   "destination_game_coordinate": {
+    "row": 34,
+    "col": 51
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 2846,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 2846,
+    "level": 4,
+    "type": 305,
+    "args": [
+     3451,
+     0
+    ],
+    "apperanceType": 4,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-3020",
+   "source_tile_id": 3020,
+   "destination_tile_id": 1117,
+   "source_game_coordinate": {
+    "row": 30,
+    "col": 20
+   },
+   "destination_game_coordinate": {
+    "row": 11,
+    "col": 17
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 3020,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 3020,
+    "level": 3,
+    "type": 305,
+    "args": [
+     1117,
+     0
+    ],
+    "apperanceType": 2,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-3446",
+   "source_tile_id": 3446,
+   "destination_tile_id": 1619,
+   "source_game_coordinate": {
+    "row": 34,
+    "col": 46
+   },
+   "destination_game_coordinate": {
+    "row": 16,
+    "col": 19
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 3446,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 3446,
+    "level": 3,
+    "type": 305,
+    "args": [
+     1619,
+     0
+    ],
+    "apperanceType": 2,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-3451",
+   "source_tile_id": 3451,
+   "destination_tile_id": 2846,
+   "source_game_coordinate": {
+    "row": 34,
+    "col": 51
+   },
+   "destination_game_coordinate": {
+    "row": 28,
+    "col": 46
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 3451,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 3451,
+    "level": 5,
+    "type": 305,
+    "args": [
+     2846,
+     0
+    ],
+    "apperanceType": 5,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-4250",
+   "source_tile_id": 4250,
+   "destination_tile_id": 435,
+   "source_game_coordinate": {
+    "row": 42,
+    "col": 50
+   },
+   "destination_game_coordinate": {
+    "row": 4,
+    "col": 35
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 4250,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 4250,
+    "level": 6,
+    "type": 305,
+    "args": [
+     435,
+     0
+    ],
+    "apperanceType": 1,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-5142",
+   "source_tile_id": 5142,
+   "destination_tile_id": 1225,
+   "source_game_coordinate": {
+    "row": 51,
+    "col": 42
+   },
+   "destination_game_coordinate": {
+    "row": 12,
+    "col": 25
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 5142,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 5142,
+    "level": 6,
+    "type": 305,
+    "args": [
+     1225,
+     0
+    ],
+    "apperanceType": 1,
+    "decorationType": 12
+   }
+  },
+  {
+   "teleport_id": "TP-5630",
+   "source_tile_id": 5630,
+   "destination_tile_id": 808,
+   "source_game_coordinate": {
+    "row": 56,
+    "col": 30
+   },
+   "destination_game_coordinate": {
+    "row": 8,
+    "col": 8
+   },
+   "destination_exists_in_client_data": true,
+   "destination_type": 305,
+   "reverse_destination": 5630,
+   "directionality": "BIDIRECTIONAL_PAIR",
+   "directionality_evidence": "CONFIRMED_CONFIG",
+   "activation": "First arrival on the tile activates the 2-tile group; afterwards the team may move between the two.",
+   "activation_evidence": "CONFIRMED_TEXT",
+   "action_cost": 0,
+   "action_cost_evidence": "CONFIRMED_CONFIG",
+   "food_cost": 0,
+   "food_cost_evidence": "CONFIRMED_CONFIG",
+   "counts_as_movement": "UNKNOWN — the client sends operate=3 (move) for ordinary moves; the teleport dialog is a separate flow (NinkaiEnseiTeleportDialog).",
+   "auto_pathfinding_uses_it": false,
+   "auto_pathfinding_evidence": "CONFIRMED_TEXT",
+   "auto_pathfinding_note": "RuleConfig 270: '自动行军暂时不支持跨越传送点的行军路线'. NinkaiEnseiGridInfoDialog.lua nonetheless calls calcAllOccupyMapPath for the target-setting flow.",
+   "ownership": "TILE (occupation is global to the account, shared by all teams)",
+   "ownership_evidence": "INFERRED_STRONG",
+   "source_config_row": {
+    "id": 28,
+    "gridId": 5630,
+    "level": 3,
+    "type": 305,
+    "args": [
+     808,
+     0
+    ],
+    "apperanceType": 2,
+    "decorationType": 12
+   }
+  }
+ ]
+}

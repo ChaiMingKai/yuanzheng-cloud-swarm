@@ -1,0 +1,124 @@
+name: Mega Swarm Cloud Sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: "Sweep batch preset"
+        required: true
+        default: "both_s26_s25"
+        type: choice
+        options:
+          - smoke_test
+          - s26_top20
+          - s25_mega12
+          - both_s26_s25
+          - custom_json
+      time_scale:
+        description: "Per-shard solver time budget (fast ~6m, standard ~15m, deep ~30m)"
+        required: true
+        default: "standard"
+        type: choice
+        options:
+          - fast
+          - standard
+          - deep
+      cp_workers:
+        description: "CP-SAT threads per task (1 = run 2-4 seeds in parallel per 4-vCPU runner; 4 = dedicate all 4 vCPUs to 1 deep task)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "4"
+      custom_matrix:
+        description: "Custom JSON array of shards (used only when preset=custom_json)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: gen
+        env:
+          CUSTOM_MATRIX: ${{ inputs.custom_matrix }}
+        run: |
+          MATRIX=$(python cloud/plan_matrix.py \
+            --preset "${{ inputs.preset }}" \
+            --time-scale "${{ inputs.time_scale }}" \
+            --cp-workers "${{ inputs.cp_workers }}" \
+            --custom-matrix "$CUSTOM_MATRIX")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "Planned shards:"
+          echo "$MATRIX" | python -m json.tool | head -n 60
+
+  swarm:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+      - name: Install solver dependencies
+        run: pip install -q -r requirements.txt
+      - name: Run shard ${{ matrix.name }}
+        env:
+          JOB_JSON: ${{ toJson(matrix) }}
+        run: |
+          python -B -u cloud/run_shard.py --job-json "$JOB_JSON" --out-dir "out/${{ matrix.name }}"
+      - name: Upload shard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.name }}
+          path: out/${{ matrix.name }}
+          retention-days: 14
+
+  aggregate:
+    needs: swarm
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_shards
+          pattern: shard-*
+      - name: Build unified leaderboard & winners bundle
+        run: |
+          python -B -u cloud/aggregate.py --shards-dir downloaded_shards --out-dir winners
+      - name: Upload combined winners artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mega-swarm-winners-${{ inputs.preset }}-${{ inputs.time_scale }}
+          path: winners
+          retention-days: 30

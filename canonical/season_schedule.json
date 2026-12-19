@@ -1,0 +1,133 @@
+{
+ "_meta": {
+  "description": "S24 schedule and linked activities",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_SEASONCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiSeasonConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiSeasonConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiSeasonConfig.json"
+   },
+   {
+    "source_id": "SRC_ACTIVITYCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'ActivityConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/ActivityConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   }
+  ]
+ },
+ "season_begin": "2026/6/12 5:00",
+ "season_end": "2026/9/10 5:00",
+ "linked_activity_windows": {
+  "exchange_210004": {
+   "begin": "2026-06-12 05:00:00",
+   "end": "2026-09-10 05:00:00"
+  },
+  "task_210002": {
+   "begin": "2026-06-12 05:00:00",
+   "end": "2026-09-10 05:00:00"
+  },
+  "shop_210003": {
+   "begin": "2026-06-12 05:00:00",
+   "end": "2026-09-10 05:00:00"
+  },
+  "draw_210001": {
+   "begin": "2026-06-12 05:00:00",
+   "end": "2026-09-10 05:00:00"
+  },
+  "rank_210005": {
+   "begin": "2026-06-12 05:00:00",
+   "end": "2026-09-10 05:00:00"
+  }
+ },
+ "together_fight_activity_rotation": {
+  "activity_ids": [
+   110813,
+   110814,
+   110815,
+   110816,
+   110882,
+   110883,
+   110884,
+   110885
+  ],
+  "note": "远征合战 rotates weekly; NinkaiEnseiController.openTogetherFight picks whichever window currently contains server time.",
+  "evidence": "CONFIRMED_CLIENT_CODE"
+ },
+ "day_dependent_events": "UNKNOWN — no per-day gating for expedition tiles/bosses exists in client config.",
+ "day_dependent_events_status": "UNKNOWN",
+ "camp_food_stages": [
+  {
+   "stage": 1,
+   "from": "2026-06-12 05:00",
+   "to": "2026-06-22 05:00",
+   "food": 300,
+   "pool": 70111601
+  },
+  {
+   "stage": 2,
+   "from": "2026-06-22 05:00",
+   "to": "2026-07-02 05:00",
+   "food": 250,
+   "pool": 70111602
+  },
+  {
+   "stage": 3,
+   "from": "2026-07-02 05:00",
+   "to": "2026-07-22 05:00",
+   "food": 200,
+   "pool": 70111603
+  },
+  {
+   "stage": 4,
+   "from": "2026-07-22 05:00",
+   "to": "2026-08-12 05:00",
+   "food": 150,
+   "pool": 70111604
+  },
+  {
+   "stage": 5,
+   "from": "2026-08-12 05:00",
+   "to": "2026-09-10 05:00",
+   "food": 100,
+   "pool": 70111605
+  }
+ ],
+ "camp_food_stages_evidence": "SCREENSHOT_CONFIRMED",
+ "leaderboard": {
+  "reward_mail_time": "2026-09-09 22:00",
+  "reward_mail_time_evidence": "VIDEO_CONFIRMED",
+  "event_close_time": "2026-09-10 05:00",
+  "event_close_time_evidence": "CONFIRMED_CONFIG",
+  "scoring_cutoff": null,
+  "scoring_cutoff_status": "UNKNOWN",
+  "scoring_cutoff_note": "the 22:00 timestamp is a reward-delivery time read off the leaderboard panel. v10 explicitly refuses to equate it with a scoring cutoff without direct wording. See UNK-SCORING-CUTOFF."
+ },
+ "season_end_effects": [
+  {
+   "what": "food",
+   "effect": "cleared",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "warrant level and EXP",
+   "effect": "reset/cleared; unclaimed rewards are forfeited",
+   "evidence": "CONFIRMED_TEXT"
+  }
+ ]
+}

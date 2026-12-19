@@ -1,0 +1,60 @@
+{
+ "_meta": {
+  "description": "Client/server boundary for the Expedition subsystem",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_PROTO_ENSEI",
+    "status": "CONFIRMED_PROTOCOL",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_bytes",
+    "container": "TextAsset 'client_ninkai_ensei.proto' (serialized FileDescriptorSet)",
+    "extracted_to": "extracted/proto/client_ninkai_ensei.protobin"
+   },
+   {
+    "source_id": "SRC_LUA_CONTROLLER",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_core",
+    "container": "TextAsset 'NinkaiEnseiController.lua'",
+    "extracted_to": "extracted/lua/common_lua_core/NinkaiEnseiController.lua"
+   }
+  ]
+ },
+ "messages": {
+  "QueryZoneEnsei": "zone-wide expedition data (ZoneEnseiInfo / EnseiZoneInfo, includes garden_gain_count and the ensei_zone_pack item list)",
+  "EnseiEnter": "enter the expedition server, returns ClientNinkaiEnsei",
+  "NinkaiEnseiGameOperate": "all map operations, discriminated by `operate`",
+  "NinkaiEnseiTeamOperate": "team selection/config",
+  "NinkaiEnseiBadgeOperate": "badge query (1) and upgrade (2)",
+  "NinkaiEnseiExtraBossOperate": "extra boss query (1) and refresh (2)",
+  "NinkaiComputeCost": "auto-march cost preview: request {step}, response {cost_value}",
+  "Activity200221": "远征合战 query"
+ },
+ "computed_locally": [
+  "hex neighbours and the direction arrow (NinkaiEnseiMapGridItem.lua)",
+  "path preview via CS.GridPath when DebugInfo.EnableEnseiPathClientCalc is on",
+  "tile appearance, level text, tower-effect highlighting",
+  "total displayed cost = move_cost + occupy_cost (both server-sent)"
+ ],
+ "configured_locally": [
+  "tile id / coordinate / level / type / args / reward pool / badge / buff",
+  "watchtower target lists and buff ids",
+  "teleport destinations",
+  "warrant level table (daily food, patrol grids, team count)",
+  "season window, action recovery and storage cap"
+ ],
+ "server_authoritative": [
+  "move_cost and occupy_cost for a specific action",
+  "which tiles are occupied (grid_bitset)",
+  "action_times, camp_times, dispose_times bookkeeping",
+  "warrant level and EXP totals",
+  "camp reward pool selection (yingdi_query_result)",
+  "watchtower team gain identity and value",
+  "历练 score thresholds and reward status",
+  "extra boss dungeon rotation and refresh",
+  "assist records and rewards",
+  "undo eligibility"
+ ],
+ "note": "Static/passive reverse engineering only; no live traffic was captured or sent."
+}

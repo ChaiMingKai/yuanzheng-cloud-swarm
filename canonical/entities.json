@@ -1,0 +1,4993 @@
+{
+ "_meta": {
+  "description": "All S24 special entities grouped by kind",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_GRIDSUMMARY",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiGridSummaryConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiGridSummaryConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiGridSummaryConfig.json"
+   },
+   {
+    "source_id": "SRC_ANSWERCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'AnswerConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/AnswerConfig.json"
+   },
+   {
+    "source_id": "SRC_REWARDPOOL",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAssets 'RewardPoolConfig' and 'RewardConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/RewardPoolConfig.json"
+   }
+  ]
+ },
+ "counts": {
+  "bosses": 7,
+  "watchtowers": 6,
+  "camps_food_tents": 15,
+  "teleport_endpoints": 16,
+  "merchants": 40,
+  "tablets": 60,
+  "trials": 18,
+  "experience_grounds": 3,
+  "badge_tiles": 15,
+  "barriers": 58,
+  "normal_battle": 1287,
+  "ornament_drop_tiles": 12
+ },
+ "merchants": [
+  {
+   "tile_id": 910,
+   "game_coordinate": {
+    "row": 9,
+    "col": 10
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 1121,
+   "game_coordinate": {
+    "row": 11,
+    "col": 21
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 1334,
+   "game_coordinate": {
+    "row": 13,
+    "col": 34
+   },
+   "level": 5,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 1413,
+   "game_coordinate": {
+    "row": 14,
+    "col": 13
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 1611,
+   "game_coordinate": {
+    "row": 16,
+    "col": 11
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 1641,
+   "game_coordinate": {
+    "row": 16,
+    "col": 41
+   },
+   "level": 6,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 1915,
+   "game_coordinate": {
+    "row": 19,
+    "col": 15
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2011,
+   "game_coordinate": {
+    "row": 20,
+    "col": 11
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2107,
+   "game_coordinate": {
+    "row": 21,
+    "col": 7
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2118,
+   "game_coordinate": {
+    "row": 21,
+    "col": 18
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2323,
+   "game_coordinate": {
+    "row": 23,
+    "col": 23
+   },
+   "level": 5,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2409,
+   "game_coordinate": {
+    "row": 24,
+    "col": 9
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2506,
+   "game_coordinate": {
+    "row": 25,
+    "col": 6
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2514,
+   "game_coordinate": {
+    "row": 25,
+    "col": 14
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2618,
+   "game_coordinate": {
+    "row": 26,
+    "col": 18
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2639,
+   "game_coordinate": {
+    "row": 26,
+    "col": 39
+   },
+   "level": 4,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2710,
+   "game_coordinate": {
+    "row": 27,
+    "col": 10
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 2929,
+   "game_coordinate": {
+    "row": 29,
+    "col": 29
+   },
+   "level": 4,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3007,
+   "game_coordinate": {
+    "row": 30,
+    "col": 7
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3017,
+   "game_coordinate": {
+    "row": 30,
+    "col": 17
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3211,
+   "game_coordinate": {
+    "row": 32,
+    "col": 11
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3221,
+   "game_coordinate": {
+    "row": 32,
+    "col": 21
+   },
+   "level": 5,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3244,
+   "game_coordinate": {
+    "row": 32,
+    "col": 44
+   },
+   "level": 4,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3516,
+   "game_coordinate": {
+    "row": 35,
+    "col": 16
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3712,
+   "game_coordinate": {
+    "row": 37,
+    "col": 12
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3724,
+   "game_coordinate": {
+    "row": 37,
+    "col": 24
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3738,
+   "game_coordinate": {
+    "row": 37,
+    "col": 38
+   },
+   "level": 4,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3751,
+   "game_coordinate": {
+    "row": 37,
+    "col": 51
+   },
+   "level": 5,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 3845,
+   "game_coordinate": {
+    "row": 38,
+    "col": 45
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4116,
+   "game_coordinate": {
+    "row": 41,
+    "col": 16
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4126,
+   "game_coordinate": {
+    "row": 41,
+    "col": 26
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4133,
+   "game_coordinate": {
+    "row": 41,
+    "col": 33
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4141,
+   "game_coordinate": {
+    "row": 41,
+    "col": 41
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4212,
+   "game_coordinate": {
+    "row": 42,
+    "col": 12
+   },
+   "level": 1,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4336,
+   "game_coordinate": {
+    "row": 43,
+    "col": 36
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4528,
+   "game_coordinate": {
+    "row": 45,
+    "col": 28
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4736,
+   "game_coordinate": {
+    "row": 47,
+    "col": 36
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 4841,
+   "game_coordinate": {
+    "row": 48,
+    "col": 41
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 5429,
+   "game_coordinate": {
+    "row": 54,
+    "col": 29
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  },
+  {
+   "tile_id": 5634,
+   "game_coordinate": {
+    "row": 56,
+    "col": 34
+   },
+   "level": 3,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": 79992190,
+   "reward_pool_contents": [
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600000,
+     "ItemCount": 30,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 79992190,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ]
+  }
+ ],
+ "tablets": [
+  {
+   "tile_id": 1109,
+   "game_coordinate": {
+    "row": 11,
+    "col": 9
+   },
+   "level": 2,
+   "args": [
+    2005,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2005,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1113,
+   "game_coordinate": {
+    "row": 11,
+    "col": 13
+   },
+   "level": 2,
+   "args": [
+    2009,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2009,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1310,
+   "game_coordinate": {
+    "row": 13,
+    "col": 10
+   },
+   "level": 2,
+   "args": [
+    2004,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2004,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1315,
+   "game_coordinate": {
+    "row": 13,
+    "col": 15
+   },
+   "level": 2,
+   "args": [
+    2009,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2009,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1319,
+   "game_coordinate": {
+    "row": 13,
+    "col": 19
+   },
+   "level": 2,
+   "args": [
+    2006,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2006,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1514,
+   "game_coordinate": {
+    "row": 15,
+    "col": 14
+   },
+   "level": 2,
+   "args": [
+    2013,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2013,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1607,
+   "game_coordinate": {
+    "row": 16,
+    "col": 7
+   },
+   "level": 2,
+   "args": [
+    2003,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2003,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1616,
+   "game_coordinate": {
+    "row": 16,
+    "col": 16
+   },
+   "level": 2,
+   "args": [
+    2011,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2011,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1709,
+   "game_coordinate": {
+    "row": 17,
+    "col": 9
+   },
+   "level": 2,
+   "args": [
+    2011,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2011,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1806,
+   "game_coordinate": {
+    "row": 18,
+    "col": 6
+   },
+   "level": 2,
+   "args": [
+    2006,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2006,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1847,
+   "game_coordinate": {
+    "row": 18,
+    "col": 47
+   },
+   "level": 4,
+   "args": [
+    2025,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2025,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 1913,
+   "game_coordinate": {
+    "row": 19,
+    "col": 13
+   },
+   "level": 2,
+   "args": [
+    2020,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2020,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2109,
+   "game_coordinate": {
+    "row": 21,
+    "col": 9
+   },
+   "level": 2,
+   "args": [
+    2006,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2006,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2212,
+   "game_coordinate": {
+    "row": 22,
+    "col": 12
+   },
+   "level": 2,
+   "args": [
+    2024,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2024,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2250,
+   "game_coordinate": {
+    "row": 22,
+    "col": 50
+   },
+   "level": 4,
+   "args": [
+    2008,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2008,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2307,
+   "game_coordinate": {
+    "row": 23,
+    "col": 7
+   },
+   "level": 2,
+   "args": [
+    2011,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2011,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2516,
+   "game_coordinate": {
+    "row": 25,
+    "col": 16
+   },
+   "level": 2,
+   "args": [
+    2011,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2011,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2531,
+   "game_coordinate": {
+    "row": 25,
+    "col": 31
+   },
+   "level": 4,
+   "args": [
+    2001,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2001,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2535,
+   "game_coordinate": {
+    "row": 25,
+    "col": 35
+   },
+   "level": 4,
+   "args": [
+    2008,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2008,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2621,
+   "game_coordinate": {
+    "row": 26,
+    "col": 21
+   },
+   "level": 5,
+   "args": [
+    2022,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2022,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2712,
+   "game_coordinate": {
+    "row": 27,
+    "col": 12
+   },
+   "level": 2,
+   "args": [
+    2012,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2012,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2742,
+   "game_coordinate": {
+    "row": 27,
+    "col": 42
+   },
+   "level": 4,
+   "args": [
+    2017,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2017,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2747,
+   "game_coordinate": {
+    "row": 27,
+    "col": 47
+   },
+   "level": 4,
+   "args": [
+    2019,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2019,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2818,
+   "game_coordinate": {
+    "row": 28,
+    "col": 18
+   },
+   "level": 1,
+   "args": [
+    2025,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2025,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 2933,
+   "game_coordinate": {
+    "row": 29,
+    "col": 33
+   },
+   "level": 4,
+   "args": [
+    2018,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2018,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3041,
+   "game_coordinate": {
+    "row": 30,
+    "col": 41
+   },
+   "level": 5,
+   "args": [
+    2010,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2010,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3213,
+   "game_coordinate": {
+    "row": 32,
+    "col": 13
+   },
+   "level": 1,
+   "args": [
+    2009,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2009,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3219,
+   "game_coordinate": {
+    "row": 32,
+    "col": 19
+   },
+   "level": 3,
+   "args": [
+    2020,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2020,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3308,
+   "game_coordinate": {
+    "row": 33,
+    "col": 8
+   },
+   "level": 1,
+   "args": [
+    2024,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2024,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3317,
+   "game_coordinate": {
+    "row": 33,
+    "col": 17
+   },
+   "level": 1,
+   "args": [
+    2014,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2014,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3420,
+   "game_coordinate": {
+    "row": 34,
+    "col": 20
+   },
+   "level": 3,
+   "args": [
+    2013,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2013,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3429,
+   "game_coordinate": {
+    "row": 34,
+    "col": 29
+   },
+   "level": 4,
+   "args": [
+    2008,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2008,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3441,
+   "game_coordinate": {
+    "row": 34,
+    "col": 41
+   },
+   "level": 4,
+   "args": [
+    2015,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2015,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3513,
+   "game_coordinate": {
+    "row": 35,
+    "col": 13
+   },
+   "level": 1,
+   "args": [
+    2015,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2015,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3609,
+   "game_coordinate": {
+    "row": 36,
+    "col": 9
+   },
+   "level": 1,
+   "args": [
+    2002,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2002,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3727,
+   "game_coordinate": {
+    "row": 37,
+    "col": 27
+   },
+   "level": 3,
+   "args": [
+    2014,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2014,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3734,
+   "game_coordinate": {
+    "row": 37,
+    "col": 34
+   },
+   "level": 4,
+   "args": [
+    2019,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2019,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3817,
+   "game_coordinate": {
+    "row": 38,
+    "col": 17
+   },
+   "level": 1,
+   "args": [
+    2024,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2024,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3910,
+   "game_coordinate": {
+    "row": 39,
+    "col": 10
+   },
+   "level": 1,
+   "args": [
+    2019,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2019,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3914,
+   "game_coordinate": {
+    "row": 39,
+    "col": 14
+   },
+   "level": 1,
+   "args": [
+    2001,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2001,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3919,
+   "game_coordinate": {
+    "row": 39,
+    "col": 19
+   },
+   "level": 3,
+   "args": [
+    2019,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2019,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3923,
+   "game_coordinate": {
+    "row": 39,
+    "col": 23
+   },
+   "level": 3,
+   "args": [
+    2022,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2022,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3928,
+   "game_coordinate": {
+    "row": 39,
+    "col": 28
+   },
+   "level": 3,
+   "args": [
+    2007,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2007,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 3944,
+   "game_coordinate": {
+    "row": 39,
+    "col": 44
+   },
+   "level": 3,
+   "args": [
+    2020,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2020,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4036,
+   "game_coordinate": {
+    "row": 40,
+    "col": 36
+   },
+   "level": 3,
+   "args": [
+    2010,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2010,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4120,
+   "game_coordinate": {
+    "row": 41,
+    "col": 20
+   },
+   "level": 3,
+   "args": [
+    2017,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2017,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4246,
+   "game_coordinate": {
+    "row": 42,
+    "col": 46
+   },
+   "level": 3,
+   "args": [
+    2023,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2023,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4324,
+   "game_coordinate": {
+    "row": 43,
+    "col": 24
+   },
+   "level": 3,
+   "args": [
+    2008,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2008,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4327,
+   "game_coordinate": {
+    "row": 43,
+    "col": 27
+   },
+   "level": 3,
+   "args": [
+    2004,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2004,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4339,
+   "game_coordinate": {
+    "row": 43,
+    "col": 39
+   },
+   "level": 3,
+   "args": [
+    2021,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2021,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4342,
+   "game_coordinate": {
+    "row": 43,
+    "col": 42
+   },
+   "level": 3,
+   "args": [
+    2009,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2009,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4421,
+   "game_coordinate": {
+    "row": 44,
+    "col": 21
+   },
+   "level": 3,
+   "args": [
+    2022,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2022,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4431,
+   "game_coordinate": {
+    "row": 44,
+    "col": 31
+   },
+   "level": 3,
+   "args": [
+    2020,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2020,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4535,
+   "game_coordinate": {
+    "row": 45,
+    "col": 35
+   },
+   "level": 3,
+   "args": [
+    2003,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2003,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4731,
+   "game_coordinate": {
+    "row": 47,
+    "col": 31
+   },
+   "level": 3,
+   "args": [
+    2023,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2023,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4827,
+   "game_coordinate": {
+    "row": 48,
+    "col": 27
+   },
+   "level": 3,
+   "args": [
+    2012,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2012,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4933,
+   "game_coordinate": {
+    "row": 49,
+    "col": 33
+   },
+   "level": 3,
+   "args": [
+    2018,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2018,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 4939,
+   "game_coordinate": {
+    "row": 49,
+    "col": 39
+   },
+   "level": 3,
+   "args": [
+    2017,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2017,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 5132,
+   "game_coordinate": {
+    "row": 51,
+    "col": 32
+   },
+   "level": 3,
+   "args": [
+    2008,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2008,
+   "answer_config_exists": true
+  },
+  {
+   "tile_id": 5426,
+   "game_coordinate": {
+    "row": 54,
+    "col": 26
+   },
+   "level": 3,
+   "args": [
+    2015,
+    0
+   ],
+   "reward_pool_id": 71000234,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600000,
+     "ItemCount": 40,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600006,
+     "ItemCount": 600,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000234,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "answer_config_id": 2015,
+   "answer_config_exists": true
+  }
+ ],
+ "experience_grounds": [
+  {
+   "tile_id": 629,
+   "game_coordinate": {
+    "row": 6,
+    "col": 29
+   },
+   "level": 5,
+   "args": [
+    2,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null,
+   "exprience_id": 2
+  },
+  {
+   "tile_id": 2205,
+   "game_coordinate": {
+    "row": 22,
+    "col": 5
+   },
+   "level": 2,
+   "args": [
+    1,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null,
+   "exprience_id": 1
+  },
+  {
+   "tile_id": 3348,
+   "game_coordinate": {
+    "row": 33,
+    "col": 48
+   },
+   "level": 5,
+   "args": [
+    3,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null,
+   "exprience_id": 3
+  }
+ ],
+ "barriers": [
+  {
+   "tile_id": 101,
+   "game_coordinate": {
+    "row": 1,
+    "col": 1
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 160,
+   "game_coordinate": {
+    "row": 1,
+    "col": 60
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 1635,
+   "game_coordinate": {
+    "row": 16,
+    "col": 35
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 1844,
+   "game_coordinate": {
+    "row": 18,
+    "col": 44
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 1945,
+   "game_coordinate": {
+    "row": 19,
+    "col": 45
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 1946,
+   "game_coordinate": {
+    "row": 19,
+    "col": 46
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2319,
+   "game_coordinate": {
+    "row": 23,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2419,
+   "game_coordinate": {
+    "row": 24,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2519,
+   "game_coordinate": {
+    "row": 25,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2619,
+   "game_coordinate": {
+    "row": 26,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2719,
+   "game_coordinate": {
+    "row": 27,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2819,
+   "game_coordinate": {
+    "row": 28,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2845,
+   "game_coordinate": {
+    "row": 28,
+    "col": 45
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2919,
+   "game_coordinate": {
+    "row": 29,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2945,
+   "game_coordinate": {
+    "row": 29,
+    "col": 45
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 2946,
+   "game_coordinate": {
+    "row": 29,
+    "col": 46
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3019,
+   "game_coordinate": {
+    "row": 30,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3118,
+   "game_coordinate": {
+    "row": 31,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3119,
+   "game_coordinate": {
+    "row": 31,
+    "col": 19
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3218,
+   "game_coordinate": {
+    "row": 32,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3318,
+   "game_coordinate": {
+    "row": 33,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3418,
+   "game_coordinate": {
+    "row": 34,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3518,
+   "game_coordinate": {
+    "row": 35,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3618,
+   "game_coordinate": {
+    "row": 36,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3718,
+   "game_coordinate": {
+    "row": 37,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3818,
+   "game_coordinate": {
+    "row": 38,
+    "col": 18
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 3917,
+   "game_coordinate": {
+    "row": 39,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4017,
+   "game_coordinate": {
+    "row": 40,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4117,
+   "game_coordinate": {
+    "row": 41,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4217,
+   "game_coordinate": {
+    "row": 42,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4317,
+   "game_coordinate": {
+    "row": 43,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4417,
+   "game_coordinate": {
+    "row": 44,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4517,
+   "game_coordinate": {
+    "row": 45,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4546,
+   "game_coordinate": {
+    "row": 45,
+    "col": 46
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4613,
+   "game_coordinate": {
+    "row": 46,
+    "col": 13
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4614,
+   "game_coordinate": {
+    "row": 46,
+    "col": 14
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4616,
+   "game_coordinate": {
+    "row": 46,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4617,
+   "game_coordinate": {
+    "row": 46,
+    "col": 17
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4645,
+   "game_coordinate": {
+    "row": 46,
+    "col": 45
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4713,
+   "game_coordinate": {
+    "row": 47,
+    "col": 13
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4714,
+   "game_coordinate": {
+    "row": 47,
+    "col": 14
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4715,
+   "game_coordinate": {
+    "row": 47,
+    "col": 15
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4716,
+   "game_coordinate": {
+    "row": 47,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4814,
+   "game_coordinate": {
+    "row": 48,
+    "col": 14
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4815,
+   "game_coordinate": {
+    "row": 48,
+    "col": 15
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4816,
+   "game_coordinate": {
+    "row": 48,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4914,
+   "game_coordinate": {
+    "row": 49,
+    "col": 14
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4915,
+   "game_coordinate": {
+    "row": 49,
+    "col": 15
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 4916,
+   "game_coordinate": {
+    "row": 49,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 5015,
+   "game_coordinate": {
+    "row": 50,
+    "col": 15
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 5016,
+   "game_coordinate": {
+    "row": 50,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 5115,
+   "game_coordinate": {
+    "row": 51,
+    "col": 15
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 5116,
+   "game_coordinate": {
+    "row": 51,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 5215,
+   "game_coordinate": {
+    "row": 52,
+    "col": 15
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 5216,
+   "game_coordinate": {
+    "row": 52,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 5316,
+   "game_coordinate": {
+    "row": 53,
+    "col": 16
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 6001,
+   "game_coordinate": {
+    "row": 60,
+    "col": 1
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  },
+  {
+   "tile_id": 6060,
+   "game_coordinate": {
+    "row": 60,
+    "col": 60
+   },
+   "level": null,
+   "args": [
+    0,
+    0
+   ],
+   "reward_pool_id": null,
+   "reward_pool_contents": null
+  }
+ ],
+ "ornament_drop_tiles": [
+  {
+   "tile_id": 3416,
+   "game_coordinate": {
+    "row": 34,
+    "col": 16
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21390016,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000343,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄徽章",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000343,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000343,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000343,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000343,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000343,
+     "ItemID": 21390016,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 3611,
+   "game_coordinate": {
+    "row": 36,
+    "col": 11
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21380016,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000337,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬徽章",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000337,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000337,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000337,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000337,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000337,
+     "ItemID": 21380016,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 3616,
+   "game_coordinate": {
+    "row": 36,
+    "col": 16
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21390015,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000342,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄腰带",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000342,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000342,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000342,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000342,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000342,
+     "ItemID": 21390015,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 3811,
+   "game_coordinate": {
+    "row": 38,
+    "col": 11
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21380015,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000336,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬腰带",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000336,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000336,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000336,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000336,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000336,
+     "ItemID": 21380015,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 3816,
+   "game_coordinate": {
+    "row": 38,
+    "col": 16
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21390014,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000341,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄戒指",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000341,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000341,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000341,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000341,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000341,
+     "ItemID": 21390014,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 3912,
+   "game_coordinate": {
+    "row": 39,
+    "col": 12
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21380014,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000335,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬戒指",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000335,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000335,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000335,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000335,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000335,
+     "ItemID": 21380014,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 4016,
+   "game_coordinate": {
+    "row": 40,
+    "col": 16
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21390013,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000340,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄手镯",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000340,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000340,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000340,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000340,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000340,
+     "ItemID": 21390013,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 4113,
+   "game_coordinate": {
+    "row": 41,
+    "col": 13
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21380013,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000334,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬手镯",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000334,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000334,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000334,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000334,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000334,
+     "ItemID": 21380013,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 4216,
+   "game_coordinate": {
+    "row": 42,
+    "col": 16
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21390012,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000339,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄项链",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000339,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000339,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000339,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000339,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000339,
+     "ItemID": 21390012,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 4313,
+   "game_coordinate": {
+    "row": 43,
+    "col": 13
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21380012,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000333,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬项链",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000333,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000333,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000333,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000333,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000333,
+     "ItemID": 21380012,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 4414,
+   "game_coordinate": {
+    "row": 44,
+    "col": 14
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21380011,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000332,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-恶犬耳环",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000332,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000332,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000332,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000332,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000332,
+     "ItemID": 21380011,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  },
+  {
+   "tile_id": 4416,
+   "game_coordinate": {
+    "row": 44,
+    "col": 16
+   },
+   "type": 201,
+   "level": 1,
+   "ornament_item_id": 21390011,
+   "ornament_item_name": null,
+   "reward_pool_id": 71000338,
+   "reward_pool_desc": "远征-第24赛季-地块掉落-等级1普通战斗-凌霄耳环",
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000338,
+     "ItemID": 20600000,
+     "ItemCount": 35,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000338,
+     "ItemID": 20600005,
+     "ItemCount": 3,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000338,
+     "ItemID": 10019961,
+     "ItemCount": 160,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000338,
+     "ItemID": 10019962,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000338,
+     "ItemID": 21390011,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "note": "level-1 battle tile whose reward pool adds one specific S24 expedition ornament on top of the standard level-1 drop"
+  }
+ ],
+ "entity_type_discovery": {
+  "method": "enumerated every distinct NinkaiEnseiMapConfig.type value present on map 28, not a predefined list",
+  "types_found": [
+   101,
+   201,
+   202,
+   203,
+   302,
+   303,
+   304,
+   305,
+   306,
+   901
+  ],
+  "types_defined_in_summary_but_unused_on_map_28": [
+   999
+  ]
+ }
+}

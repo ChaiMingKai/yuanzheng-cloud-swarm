@@ -1,0 +1,3794 @@
+{
+  "tablets": [
+    {
+      "grid_id": 530,
+      "row": 5,
+      "col": 30,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2005,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 635,
+      "row": 6,
+      "col": 35,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2009,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 725,
+      "row": 7,
+      "col": 25,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2004,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 918,
+      "row": 9,
+      "col": 18,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 5,
+      "args": [
+        2009,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1115,
+      "row": 11,
+      "col": 15,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2006,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1134,
+      "row": 11,
+      "col": 34,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2013,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1147,
+      "row": 11,
+      "col": 47,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2003,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1252,
+      "row": 12,
+      "col": 52,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2011,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1317,
+      "row": 13,
+      "col": 17,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2011,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1553,
+      "row": 15,
+      "col": 53,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2006,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1612,
+      "row": 16,
+      "col": 12,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2025,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1624,
+      "row": 16,
+      "col": 24,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2020,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1641,
+      "row": 16,
+      "col": 41,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2006,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1747,
+      "row": 17,
+      "col": 47,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2024,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1829,
+      "row": 18,
+      "col": 29,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2008,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2037,
+      "row": 20,
+      "col": 37,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2011,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2119,
+      "row": 21,
+      "col": 19,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2011,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2210,
+      "row": 22,
+      "col": 10,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2001,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2213,
+      "row": 22,
+      "col": 13,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2008,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2345,
+      "row": 23,
+      "col": 45,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2022,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2620,
+      "row": 26,
+      "col": 20,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2012,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2647,
+      "row": 26,
+      "col": 47,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 5,
+      "args": [
+        2017,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3054,
+      "row": 30,
+      "col": 54,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2019,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3120,
+      "row": 31,
+      "col": 20,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2025,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3208,
+      "row": 32,
+      "col": 8,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2018,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3238,
+      "row": 32,
+      "col": 38,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2010,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3343,
+      "row": 33,
+      "col": 43,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2009,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3349,
+      "row": 33,
+      "col": 49,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2020,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3541,
+      "row": 35,
+      "col": 41,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2024,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3611,
+      "row": 36,
+      "col": 11,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2014,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3714,
+      "row": 37,
+      "col": 14,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 5,
+      "args": [
+        2013,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3725,
+      "row": 37,
+      "col": 25,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2008,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3732,
+      "row": 37,
+      "col": 32,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2015,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3837,
+      "row": 38,
+      "col": 37,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2015,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3909,
+      "row": 39,
+      "col": 9,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2002,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3930,
+      "row": 39,
+      "col": 30,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2014,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4021,
+      "row": 40,
+      "col": 21,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2019,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4118,
+      "row": 41,
+      "col": 18,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2024,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4127,
+      "row": 41,
+      "col": 27,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2019,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4135,
+      "row": 41,
+      "col": 35,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2001,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4144,
+      "row": 41,
+      "col": 44,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2019,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4331,
+      "row": 43,
+      "col": 31,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2022,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4351,
+      "row": 43,
+      "col": 51,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2007,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4421,
+      "row": 44,
+      "col": 21,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2020,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4425,
+      "row": 44,
+      "col": 25,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2010,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4433,
+      "row": 44,
+      "col": 33,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 2,
+      "args": [
+        2017,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4442,
+      "row": 44,
+      "col": 42,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 3,
+      "args": [
+        2023,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4631,
+      "row": 46,
+      "col": 31,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2008,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4646,
+      "row": 46,
+      "col": 46,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2004,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4808,
+      "row": 48,
+      "col": 8,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2021,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4816,
+      "row": 48,
+      "col": 16,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2009,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4839,
+      "row": 48,
+      "col": 39,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2022,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4920,
+      "row": 49,
+      "col": 20,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2020,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5035,
+      "row": 50,
+      "col": 35,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2003,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5113,
+      "row": 51,
+      "col": 13,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2023,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5151,
+      "row": 51,
+      "col": 51,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 4,
+      "args": [
+        2012,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5221,
+      "row": 52,
+      "col": 21,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2018,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5229,
+      "row": 52,
+      "col": 29,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2017,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5524,
+      "row": 55,
+      "col": 24,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2008,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5636,
+      "row": 56,
+      "col": 36,
+      "type": 303,
+      "type_cn": "遗迹石板",
+      "level": 1,
+      "args": [
+        2015,
+        0
+      ],
+      "reward_pool_id": 71000234,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    }
+  ],
+  "camps": [
+    {
+      "grid_id": 619,
+      "row": 6,
+      "col": 19,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 5,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1551,
+      "row": 15,
+      "col": 51,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 4,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1736,
+      "row": 17,
+      "col": 36,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 5,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1814,
+      "row": 18,
+      "col": 14,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 5,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1925,
+      "row": 19,
+      "col": 25,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 3,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1946,
+      "row": 19,
+      "col": 46,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 3,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2008,
+      "row": 20,
+      "col": 8,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 4,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2242,
+      "row": 22,
+      "col": 42,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 6,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2525,
+      "row": 25,
+      "col": 25,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 6,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3414,
+      "row": 34,
+      "col": 14,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 3,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4220,
+      "row": 42,
+      "col": 20,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 2,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4340,
+      "row": 43,
+      "col": 40,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 2,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4650,
+      "row": 46,
+      "col": 50,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 4,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4826,
+      "row": 48,
+      "col": 26,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 2,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5408,
+      "row": 54,
+      "col": 8,
+      "type": 306,
+      "type_cn": "远征营地",
+      "level": 6,
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111131,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    }
+  ],
+  "teleports": [
+    {
+      "grid_id": 642,
+      "row": 6,
+      "col": 42,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 5,
+      "args": [
+        648,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 648
+    },
+    {
+      "grid_id": 648,
+      "row": 6,
+      "col": 48,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        642,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 642
+    },
+    {
+      "grid_id": 713,
+      "row": 7,
+      "col": 13,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        1510,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 1510
+    },
+    {
+      "grid_id": 1254,
+      "row": 12,
+      "col": 54,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        2953,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 2953
+    },
+    {
+      "grid_id": 1446,
+      "row": 14,
+      "col": 46,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 3,
+      "args": [
+        1548,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 1548
+    },
+    {
+      "grid_id": 1510,
+      "row": 15,
+      "col": 10,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        713,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 713
+    },
+    {
+      "grid_id": 1548,
+      "row": 15,
+      "col": 48,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        1446,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 1446
+    },
+    {
+      "grid_id": 1806,
+      "row": 18,
+      "col": 6,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        3206,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3206
+    },
+    {
+      "grid_id": 2953,
+      "row": 29,
+      "col": 53,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        1254,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 1254
+    },
+    {
+      "grid_id": 3056,
+      "row": 30,
+      "col": 56,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        4054,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4054
+    },
+    {
+      "grid_id": 3206,
+      "row": 32,
+      "col": 6,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        1806,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 1806
+    },
+    {
+      "grid_id": 3526,
+      "row": 35,
+      "col": 26,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 2,
+      "args": [
+        5119,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 5119
+    },
+    {
+      "grid_id": 3534,
+      "row": 35,
+      "col": 34,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 2,
+      "args": [
+        5141,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 5141
+    },
+    {
+      "grid_id": 3649,
+      "row": 36,
+      "col": 49,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 3,
+      "args": [
+        3849,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3849
+    },
+    {
+      "grid_id": 3706,
+      "row": 37,
+      "col": 6,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        4511,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4511
+    },
+    {
+      "grid_id": 3849,
+      "row": 38,
+      "col": 49,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        3649,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3649
+    },
+    {
+      "grid_id": 4054,
+      "row": 40,
+      "col": 54,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        3056,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3056
+    },
+    {
+      "grid_id": 4327,
+      "row": 43,
+      "col": 27,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 1,
+      "args": [
+        4724,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4724
+    },
+    {
+      "grid_id": 4335,
+      "row": 43,
+      "col": 35,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 1,
+      "args": [
+        4736,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4736
+    },
+    {
+      "grid_id": 4511,
+      "row": 45,
+      "col": 11,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        3706,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3706
+    },
+    {
+      "grid_id": 4519,
+      "row": 45,
+      "col": 19,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 3,
+      "args": [
+        5522,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 5522
+    },
+    {
+      "grid_id": 4640,
+      "row": 46,
+      "col": 40,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 3,
+      "args": [
+        5638,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 5638
+    },
+    {
+      "grid_id": 4724,
+      "row": 47,
+      "col": 24,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 2,
+      "args": [
+        4327,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4327
+    },
+    {
+      "grid_id": 4736,
+      "row": 47,
+      "col": 36,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 2,
+      "args": [
+        4335,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4335
+    },
+    {
+      "grid_id": 4848,
+      "row": 48,
+      "col": 48,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        5211,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 5211
+    },
+    {
+      "grid_id": 5119,
+      "row": 51,
+      "col": 19,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 1,
+      "args": [
+        3526,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3526
+    },
+    {
+      "grid_id": 5141,
+      "row": 51,
+      "col": 41,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 1,
+      "args": [
+        3534,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3534
+    },
+    {
+      "grid_id": 5211,
+      "row": 52,
+      "col": 11,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 4,
+      "args": [
+        4848,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4848
+    },
+    {
+      "grid_id": 5522,
+      "row": 55,
+      "col": 22,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 1,
+      "args": [
+        4519,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4519
+    },
+    {
+      "grid_id": 5638,
+      "row": 56,
+      "col": 38,
+      "type": 305,
+      "type_cn": "传送点",
+      "level": 1,
+      "args": [
+        4640,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4640
+    }
+  ],
+  "badges": [
+    {
+      "grid_id": 733,
+      "row": 7,
+      "col": 33,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 3,
+      "args": [
+        1509241,
+        0
+      ],
+      "reward_pool_id": 71000407,
+      "base_reward_pool_exp": 300,
+      "badge_id": 20610006,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "艮",
+      "badge_category": "八卦",
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS1"
+    },
+    {
+      "grid_id": 947,
+      "row": 9,
+      "col": 47,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 4,
+      "args": [
+        105493,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "base_reward_pool_exp": 50,
+      "badge_id": 20610201,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "白",
+      "badge_category": "晓"
+    },
+    {
+      "grid_id": 1426,
+      "row": 14,
+      "col": 26,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 3,
+      "args": [
+        105422,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": 20610001,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "离",
+      "badge_category": "八卦"
+    },
+    {
+      "grid_id": 1810,
+      "row": 18,
+      "col": 10,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 4,
+      "args": [
+        105543,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "base_reward_pool_exp": 50,
+      "badge_id": 20610202,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "朱",
+      "badge_category": "晓"
+    },
+    {
+      "grid_id": 1840,
+      "row": 18,
+      "col": 40,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 3,
+      "args": [
+        105882,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": 20610002,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "坤",
+      "badge_category": "八卦"
+    },
+    {
+      "grid_id": 2312,
+      "row": 23,
+      "col": 12,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 3,
+      "args": [
+        1509242,
+        0
+      ],
+      "reward_pool_id": 71000407,
+      "base_reward_pool_exp": 300,
+      "badge_id": 20610007,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "震",
+      "badge_category": "八卦",
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS1"
+    },
+    {
+      "grid_id": 2550,
+      "row": 25,
+      "col": 50,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 3,
+      "args": [
+        1509243,
+        0
+      ],
+      "reward_pool_id": 71000407,
+      "base_reward_pool_exp": 300,
+      "badge_id": 20610008,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "巽",
+      "badge_category": "八卦",
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS1"
+    },
+    {
+      "grid_id": 3021,
+      "row": 30,
+      "col": 21,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 3,
+      "args": [
+        105374,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": 20610003,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "兑",
+      "badge_category": "八卦"
+    },
+    {
+      "grid_id": 3152,
+      "row": 31,
+      "col": 52,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 4,
+      "args": [
+        105526,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "base_reward_pool_exp": 50,
+      "badge_id": 20610203,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "青",
+      "badge_category": "晓"
+    },
+    {
+      "grid_id": 3618,
+      "row": 36,
+      "col": 18,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 3,
+      "args": [
+        105355,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": 20610004,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "乾",
+      "badge_category": "八卦"
+    },
+    {
+      "grid_id": 3644,
+      "row": 36,
+      "col": 44,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 3,
+      "args": [
+        105412,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": 20610005,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "坎",
+      "badge_category": "八卦"
+    },
+    {
+      "grid_id": 4528,
+      "row": 45,
+      "col": 28,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 2,
+      "args": [
+        105874,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": 20610102,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "奈良",
+      "badge_category": "木叶"
+    },
+    {
+      "grid_id": 4614,
+      "row": 46,
+      "col": 14,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 4,
+      "args": [
+        105535,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "base_reward_pool_exp": 50,
+      "badge_id": 20610204,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "玄",
+      "badge_category": "晓"
+    },
+    {
+      "grid_id": 4633,
+      "row": 46,
+      "col": 33,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 2,
+      "args": [
+        105877,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": 20610103,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "山中",
+      "badge_category": "木叶"
+    },
+    {
+      "grid_id": 5022,
+      "row": 50,
+      "col": 22,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105129,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "base_reward_pool_exp": 35,
+      "badge_id": 20610101,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "秋道",
+      "badge_category": "木叶"
+    }
+  ],
+  "bosses": [
+    {
+      "grid_id": 733,
+      "row": 7,
+      "col": 33,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 3,
+      "args": [
+        1509241,
+        0
+      ],
+      "reward_pool_id": 71000407,
+      "base_reward_pool_exp": 300,
+      "badge_id": 20610006,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "艮",
+      "badge_category": "八卦",
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS1"
+    },
+    {
+      "grid_id": 1121,
+      "row": 11,
+      "col": 21,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 5,
+      "args": [
+        1509244,
+        0
+      ],
+      "reward_pool_id": 71000408,
+      "base_reward_pool_exp": 500,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS2"
+    },
+    {
+      "grid_id": 2226,
+      "row": 22,
+      "col": 26,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 6,
+      "args": [
+        1509247,
+        0
+      ],
+      "reward_pool_id": 71000409,
+      "base_reward_pool_exp": 1000,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "drops_teleport_scroll": true,
+      "special_reward_name": "BOSS3"
+    },
+    {
+      "grid_id": 2312,
+      "row": 23,
+      "col": 12,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 3,
+      "args": [
+        1509242,
+        0
+      ],
+      "reward_pool_id": 71000407,
+      "base_reward_pool_exp": 300,
+      "badge_id": 20610007,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "震",
+      "badge_category": "八卦",
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS1"
+    },
+    {
+      "grid_id": 2550,
+      "row": 25,
+      "col": 50,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 3,
+      "args": [
+        1509243,
+        0
+      ],
+      "reward_pool_id": 71000407,
+      "base_reward_pool_exp": 300,
+      "badge_id": 20610008,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "badge_name": "巽",
+      "badge_category": "八卦",
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS1"
+    },
+    {
+      "grid_id": 3113,
+      "row": 31,
+      "col": 13,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 6,
+      "args": [
+        1509246,
+        0
+      ],
+      "reward_pool_id": 71000409,
+      "base_reward_pool_exp": 1000,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "drops_teleport_scroll": true,
+      "special_reward_name": "BOSS3"
+    },
+    {
+      "grid_id": 3446,
+      "row": 34,
+      "col": 46,
+      "type": 202,
+      "type_cn": "首领战斗",
+      "level": 5,
+      "args": [
+        1509245,
+        0
+      ],
+      "reward_pool_id": 71000408,
+      "base_reward_pool_exp": 500,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "drops_teleport_scroll": false,
+      "special_reward_name": "BOSS2"
+    }
+  ],
+  "trial_buffs": [
+    {
+      "grid_id": 738,
+      "row": 7,
+      "col": 38,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 5,
+      "args": [
+        105994,
+        0
+      ],
+      "reward_pool_id": 79992178,
+      "base_reward_pool_exp": 55,
+      "badge_id": null,
+      "trial_buff_id": 36,
+      "show_ornament_id": null,
+      "trial_buff_name": "精力充沛",
+      "trial_buff_desc": "回合开始时，己方小队恢复[100]查克拉。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 1449,
+      "row": 14,
+      "col": 49,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 4,
+      "args": [
+        105991,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "base_reward_pool_exp": 50,
+      "badge_id": null,
+      "trial_buff_id": 33,
+      "show_ornament_id": null,
+      "trial_buff_name": "定身之术",
+      "trial_buff_desc": "战斗开始时，对敌方随机2体忍者造成[定身]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 1522,
+      "row": 15,
+      "col": 22,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 5,
+      "args": [
+        105995,
+        0
+      ],
+      "reward_pool_id": 79992178,
+      "base_reward_pool_exp": 55,
+      "badge_id": null,
+      "trial_buff_id": 37,
+      "show_ornament_id": null,
+      "trial_buff_name": "驱散失效",
+      "trial_buff_desc": "敌方忍者的[不良状态]无法被驱散。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 1633,
+      "row": 16,
+      "col": 33,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 3,
+      "args": [
+        105980,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": null,
+      "trial_buff_id": 26,
+      "show_ornament_id": null,
+      "trial_buff_name": "不良免疫",
+      "trial_buff_desc": "战斗开始时，己方小队忍者免疫[不良状态]，持续[1]回合。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 1922,
+      "row": 19,
+      "col": 22,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 3,
+      "args": [
+        105988,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": null,
+      "trial_buff_id": 30,
+      "show_ornament_id": null,
+      "trial_buff_name": "奥义延迟",
+      "trial_buff_desc": "敌方忍者奥义进场冷却[+1]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 2612,
+      "row": 26,
+      "col": 12,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 5,
+      "args": [
+        105996,
+        0
+      ],
+      "reward_pool_id": 79992178,
+      "base_reward_pool_exp": 55,
+      "badge_id": null,
+      "trial_buff_id": 43,
+      "show_ornament_id": null,
+      "trial_buff_name": "混乱之术",
+      "trial_buff_desc": "战斗开始时，对敌方随机[2]体忍者造成[混乱]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 2841,
+      "row": 28,
+      "col": 41,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 3,
+      "args": [
+        105989,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": null,
+      "trial_buff_id": 31,
+      "show_ornament_id": null,
+      "trial_buff_name": "护盾加成",
+      "trial_buff_desc": "己方小队拥有[护盾]的忍者伤害提升[60%]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 3316,
+      "row": 33,
+      "col": 16,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 3,
+      "args": [
+        105990,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": null,
+      "trial_buff_id": 32,
+      "show_ornament_id": null,
+      "trial_buff_name": "奥义充能",
+      "trial_buff_desc": "战斗开始时，己方小队忍者[奥义]进场冷却清零。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 3321,
+      "row": 33,
+      "col": 21,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 2,
+      "args": [
+        105984,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": 29,
+      "show_ornament_id": null,
+      "trial_buff_name": "查克拉充盈",
+      "trial_buff_desc": "战斗开始时，己方小队恢复[40]查克拉。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 3834,
+      "row": 38,
+      "col": 34,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 2,
+      "args": [
+        105985,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": 25,
+      "show_ornament_id": null,
+      "trial_buff_name": "追打技巧",
+      "trial_buff_desc": "己方小队忍者[追打]次数[+1]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 3927,
+      "row": 39,
+      "col": 27,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 2,
+      "args": [
+        105986,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": 27,
+      "show_ornament_id": null,
+      "trial_buff_name": "尾兽之力",
+      "trial_buff_desc": "己方小队忍者尾兽技能条件上限[-1]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 3940,
+      "row": 39,
+      "col": 40,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 2,
+      "args": [
+        105987,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": 40,
+      "show_ornament_id": null,
+      "trial_buff_name": "背水之战",
+      "trial_buff_desc": "小队总血量每降低[1%]，小队忍者造成伤害提升[1%]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 4115,
+      "row": 41,
+      "col": 15,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 6,
+      "args": [
+        105997,
+        0
+      ],
+      "reward_pool_id": 79992179,
+      "base_reward_pool_exp": 60,
+      "badge_id": null,
+      "trial_buff_id": 44,
+      "show_ornament_id": null,
+      "trial_buff_name": "秽土转生",
+      "trial_buff_desc": "己方小队忍者战败后，次回合以[30%]血量复活。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 4638,
+      "row": 46,
+      "col": 38,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 1,
+      "args": [
+        105981,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": 22,
+      "show_ornament_id": null,
+      "trial_buff_name": "必杀绝技",
+      "trial_buff_desc": "战斗开始时，己方小队忍者恢复[200]必杀值。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 4722,
+      "row": 47,
+      "col": 22,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 1,
+      "args": [
+        105982,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": 23,
+      "show_ornament_id": null,
+      "trial_buff_name": "治疗心得",
+      "trial_buff_desc": "己方小队忍者治疗量提高[100%]。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 4853,
+      "row": 48,
+      "col": 53,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 4,
+      "args": [
+        105992,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "base_reward_pool_exp": 50,
+      "badge_id": null,
+      "trial_buff_id": 41,
+      "show_ornament_id": null,
+      "trial_buff_name": "体术吸收",
+      "trial_buff_desc": "己方小队忍者获得[30%]体术吸血。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 4911,
+      "row": 49,
+      "col": 11,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 4,
+      "args": [
+        105993,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "base_reward_pool_exp": 50,
+      "badge_id": null,
+      "trial_buff_id": 42,
+      "show_ornament_id": null,
+      "trial_buff_name": "忍术吸收",
+      "trial_buff_desc": "己方小队忍者获得[30%]忍术吸血。",
+      "trial_buff_rounds": null
+    },
+    {
+      "grid_id": 5537,
+      "row": 55,
+      "col": 37,
+      "type": 203,
+      "type_cn": "试炼场",
+      "level": 1,
+      "args": [
+        105983,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": 24,
+      "show_ornament_id": null,
+      "trial_buff_name": "召集之力",
+      "trial_buff_desc": "己方小队[召唤物]造成的伤害提升[300%]。",
+      "trial_buff_rounds": null
+    }
+  ],
+  "merchants": [
+    {
+      "grid_id": 915,
+      "row": 9,
+      "col": 15,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 4,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 941,
+      "row": 9,
+      "col": 41,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 5,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1045,
+      "row": 10,
+      "col": 45,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 4,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1128,
+      "row": 11,
+      "col": 28,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1343,
+      "row": 13,
+      "col": 43,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1718,
+      "row": 17,
+      "col": 18,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1750,
+      "row": 17,
+      "col": 50,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 4,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 1834,
+      "row": 18,
+      "col": 34,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2222,
+      "row": 22,
+      "col": 22,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2249,
+      "row": 22,
+      "col": 49,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 5,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2339,
+      "row": 23,
+      "col": 39,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2849,
+      "row": 28,
+      "col": 49,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3045,
+      "row": 30,
+      "col": 45,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 6,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3118,
+      "row": 31,
+      "col": 18,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3241,
+      "row": 32,
+      "col": 41,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3324,
+      "row": 33,
+      "col": 24,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3336,
+      "row": 33,
+      "col": 36,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3420,
+      "row": 34,
+      "col": 20,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3829,
+      "row": 38,
+      "col": 29,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3916,
+      "row": 39,
+      "col": 16,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 3919,
+      "row": 39,
+      "col": 19,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4051,
+      "row": 40,
+      "col": 51,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 4,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4124,
+      "row": 41,
+      "col": 24,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4132,
+      "row": 41,
+      "col": 32,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4137,
+      "row": 41,
+      "col": 37,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4241,
+      "row": 42,
+      "col": 41,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4329,
+      "row": 43,
+      "col": 29,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4416,
+      "row": 44,
+      "col": 16,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 4,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4436,
+      "row": 44,
+      "col": 36,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4524,
+      "row": 45,
+      "col": 24,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4526,
+      "row": 45,
+      "col": 26,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4539,
+      "row": 45,
+      "col": 39,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 3,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4924,
+      "row": 49,
+      "col": 24,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4937,
+      "row": 49,
+      "col": 37,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5227,
+      "row": 52,
+      "col": 27,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5233,
+      "row": 52,
+      "col": 33,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5238,
+      "row": 52,
+      "col": 38,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5423,
+      "row": 54,
+      "col": 23,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5528,
+      "row": 55,
+      "col": 28,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 5532,
+      "row": 55,
+      "col": 32,
+      "type": 302,
+      "type_cn": "远征商人",
+      "level": 1,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 79992190,
+      "base_reward_pool_exp": 30,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    }
+  ],
+  "training": [
+    {
+      "grid_id": 1238,
+      "row": 12,
+      "col": 38,
+      "type": 901,
+      "type_cn": "历练之地",
+      "level": 5,
+      "args": [
+        2,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 2316,
+      "row": 23,
+      "col": 16,
+      "type": 901,
+      "type_cn": "历练之地",
+      "level": 5,
+      "args": [
+        3,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    },
+    {
+      "grid_id": 4834,
+      "row": 48,
+      "col": 34,
+      "type": 901,
+      "type_cn": "历练之地",
+      "level": 2,
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 0,
+      "base_reward_pool_exp": null,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null
+    }
+  ],
+  "watchtowers": [
+    {
+      "grid_id": 2543,
+      "row": 25,
+      "col": 43,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "level": 3,
+      "args": [
+        143,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "tower_config_id": 143,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        2441,
+        2541,
+        2641,
+        2442,
+        2542,
+        2443,
+        2643,
+        2444,
+        2544,
+        2445,
+        2545,
+        2645
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null
+    },
+    {
+      "grid_id": 2815,
+      "row": 28,
+      "col": 15,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "level": 3,
+      "args": [
+        144,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "base_reward_pool_exp": 45,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "tower_config_id": 144,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        2713,
+        2813,
+        2913,
+        2714,
+        2814,
+        2715,
+        2915,
+        2716,
+        2816,
+        2717,
+        2817,
+        2917
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null
+    },
+    {
+      "grid_id": 3638,
+      "row": 36,
+      "col": 38,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "level": 2,
+      "args": [
+        141,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "tower_config_id": 141,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3536,
+        3636,
+        3736,
+        3637,
+        3737,
+        3538,
+        3738,
+        3639,
+        3739,
+        3540,
+        3640,
+        3740
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null
+    },
+    {
+      "grid_id": 3722,
+      "row": 37,
+      "col": 22,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "level": 2,
+      "args": [
+        142,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "base_reward_pool_exp": 40,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "tower_config_id": 142,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3620,
+        3720,
+        3820,
+        3721,
+        3821,
+        3622,
+        3822,
+        3723,
+        3823,
+        3624,
+        3724,
+        3824
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null
+    },
+    {
+      "grid_id": 5325,
+      "row": 53,
+      "col": 25,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "level": 1,
+      "args": [
+        139,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "tower_config_id": 139,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        5223,
+        5323,
+        5224,
+        5324,
+        5225,
+        5425,
+        5226,
+        5326,
+        5327,
+        5427
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null
+    },
+    {
+      "grid_id": 5334,
+      "row": 53,
+      "col": 34,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "level": 1,
+      "args": [
+        140,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": null,
+      "tower_config_id": 140,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        5232,
+        5332,
+        5432,
+        5333,
+        5433,
+        5234,
+        5434,
+        5335,
+        5435,
+        5236,
+        5336,
+        5436
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null
+    }
+  ],
+  "ornaments": [
+    {
+      "grid_id": 4822,
+      "row": 48,
+      "col": 22,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105834,
+        200000
+      ],
+      "reward_pool_id": 71000397,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21420016,
+      "client_ornament_item_id": 21420016,
+      "special_reward_name": "角犀徽章"
+    },
+    {
+      "grid_id": 4838,
+      "row": 48,
+      "col": 38,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105189,
+        200000
+      ],
+      "reward_pool_id": 71000403,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21430016,
+      "client_ornament_item_id": 21430016,
+      "special_reward_name": "铃兰徽章"
+    },
+    {
+      "grid_id": 4929,
+      "row": 49,
+      "col": 29,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105168,
+        200000
+      ],
+      "reward_pool_id": 71000392,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21420011,
+      "client_ornament_item_id": 21420011,
+      "special_reward_name": "角犀耳环"
+    },
+    {
+      "grid_id": 4931,
+      "row": 49,
+      "col": 31,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105193,
+        200000
+      ],
+      "reward_pool_id": 71000398,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21430011,
+      "client_ornament_item_id": 21430011,
+      "special_reward_name": "铃兰耳环"
+    },
+    {
+      "grid_id": 5023,
+      "row": 50,
+      "col": 23,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105207,
+        200000
+      ],
+      "reward_pool_id": 71000396,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21420015,
+      "client_ornament_item_id": 21420015,
+      "special_reward_name": "角犀腰带"
+    },
+    {
+      "grid_id": 5028,
+      "row": 50,
+      "col": 28,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105148,
+        200000
+      ],
+      "reward_pool_id": 71000393,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21420012,
+      "client_ornament_item_id": 21420012,
+      "special_reward_name": "角犀项链"
+    },
+    {
+      "grid_id": 5032,
+      "row": 50,
+      "col": 32,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105114,
+        200000
+      ],
+      "reward_pool_id": 71000399,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21430012,
+      "client_ornament_item_id": 21430012,
+      "special_reward_name": "铃兰项链"
+    },
+    {
+      "grid_id": 5038,
+      "row": 50,
+      "col": 38,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105831,
+        200000
+      ],
+      "reward_pool_id": 71000402,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21430015,
+      "client_ornament_item_id": 21430015,
+      "special_reward_name": "铃兰腰带"
+    },
+    {
+      "grid_id": 5124,
+      "row": 51,
+      "col": 24,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105162,
+        200000
+      ],
+      "reward_pool_id": 71000395,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21420014,
+      "client_ornament_item_id": 21420014,
+      "special_reward_name": "角犀戒指"
+    },
+    {
+      "grid_id": 5126,
+      "row": 51,
+      "col": 26,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105848,
+        200000
+      ],
+      "reward_pool_id": 71000394,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21420013,
+      "client_ornament_item_id": 21420013,
+      "special_reward_name": "角犀手镯"
+    },
+    {
+      "grid_id": 5134,
+      "row": 51,
+      "col": 34,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105193,
+        200000
+      ],
+      "reward_pool_id": 71000400,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21430013,
+      "client_ornament_item_id": 21430013,
+      "special_reward_name": "铃兰手镯"
+    },
+    {
+      "grid_id": 5136,
+      "row": 51,
+      "col": 36,
+      "type": 201,
+      "type_cn": "普通战斗",
+      "level": 1,
+      "args": [
+        105127,
+        200000
+      ],
+      "reward_pool_id": 71000401,
+      "base_reward_pool_exp": 35,
+      "badge_id": null,
+      "trial_buff_id": null,
+      "show_ornament_id": 21430014,
+      "client_ornament_item_id": 21430014,
+      "special_reward_name": "铃兰戒指"
+    }
+  ]
+}

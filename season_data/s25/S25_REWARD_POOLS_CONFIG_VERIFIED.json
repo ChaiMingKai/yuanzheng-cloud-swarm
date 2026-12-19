@@ -1,0 +1,1099 @@
+{
+  "schema": "s25_reward_pools_extracted_verified_v1",
+  "season": 25,
+  "map_id": 29,
+  "scope": "All 24 nonzero Map 29 reward pools plus 5 camp stage pools (70111601..70111605) and 6 patrol level pools (79992180..79992185).",
+  "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+  "common_config_bytes_sha256": "01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834",
+  "source_commit": "cf442685c3e24986694fe4301377a9b4cc74ff83",
+  "exp_item_id": 20600000,
+  "exp_item_name": "远征令状经验",
+  "scroll_item_id": 20600008,
+  "scroll_item_name": "传送卷轴",
+  "rank_exp_rule": "Base reward pool pass EXP (20600000) only. Client display bonus formula in NinkaiEnseiGridInfoDialog.lua:219 is num + math.floor(num * (buffEffectNum / 100)) for gain_type == 3 (战勋).",
+  "pools": [
+    {
+      "pool_id": 70111600,
+      "name": "远征-营地奖励-默认保底奖励（找不到时间用）",
+      "reward_config_desc": "远征-营地奖励-默认保底奖励（找不到时间用）",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600002,
+          "item_name": "粮草",
+          "quantity": 100,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 70111601,
+      "name": "远征-营地奖励-1阶段",
+      "reward_config_desc": "远征-营地奖励-1阶段",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600002,
+          "item_name": "粮草",
+          "quantity": 300,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 70111602,
+      "name": "远征-营地奖励-2阶段",
+      "reward_config_desc": "远征-营地奖励-2阶段",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600002,
+          "item_name": "粮草",
+          "quantity": 250,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 70111603,
+      "name": "远征-营地奖励-3阶段",
+      "reward_config_desc": "远征-营地奖励-3阶段",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600002,
+          "item_name": "粮草",
+          "quantity": 200,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 70111604,
+      "name": "远征-营地奖励-4阶段",
+      "reward_config_desc": "远征-营地奖励-4阶段",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600002,
+          "item_name": "粮草",
+          "quantity": 150,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 70111605,
+      "name": "远征-营地奖励-5阶段",
+      "reward_config_desc": "远征-营地奖励-5阶段",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600002,
+          "item_name": "粮草",
+          "quantity": 100,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 71000234,
+      "name": "远征-第20赛季-遗迹石板新",
+      "reward_config_desc": "远征-第20赛季-遗迹石板新",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 40,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600006,
+          "item_name": "徽章精华",
+          "quantity": 600,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 40
+    },
+    {
+      "pool_id": 71000362,
+      "name": "玄猫耳环",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-玄猫耳环",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400011,
+          "item_name": "玄猫耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000363,
+      "name": "玄猫项链",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-玄猫项链",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400012,
+          "item_name": "玄猫项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000364,
+      "name": "玄猫手镯",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-玄猫手镯",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400013,
+          "item_name": "玄猫手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000365,
+      "name": "玄猫戒指",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-玄猫戒指",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400014,
+          "item_name": "玄猫戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000366,
+      "name": "玄猫腰带",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-玄猫腰带",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400015,
+          "item_name": "玄猫腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000367,
+      "name": "玄猫徽章",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-玄猫徽章",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400016,
+          "item_name": "玄猫徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000368,
+      "name": "幽冥耳环",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-幽冥耳环",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410011,
+          "item_name": "幽冥耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000369,
+      "name": "幽冥项链",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-幽冥项链",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410012,
+          "item_name": "幽冥项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000370,
+      "name": "幽冥手镯",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-幽冥手镯",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410013,
+          "item_name": "幽冥手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000371,
+      "name": "幽冥戒指",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-幽冥戒指",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410014,
+          "item_name": "幽冥戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000372,
+      "name": "幽冥腰带",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-幽冥腰带",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410015,
+          "item_name": "幽冥腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000373,
+      "name": "幽冥徽章",
+      "reward_config_desc": "远征-第25赛季-地块掉落-等级1普通战斗-幽冥徽章",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410016,
+          "item_name": "幽冥徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 71000377,
+      "name": "BOSS1",
+      "reward_config_desc": "远征-第25赛季-地块掉落-BOSS1",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 300,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002895,
+          "item_name": "随机白色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 300
+    },
+    {
+      "pool_id": 71000378,
+      "name": "BOSS2",
+      "reward_config_desc": "远征-第25赛季-地块掉落-BOSS2",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 500,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 10,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002896,
+          "item_name": "随机绿色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 500
+    },
+    {
+      "pool_id": 71000379,
+      "name": "BOSS3",
+      "reward_config_desc": "远征-第25赛季-地块掉落-BOSS3",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 1000,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002897,
+          "item_name": "随机紫色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600008,
+          "item_name": "传送卷轴",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 1000
+    },
+    {
+      "pool_id": 79992174,
+      "name": "远征-地块掉落-等级1普通战斗",
+      "reward_config_desc": "远征-地块掉落-等级1普通战斗",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 35
+    },
+    {
+      "pool_id": 79992175,
+      "name": "远征-地块掉落-等级2普通战斗",
+      "reward_config_desc": "远征-地块掉落-等级2普通战斗",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 40,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 4,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 130,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 12,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 40
+    },
+    {
+      "pool_id": 79992176,
+      "name": "远征-地块掉落-等级3普通战斗",
+      "reward_config_desc": "远征-地块掉落-等级3普通战斗",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 45,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 110,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 15,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 45
+    },
+    {
+      "pool_id": 79992177,
+      "name": "远征-地块掉落-等级4普通战斗",
+      "reward_config_desc": "远征-地块掉落-等级4普通战斗",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 50,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 6,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 100,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 9,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019963,
+          "item_name": "高级远征灵玉",
+          "quantity": 2,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 50
+    },
+    {
+      "pool_id": 79992178,
+      "name": "远征-地块掉落-等级5普通战斗",
+      "reward_config_desc": "远征-地块掉落-等级5普通战斗",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 55,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 7,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 70,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 11,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019963,
+          "item_name": "高级远征灵玉",
+          "quantity": 3,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 55
+    },
+    {
+      "pool_id": 79992179,
+      "name": "远征-地块掉落-等级6普通战斗",
+      "reward_config_desc": "远征-地块掉落-等级6普通战斗",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 60,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 50,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 13,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019963,
+          "item_name": "高级远征灵玉",
+          "quantity": 4,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 60
+    },
+    {
+      "pool_id": 79992180,
+      "name": "远征-巡逻奖励-等级1",
+      "reward_config_desc": "远征-巡逻奖励-等级1",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600001,
+          "item_name": "征服积分",
+          "quantity": 200,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 150,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 79992181,
+      "name": "远征-巡逻奖励-等级2",
+      "reward_config_desc": "远征-巡逻奖励-等级2",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600001,
+          "item_name": "征服积分",
+          "quantity": 210,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 15,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 79992182,
+      "name": "远征-巡逻奖励-等级3",
+      "reward_config_desc": "远征-巡逻奖励-等级3",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600001,
+          "item_name": "征服积分",
+          "quantity": 220,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 170,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 16,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 79992183,
+      "name": "远征-巡逻奖励-等级4",
+      "reward_config_desc": "远征-巡逻奖励-等级4",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600001,
+          "item_name": "征服积分",
+          "quantity": 230,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 180,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 17,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019963,
+          "item_name": "高级远征灵玉",
+          "quantity": 2,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 79992184,
+      "name": "远征-巡逻奖励-等级5",
+      "reward_config_desc": "远征-巡逻奖励-等级5",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600001,
+          "item_name": "征服积分",
+          "quantity": 240,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 190,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 19,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019963,
+          "item_name": "高级远征灵玉",
+          "quantity": 2,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 79992185,
+      "name": "远征-巡逻奖励-等级6",
+      "reward_config_desc": "远征-巡逻奖励-等级6",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600001,
+          "item_name": "征服积分",
+          "quantity": 250,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 200,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 20,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019963,
+          "item_name": "高级远征灵玉",
+          "quantity": 2,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": null
+    },
+    {
+      "pool_id": 79992190,
+      "name": "远征-地块掉落-商人",
+      "reward_config_desc": "远征-地块掉落-商人",
+      "source": "RewardPoolConfig + RewardConfig + ItemConfig (raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834))",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 30,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        }
+      ],
+      "pass_exp": 30
+    }
+  ]
+}

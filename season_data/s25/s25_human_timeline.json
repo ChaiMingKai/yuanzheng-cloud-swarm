@@ -1,0 +1,424 @@
+{
+  "team_spawns": {
+    "T0_green": {
+      "unlock_level": 1,
+      "spawn_day": 1,
+      "spawn_grid_id": 5442
+    },
+    "T1_red": {
+      "unlock_level": 20,
+      "spawn_day": 4,
+      "spawn_grid_id": 1240,
+      "note": "Day 4 绿队 T0 推进至 1241 并移动上 1240（4天）后领取周一刷新周常经验达到 Lv21，红队 T1 在 1240 出生（自带 6 AP 留存至 Day 5 合并为 12 AP 推进 1339..1527）"
+    },
+    "T2_blue": {
+      "unlock_level": 60,
+      "spawn_day": 11,
+      "spawn_grid_id": 3829,
+      "note": "Day 11 绿队 T0 推进至 3829（11天）后领取第 3 周周常经验达到 Lv63，蓝队 T2 在 3829 出生并立即向西北推进 3829..3428（11天）"
+    }
+  },
+  "bagua_8_badges": [
+    {
+      "grid_id": 838,
+      "name": "震 (BOSS1)",
+      "day": 5,
+      "team": "T0"
+    },
+    {
+      "grid_id": 623,
+      "name": "艮 (BOSS1)",
+      "day": 7,
+      "team": "T1"
+    },
+    {
+      "grid_id": 4139,
+      "name": "坎 (L3)",
+      "day": 10,
+      "team": "T0"
+    },
+    {
+      "grid_id": 1313,
+      "name": "巽 (BOSS1)",
+      "day": 11,
+      "team": "T1"
+    },
+    {
+      "grid_id": 3520,
+      "name": "兑 (L3)",
+      "day": 13,
+      "team": "T2"
+    },
+    {
+      "grid_id": 3234,
+      "name": "坤 (L3)",
+      "day": 14,
+      "team": "T0"
+    },
+    {
+      "grid_id": 4110,
+      "name": "乾 (L3)",
+      "day": 16,
+      "team": "T2"
+    },
+    {
+      "grid_id": 2414,
+      "name": "离 (L3)",
+      "day": 16,
+      "team": "T1"
+    }
+  ],
+  "bagua_completion_day": 16,
+  "bosses_and_training": {
+    "bosses_202": [
+      {
+        "grid_id": 838,
+        "level": 3,
+        "base_exp": 300,
+        "day": 5,
+        "team": "T0",
+        "war_merit": false,
+        "final_exp": 300
+      },
+      {
+        "grid_id": 623,
+        "level": 3,
+        "base_exp": 300,
+        "day": 7,
+        "team": "T1",
+        "war_merit": false,
+        "final_exp": 300
+      },
+      {
+        "grid_id": 1313,
+        "level": 3,
+        "base_exp": 300,
+        "day": 11,
+        "team": "T1",
+        "war_merit": false,
+        "final_exp": 300
+      },
+      {
+        "grid_id": 3240,
+        "level": 6,
+        "base_exp": 1000,
+        "day": 17,
+        "team": "T2",
+        "war_merit": true,
+        "final_exp": 1400,
+        "drops_scroll": true
+      },
+      {
+        "grid_id": 2051,
+        "level": 5,
+        "base_exp": 500,
+        "day": 18,
+        "team": "T2",
+        "war_merit": true,
+        "final_exp": 700
+      },
+      {
+        "grid_id": 2345,
+        "level": 6,
+        "base_exp": 1000,
+        "day": 19,
+        "team": "T2",
+        "war_merit": true,
+        "final_exp": 1400,
+        "drops_scroll": true
+      },
+      {
+        "grid_id": 2324,
+        "level": 5,
+        "base_exp": 500,
+        "day": 21,
+        "team": "T2",
+        "war_merit": true,
+        "final_exp": 700
+      }
+    ],
+    "training_901": [
+      {
+        "grid_id": 2249,
+        "level": 5,
+        "base_exp": 520,
+        "day": 18,
+        "team": "T2",
+        "war_merit": true,
+        "final_exp": 728
+      },
+      {
+        "grid_id": 2139,
+        "level": 5,
+        "base_exp": 520,
+        "day": 20,
+        "team": "T2",
+        "war_merit": true,
+        "final_exp": 728
+      },
+      {
+        "grid_id": 4744,
+        "level": 2,
+        "base_exp": 520,
+        "day": 21,
+        "team": "T2",
+        "war_merit": true,
+        "final_exp": 728
+      }
+    ]
+  },
+  "camps_306": [
+    {
+      "grid_id": 1439,
+      "day": 5,
+      "team": "T1",
+      "stage": 1,
+      "food": 300
+    },
+    {
+      "grid_id": 3841,
+      "day": 8,
+      "team": "T0",
+      "stage": 1,
+      "food": 300
+    },
+    {
+      "grid_id": 3808,
+      "day": 16,
+      "team": "T2",
+      "stage": 2,
+      "food": 250
+    },
+    {
+      "grid_id": 1944,
+      "day": 19,
+      "team": "T0",
+      "stage": 2,
+      "food": 250
+    },
+    {
+      "grid_id": 2236,
+      "day": 21,
+      "team": "T0",
+      "stage": 2,
+      "food": 250
+    },
+    {
+      "grid_id": 2626,
+      "day": 22,
+      "team": "T0",
+      "stage": 2,
+      "food": 250
+    },
+    {
+      "grid_id": 2419,
+      "day": 23,
+      "team": "T0",
+      "stage": 2,
+      "food": 250
+    },
+    {
+      "grid_id": 2532,
+      "day": 24,
+      "team": "T0",
+      "stage": 2,
+      "food": 250
+    },
+    {
+      "grid_id": 3751,
+      "day": 24,
+      "team": "T2",
+      "stage": 2,
+      "food": 250
+    },
+    {
+      "grid_id": 2256,
+      "day": 30,
+      "team": "T0",
+      "stage": 3,
+      "food": 200
+    },
+    {
+      "grid_id": 5138,
+      "day": 28,
+      "team": "T2",
+      "stage": 3,
+      "food": 200
+    },
+    {
+      "grid_id": 4915,
+      "day": 35,
+      "team": "T2",
+      "stage": 3,
+      "food": 200
+    },
+    {
+      "grid_id": 3746,
+      "day": 37,
+      "team": "T0",
+      "stage": 3,
+      "food": 200
+    },
+    {
+      "grid_id": 930,
+      "day": 38,
+      "team": "T1",
+      "stage": 3,
+      "food": 200
+    },
+    {
+      "grid_id": 2848,
+      "day": 55,
+      "team": "T0",
+      "stage": 4,
+      "food": 150
+    }
+  ],
+  "total_camp_food": 3500,
+  "dashed_jumps": [
+    {
+      "day": 4,
+      "team": "T0",
+      "kind": "TELEPORT",
+      "from_grid_id": 3655,
+      "to_grid_id": 742,
+      "note": "右下3655传送至右上742"
+    },
+    {
+      "day": 6,
+      "team": "T0",
+      "kind": "SCROLL_TELEPORT",
+      "from_grid_id": 838,
+      "to_grid_id": 1223,
+      "note": "第1次飞雷神：从838首领跳至1223"
+    },
+    {
+      "day": 8,
+      "team": "T0",
+      "kind": "TELEPORT",
+      "from_grid_id": 920,
+      "to_grid_id": 4043,
+      "note": "左上920传送至中南4043"
+    },
+    {
+      "day": 8,
+      "team": "T1",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 623,
+      "to_grid_id": 1417,
+      "note": "红队从623首领折返至1417"
+    },
+    {
+      "day": 10,
+      "team": "T0",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 4139,
+      "to_grid_id": 4335,
+      "note": "绿队从4139八卦折返至4335"
+    },
+    {
+      "day": 14,
+      "team": "T1",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 1313,
+      "to_grid_id": 1713,
+      "note": "红队从1313首领折返至1713"
+    },
+    {
+      "day": 16,
+      "team": "T2",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 4110,
+      "to_grid_id": 3517,
+      "note": "蓝队从4110/3808折返至3517->3317瞭望塔"
+    },
+    {
+      "day": 17,
+      "team": "T2",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 3317,
+      "to_grid_id": 3240,
+      "note": "蓝队带3317战勋经绿队铺路桥3335..3340跨区狙击3240首领"
+    },
+    {
+      "day": 18,
+      "team": "T2",
+      "kind": "SCROLL_TELEPORT",
+      "from_grid_id": 3240,
+      "to_grid_id": 2348,
+      "note": "第2次飞雷神：从3240跳至2348连狙2249历练、2051首领、2345首领"
+    },
+    {
+      "day": 19,
+      "team": "T2",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 2051,
+      "to_grid_id": 2345,
+      "note": "蓝队从2051经绿队桥折返狙击2345六级首领"
+    },
+    {
+      "day": 20,
+      "team": "T2",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 2245,
+      "to_grid_id": 2139,
+      "note": "蓝队经绿队桥狙击2139历练与2324首领"
+    },
+    {
+      "day": 21,
+      "team": "T2",
+      "kind": "SCROLL_TELEPORT",
+      "from_grid_id": 2324,
+      "to_grid_id": 4644,
+      "note": "第3次飞雷神：从2324首领跳至4644狙击4744历练之地"
+    },
+    {
+      "day": 24,
+      "team": "T0",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 2419,
+      "to_grid_id": 2532,
+      "note": "绿队从2419营地折返至2532营地"
+    },
+    {
+      "day": 26,
+      "team": "T0",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 2532,
+      "to_grid_id": 1736,
+      "note": "绿队从2532折返至北岸1736推进"
+    },
+    {
+      "day": 33,
+      "team": "T1",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 3305,
+      "to_grid_id": 2114,
+      "note": "红队从最左端3305（32天）折返至2114（34天）"
+    },
+    {
+      "day": 38,
+      "team": "T1",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 1424,
+      "to_grid_id": 1226,
+      "note": "红队从1424（37天）折返至930营地（38天）"
+    },
+    {
+      "day": 42,
+      "team": "T0",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 3830,
+      "to_grid_id": 3239,
+      "note": "绿队占领3830战勋塔后折返至3239（43天）吃满10格L6战勋"
+    },
+    {
+      "day": 44,
+      "team": "T2",
+      "kind": "OWN_TERRITORY_MOVE",
+      "from_grid_id": 4822,
+      "to_grid_id": 3318,
+      "note": "蓝队清完西南白区后北上进入L5/L6主区（46天）"
+    }
+  ]
+}

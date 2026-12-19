@@ -1,0 +1,62 @@
+[
+  {
+    "grid_id": 920,
+    "paired_grid_id": 1824,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 1405,
+    "paired_grid_id": 4515,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 1824,
+    "paired_grid_id": 920,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 2009,
+    "paired_grid_id": 2210,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 2210,
+    "paired_grid_id": 2009,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 3926,
+    "paired_grid_id": 4916,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 4515,
+    "paired_grid_id": 1405,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 4916,
+    "paired_grid_id": 3926,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 5223,
+    "paired_grid_id": 5418,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 5418,
+    "paired_grid_id": 5223,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 5656,
+    "paired_grid_id": 5741,
+    "status": "VERIFIED_SOURCE_MAP"
+  },
+  {
+    "grid_id": 5741,
+    "paired_grid_id": 5656,
+    "status": "VERIFIED_SOURCE_MAP"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "map_data_repo": "ChaiMingKai/YUANZHENG-SOLVER",
+  "map_source_branch": "feature/multiseason-s23-s25-simulator-20261015",
+  "map_source_ref": "4105aa5979e3a11fc603d93a78696c748e1c507e",
+  "NinkaiEnseiMapConfig_git_blob": "d6eed35d96f939dcddf8e08a489c67a5b4f475d5",
+  "NinkaiEnseiTowerConfig_git_blob": "237af3fa85a2162f9e01cb1ae6ee4751d9dd72de",
+  "map27_hd_repo": "ChaiMingKai/naruto-hyrzol-dump",
+  "map27_hd_ref": "experiment/s23-s25-s24-quality-20261031",
+  "map27_hd_path": "analysis/evidence/expedition_map_s23_reconstruction/Map27_HD_transparent.png",
+  "map27_hd_git_blob": "41aad43a6bc787ac78ba57b615d6a5184bb18b3e",
+  "map27_hd_sha256": "d32d6d21fba20c7e1a3209e0b48b3d4cef9ebef57ad21a08f2d8c42db83afcf4",
+  "original_Map27_closure": "analysis/evidence/expedition_map_s23_reconstruction/Map27_final_closure_20260912.json",
+  "original_automatic_visual_gate": "PASS (source record)",
+  "original_manual_visual_gate": "PASS (source record)",
+  "github_written_this_turn": false,
+  "RewardPoolConfig_git_blob": "ebae6e908feaca61c589bdb47506271ec0355fca",
+  "ItemConfig_git_blob": "d60083286b0f4d124085d5a2fb07c6fb33bfcadd",
+  "S23_VIDEO_PARITY_HEAD": "a7205ef333ec8d4a6e1b7d06e39492078ecfccb6"
+}

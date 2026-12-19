@@ -1,0 +1,4337 @@
+{
+ "_meta": {
+  "description": "Expedition warrant (远征令状) level table for S24",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_LEVELCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiLevelConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiLevelConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiLevelConfig.json"
+   },
+   {
+    "source_id": "SRC_SEASONCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiSeasonConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiSeasonConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiSeasonConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE271",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=271 '远征令状'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   }
+  ]
+ },
+ "exp_per_level": 100,
+ "exp_per_level_evidence": "CONFIRMED_CONFIG",
+ "level_formula": "cumulative_exp_required(level) = (level - 1) * 100",
+ "level_formula_evidence": "DERIVED_FROM_CONFIRMED_DATA",
+ "level_formula_note": "RuleConfig 271: '每获得100经验可提升1令状等级'; NinkaiEnseiSeasonConfig.upgradeNeed = 100.",
+ "exp_overflow_preserved": {
+  "value": true,
+  "evidence": "VIDEO_CONFIRMED",
+  "source": "SRC_V10_VIDEO",
+  "client_evidence": "The client never computes level from EXP; NinkaiEnsei.level is sent by the server. v10 closes it from gameplay: with a 0/100 start the flat 100-per-level rule holds and surplus carries across a level-up.",
+  "status": "VIDEO_CONFIRMED"
+ },
+ "initial_state_day1": {
+  "level": 1,
+  "exp": 0,
+  "display": "0/100",
+  "evidence": "VIDEO_CONFIRMED",
+  "source": "SRC_V10_VIDEO",
+  "client_evidence": "S24_MERGED_PART01 ~00:15 shows Lv1 0/100, corroborated by a second account opening at Lv1 0/100. Still not derivable from client config, which carries no initial-state row.",
+  "status": "VIDEO_CONFIRMED",
+  "supersedes": {
+   "old_value": "EXP = 1",
+   "old_source": "USER_CONFIRMED_FACTS.md fact 8",
+   "why": "the v10 handoff explicitly retracts the EXP=1 record after frame-level review"
+  },
+  "team1_start_tile": 4615,
+  "team1_start_tile_evidence": "USER_CONFIRMED",
+  "team1_start_actions": 6,
+  "initial_occupied": [
+   4615
+  ],
+  "starting_food": {
+   "value": 6800,
+   "status": "MODEL_ASSUMPTION",
+   "source_status": "USER_CONFIRMED",
+   "components": {
+    "daily_base_day1": 800,
+    "planting_hut_season_max": 6000
+   },
+   "scope": "0 purchased warrant levels (the only route model in scope)",
+   "note": "v12 fixes the zero-purchase theoretical opening at 800 (the Lv1-4 daily grant, NinkaiEnseiLevelConfig foodDaily) + 6000 (the season maximum obtainable from 种植小屋). The 800 / 3200 totals seen in footage are live-account snapshots of how much had actually been claimed, NOT alternative theoretical starts, and v12 forbids spending further effort on why they differ. Purchased-level routes are a separate future model.",
+   "supersedes": "v10/v11 left starting food deliberately unset (UNK-STARTING-FOOD) because three different account totals had been observed. v12 replaces that with one theoretical figure for the zero-purchase model; the engine still accepts an explicit override.",
+   "observed_account_snapshots": [
+    800,
+    3200,
+    6800
+   ],
+   "overridable": "RulesEngine.initial_state(starting_food=...) still accepts an explicit value for replaying a real account.",
+   "v12_section": "35.A"
+  }
+ },
+ "team_unlock_exp_thresholds": {
+  "value": {
+   "2": 1900,
+   "3": 5900
+  },
+  "evidence": "DERIVED_FROM_CONFIRMED_DATA",
+  "note": "level = floor(total_exp/100) + 1, so Lv20 needs 1900 and Lv60 needs 5900 cumulative natural EXP. Code must use the level function, not these literals."
+ },
+ "max_configured_level": 200,
+ "levels_beyond_config": {
+  "rule": "levels above the highest configured one reuse the highest configured row",
+  "evidence": "CONFIRMED_CLIENT_CODE",
+  "client_code": "NinkaiEnseiModel.initConfig: for i = maxLevel+1, seasonCfg.advancedEndLevel do levelCfgDic[i] = maxLevelCfg end",
+  "advanced_start_level": 210,
+  "advanced_step": 10,
+  "advanced_end_level": 9999
+ },
+ "exp_sources": [
+  {
+   "source": "occupying a tile",
+   "amount": "reward pool per tile level (35/40/45/50/55/60 for levels 1-6)",
+   "evidence": "CONFIRMED_CONFIG"
+  },
+  {
+   "source": "merchant tile",
+   "amount": 30,
+   "evidence": "CONFIRMED_CONFIG",
+   "pool": 79992190
+  },
+  {
+   "source": "boss tile",
+   "amount": "see bosses.json reward pools",
+   "evidence": "CONFIRMED_CONFIG"
+  },
+  {
+   "source": "weekly expedition tasks",
+   "amount": "UNKNOWN, weekly cap applies",
+   "evidence": "CONFIRMED_TEXT",
+   "status": "UNKNOWN"
+  },
+  {
+   "source": "历练之地 score rewards",
+   "amount": "UNKNOWN (server thresholds)",
+   "status": "UNVERIFIED_SERVER_SIDE"
+  },
+  {
+   "source": "team gain_type 3 percentage bonus",
+   "amount": "server-sent percentage applied to tile EXP",
+   "status": "SERVER_DYNAMIC"
+  }
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "cumulative_exp_required": 0,
+   "daily_food": 800,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    99990002,
+    99990005
+   ],
+   "gold_reward_nums": [
+    680,
+    680
+   ]
+  },
+  {
+   "level": 2,
+   "cumulative_exp_required": 100,
+   "daily_food": 800,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 3,
+   "cumulative_exp_required": 200,
+   "daily_food": 800,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 4,
+   "cumulative_exp_required": 300,
+   "daily_food": 800,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 5,
+   "cumulative_exp_required": 400,
+   "daily_food": 900,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 6,
+   "cumulative_exp_required": 500,
+   "daily_food": 900,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 7,
+   "cumulative_exp_required": 600,
+   "daily_food": 900,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 8,
+   "cumulative_exp_required": 700,
+   "daily_food": 900,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 9,
+   "cumulative_exp_required": 800,
+   "daily_food": 900,
+   "patrol_grid_count": 5,
+   "team_count": 1,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 10,
+   "cumulative_exp_required": 900,
+   "daily_food": 900,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 11,
+   "cumulative_exp_required": 1000,
+   "daily_food": 900,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 12,
+   "cumulative_exp_required": 1100,
+   "daily_food": 900,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 13,
+   "cumulative_exp_required": 1200,
+   "daily_food": 900,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 14,
+   "cumulative_exp_required": 1300,
+   "daily_food": 900,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 15,
+   "cumulative_exp_required": 1400,
+   "daily_food": 1000,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 16,
+   "cumulative_exp_required": 1500,
+   "daily_food": 1000,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 17,
+   "cumulative_exp_required": 1600,
+   "daily_food": 1000,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 18,
+   "cumulative_exp_required": 1700,
+   "daily_food": 1000,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 19,
+   "cumulative_exp_required": 1800,
+   "daily_food": 1000,
+   "patrol_grid_count": 6,
+   "team_count": 1,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 20,
+   "cumulative_exp_required": 1900,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 21,
+   "cumulative_exp_required": 2000,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 22,
+   "cumulative_exp_required": 2100,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 23,
+   "cumulative_exp_required": 2200,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 24,
+   "cumulative_exp_required": 2300,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010119
+   ],
+   "gold_reward_nums": [
+    1,
+    5
+   ]
+  },
+  {
+   "level": 25,
+   "cumulative_exp_required": 2400,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99890180
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002855,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 26,
+   "cumulative_exp_required": 2500,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 27,
+   "cumulative_exp_required": 2600,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 28,
+   "cumulative_exp_required": 2700,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 29,
+   "cumulative_exp_required": 2800,
+   "daily_food": 1000,
+   "patrol_grid_count": 7,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 30,
+   "cumulative_exp_required": 2900,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 31,
+   "cumulative_exp_required": 3000,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 32,
+   "cumulative_exp_required": 3100,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 33,
+   "cumulative_exp_required": 3200,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 34,
+   "cumulative_exp_required": 3300,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 35,
+   "cumulative_exp_required": 3400,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 36,
+   "cumulative_exp_required": 3500,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 37,
+   "cumulative_exp_required": 3600,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 38,
+   "cumulative_exp_required": 3700,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 39,
+   "cumulative_exp_required": 3800,
+   "daily_food": 1100,
+   "patrol_grid_count": 8,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 40,
+   "cumulative_exp_required": 3900,
+   "daily_food": 1100,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 41,
+   "cumulative_exp_required": 4000,
+   "daily_food": 1100,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 42,
+   "cumulative_exp_required": 4100,
+   "daily_food": 1100,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 43,
+   "cumulative_exp_required": 4200,
+   "daily_food": 1100,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 44,
+   "cumulative_exp_required": 4300,
+   "daily_food": 1100,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 45,
+   "cumulative_exp_required": 4400,
+   "daily_food": 1200,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 46,
+   "cumulative_exp_required": 4500,
+   "daily_food": 1200,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990005
+   ],
+   "silver_reward_nums": [
+    80
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 47,
+   "cumulative_exp_required": 4600,
+   "daily_food": 1200,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    4000,
+    4000
+   ]
+  },
+  {
+   "level": 48,
+   "cumulative_exp_required": 4700,
+   "daily_food": 1200,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10010020
+   ],
+   "silver_reward_nums": [
+    20
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 49,
+   "cumulative_exp_required": 4800,
+   "daily_food": 1200,
+   "patrol_grid_count": 9,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 50,
+   "cumulative_exp_required": 4900,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    99890181,
+    80002877
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 51,
+   "cumulative_exp_required": 5000,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 52,
+   "cumulative_exp_required": 5100,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 53,
+   "cumulative_exp_required": 5200,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 54,
+   "cumulative_exp_required": 5300,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 55,
+   "cumulative_exp_required": 5400,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 56,
+   "cumulative_exp_required": 5500,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 57,
+   "cumulative_exp_required": 5600,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 58,
+   "cumulative_exp_required": 5700,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 59,
+   "cumulative_exp_required": 5800,
+   "daily_food": 1200,
+   "patrol_grid_count": 10,
+   "team_count": 2,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 60,
+   "cumulative_exp_required": 5900,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 61,
+   "cumulative_exp_required": 6000,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 62,
+   "cumulative_exp_required": 6100,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 63,
+   "cumulative_exp_required": 6200,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 64,
+   "cumulative_exp_required": 6300,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 65,
+   "cumulative_exp_required": 6400,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 66,
+   "cumulative_exp_required": 6500,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 67,
+   "cumulative_exp_required": 6600,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 68,
+   "cumulative_exp_required": 6700,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 69,
+   "cumulative_exp_required": 6800,
+   "daily_food": 1200,
+   "patrol_grid_count": 11,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 70,
+   "cumulative_exp_required": 6900,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 71,
+   "cumulative_exp_required": 7000,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 72,
+   "cumulative_exp_required": 7100,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 73,
+   "cumulative_exp_required": 7200,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 74,
+   "cumulative_exp_required": 7300,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000008
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 75,
+   "cumulative_exp_required": 7400,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 76,
+   "cumulative_exp_required": 7500,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 77,
+   "cumulative_exp_required": 7600,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 78,
+   "cumulative_exp_required": 7700,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 79,
+   "cumulative_exp_required": 7800,
+   "daily_food": 1300,
+   "patrol_grid_count": 12,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 80,
+   "cumulative_exp_required": 7900,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 81,
+   "cumulative_exp_required": 8000,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 82,
+   "cumulative_exp_required": 8100,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 83,
+   "cumulative_exp_required": 8200,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 84,
+   "cumulative_exp_required": 8300,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 85,
+   "cumulative_exp_required": 8400,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 86,
+   "cumulative_exp_required": 8500,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 87,
+   "cumulative_exp_required": 8600,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 88,
+   "cumulative_exp_required": 8700,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 89,
+   "cumulative_exp_required": 8800,
+   "daily_food": 1300,
+   "patrol_grid_count": 13,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 90,
+   "cumulative_exp_required": 8900,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 91,
+   "cumulative_exp_required": 9000,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 92,
+   "cumulative_exp_required": 9100,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 93,
+   "cumulative_exp_required": 9200,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 94,
+   "cumulative_exp_required": 9300,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 95,
+   "cumulative_exp_required": 9400,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 96,
+   "cumulative_exp_required": 9500,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 97,
+   "cumulative_exp_required": 9600,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019961
+   ],
+   "silver_reward_nums": [
+    2000
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 98,
+   "cumulative_exp_required": 9700,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 99,
+   "cumulative_exp_required": 9800,
+   "daily_food": 1300,
+   "patrol_grid_count": 14,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 100,
+   "cumulative_exp_required": 9900,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 101,
+   "cumulative_exp_required": 10000,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 102,
+   "cumulative_exp_required": 10100,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 103,
+   "cumulative_exp_required": 10200,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010021
+   ],
+   "silver_reward_nums": [
+    30
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 104,
+   "cumulative_exp_required": 10300,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 105,
+   "cumulative_exp_required": 10400,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 106,
+   "cumulative_exp_required": 10500,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 107,
+   "cumulative_exp_required": 10600,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 108,
+   "cumulative_exp_required": 10700,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 109,
+   "cumulative_exp_required": 10800,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 110,
+   "cumulative_exp_required": 10900,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 111,
+   "cumulative_exp_required": 11000,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 112,
+   "cumulative_exp_required": 11100,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 113,
+   "cumulative_exp_required": 11200,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 114,
+   "cumulative_exp_required": 11300,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 115,
+   "cumulative_exp_required": 11400,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 116,
+   "cumulative_exp_required": 11500,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 117,
+   "cumulative_exp_required": 11600,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 118,
+   "cumulative_exp_required": 11700,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 119,
+   "cumulative_exp_required": 11800,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 120,
+   "cumulative_exp_required": 11900,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 121,
+   "cumulative_exp_required": 12000,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 122,
+   "cumulative_exp_required": 12100,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 123,
+   "cumulative_exp_required": 12200,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 124,
+   "cumulative_exp_required": 12300,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 125,
+   "cumulative_exp_required": 12400,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 126,
+   "cumulative_exp_required": 12500,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 127,
+   "cumulative_exp_required": 12600,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 128,
+   "cumulative_exp_required": 12700,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 129,
+   "cumulative_exp_required": 12800,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 130,
+   "cumulative_exp_required": 12900,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 131,
+   "cumulative_exp_required": 13000,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 132,
+   "cumulative_exp_required": 13100,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 133,
+   "cumulative_exp_required": 13200,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 134,
+   "cumulative_exp_required": 13300,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000011
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 135,
+   "cumulative_exp_required": 13400,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 136,
+   "cumulative_exp_required": 13500,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 137,
+   "cumulative_exp_required": 13600,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 138,
+   "cumulative_exp_required": 13700,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 139,
+   "cumulative_exp_required": 13800,
+   "daily_food": 1400,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 140,
+   "cumulative_exp_required": 13900,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 141,
+   "cumulative_exp_required": 14000,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 142,
+   "cumulative_exp_required": 14100,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 143,
+   "cumulative_exp_required": 14200,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 144,
+   "cumulative_exp_required": 14300,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 145,
+   "cumulative_exp_required": 14400,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 146,
+   "cumulative_exp_required": 14500,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 147,
+   "cumulative_exp_required": 14600,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019961,
+    10019961
+   ],
+   "gold_reward_nums": [
+    5000,
+    5000
+   ]
+  },
+  {
+   "level": 148,
+   "cumulative_exp_required": 14700,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 149,
+   "cumulative_exp_required": 14800,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 150,
+   "cumulative_exp_required": 14900,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    99890182,
+    80002877
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 151,
+   "cumulative_exp_required": 15000,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 152,
+   "cumulative_exp_required": 15100,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019962,
+    10019962
+   ],
+   "gold_reward_nums": [
+    450,
+    450
+   ]
+  },
+  {
+   "level": 153,
+   "cumulative_exp_required": 15200,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010067
+   ],
+   "silver_reward_nums": [
+    30
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 154,
+   "cumulative_exp_required": 15300,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 155,
+   "cumulative_exp_required": 15400,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 156,
+   "cumulative_exp_required": 15500,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 157,
+   "cumulative_exp_required": 15600,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019962,
+    10019962
+   ],
+   "gold_reward_nums": [
+    450,
+    450
+   ]
+  },
+  {
+   "level": 158,
+   "cumulative_exp_required": 15700,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 159,
+   "cumulative_exp_required": 15800,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 160,
+   "cumulative_exp_required": 15900,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 161,
+   "cumulative_exp_required": 16000,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 162,
+   "cumulative_exp_required": 16100,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019962,
+    10019962
+   ],
+   "gold_reward_nums": [
+    450,
+    450
+   ]
+  },
+  {
+   "level": 163,
+   "cumulative_exp_required": 16200,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 164,
+   "cumulative_exp_required": 16300,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 165,
+   "cumulative_exp_required": 16400,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 166,
+   "cumulative_exp_required": 16500,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 167,
+   "cumulative_exp_required": 16600,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019962,
+    10019962
+   ],
+   "gold_reward_nums": [
+    450,
+    450
+   ]
+  },
+  {
+   "level": 168,
+   "cumulative_exp_required": 16700,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 169,
+   "cumulative_exp_required": 16800,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 170,
+   "cumulative_exp_required": 16900,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 171,
+   "cumulative_exp_required": 17000,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 172,
+   "cumulative_exp_required": 17100,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019962,
+    10019962
+   ],
+   "gold_reward_nums": [
+    450,
+    450
+   ]
+  },
+  {
+   "level": 173,
+   "cumulative_exp_required": 17200,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 174,
+   "cumulative_exp_required": 17300,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 175,
+   "cumulative_exp_required": 17400,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 176,
+   "cumulative_exp_required": 17500,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 177,
+   "cumulative_exp_required": 17600,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019963,
+    10019966
+   ],
+   "gold_reward_nums": [
+    400,
+    90
+   ]
+  },
+  {
+   "level": 178,
+   "cumulative_exp_required": 17700,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    20600005
+   ],
+   "silver_reward_nums": [
+    100
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 179,
+   "cumulative_exp_required": 17800,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 180,
+   "cumulative_exp_required": 17900,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 181,
+   "cumulative_exp_required": 18000,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 182,
+   "cumulative_exp_required": 18100,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019963,
+    10019966
+   ],
+   "gold_reward_nums": [
+    400,
+    90
+   ]
+  },
+  {
+   "level": 183,
+   "cumulative_exp_required": 18200,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 184,
+   "cumulative_exp_required": 18300,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 185,
+   "cumulative_exp_required": 18400,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 186,
+   "cumulative_exp_required": 18500,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 187,
+   "cumulative_exp_required": 18600,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019963,
+    10019966
+   ],
+   "gold_reward_nums": [
+    400,
+    90
+   ]
+  },
+  {
+   "level": 188,
+   "cumulative_exp_required": 18700,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 189,
+   "cumulative_exp_required": 18800,
+   "daily_food": 1500,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 190,
+   "cumulative_exp_required": 18900,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 191,
+   "cumulative_exp_required": 19000,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 192,
+   "cumulative_exp_required": 19100,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019963,
+    10019966
+   ],
+   "gold_reward_nums": [
+    400,
+    90
+   ]
+  },
+  {
+   "level": 193,
+   "cumulative_exp_required": 19200,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10019998
+   ],
+   "gold_reward_nums": [
+    68000,
+    5
+   ]
+  },
+  {
+   "level": 194,
+   "cumulative_exp_required": 19300,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    10010119
+   ],
+   "gold_reward_nums": [
+    5,
+    5
+   ]
+  },
+  {
+   "level": 195,
+   "cumulative_exp_required": 19400,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010065
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 196,
+   "cumulative_exp_required": 19500,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10010039
+   ],
+   "silver_reward_nums": [
+    2
+   ],
+   "gold_reward_ids": [
+    20600005,
+    10010111
+   ],
+   "gold_reward_nums": [
+    5,
+    10
+   ]
+  },
+  {
+   "level": 197,
+   "cumulative_exp_required": 19600,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    10019962
+   ],
+   "silver_reward_nums": [
+    450
+   ],
+   "gold_reward_ids": [
+    10019963,
+    10019966
+   ],
+   "gold_reward_nums": [
+    400,
+    90
+   ]
+  },
+  {
+   "level": 198,
+   "cumulative_exp_required": 19700,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    99990001
+   ],
+   "silver_reward_nums": [
+    12000
+   ],
+   "gold_reward_ids": [
+    99990001,
+    10010015
+   ],
+   "gold_reward_nums": [
+    68000,
+    55
+   ]
+  },
+  {
+   "level": 199,
+   "cumulative_exp_required": 19800,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80000012
+   ],
+   "silver_reward_nums": [
+    8
+   ],
+   "gold_reward_ids": [
+    10010119,
+    99990002
+   ],
+   "gold_reward_nums": [
+    5,
+    40
+   ]
+  },
+  {
+   "level": 200,
+   "cumulative_exp_required": 19900,
+   "daily_food": 1600,
+   "patrol_grid_count": 15,
+   "team_count": 3,
+   "silver_reward_ids": [
+    80002877
+   ],
+   "silver_reward_nums": [
+    1
+   ],
+   "gold_reward_ids": [
+    80002877,
+    10010062
+   ],
+   "gold_reward_nums": [
+    1,
+    1
+   ]
+  }
+ ]
+}

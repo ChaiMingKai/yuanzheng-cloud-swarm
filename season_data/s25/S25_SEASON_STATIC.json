@@ -1,0 +1,32 @@
+{
+  "seasonId": 25,
+  "mapId": 29,
+  "beginTime": "2026/9/11 5:00",
+  "endTime": "2026/12/17 5:00",
+  "actionTimes": 6,
+  "maxActionTimes": 18,
+  "upgradeNeed": 100,
+  "campTimes": 1,
+  "disposeTimes": 1,
+  "assistTimes": 3,
+  "buffNum": 6,
+  "advancedStartLevel": 210,
+  "advancedDiffLevel": 10,
+  "advancedEndLevel": 9999,
+  "rankId": 110,
+  "badgeThemes": [
+    1,
+    2,
+    3
+  ],
+  "exchangeActivityId": 210015,
+  "drawActivityId": 210011,
+  "shopActivityId": 210012,
+  "enseiRankActivityId": 210013,
+  "enseiTaskActivityId": 210016,
+  "goldPackPic": [
+    "https://dlied5.qq.com/NarutoTBS/cdnupload/20190129164058_b045a729fa13ee27ebef643e6800113b_BattlePass0002.png",
+    "https://dlied5.qq.com/NarutoTBS/cdnupload/20260827174004_5b9249f3dfb853037931ba81b034beb8_teuchi.png"
+  ],
+  "evidence": "NinkaiEnseiSeasonConfig (3.84.114); CLIENT_BINARY_VERIFIED_3_84_114; raw/Release/android/assetbundles/common/common_config_bytes@cf442685c3e24986694fe4301377a9b4cc74ff83 (lfs:01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834)"
+}

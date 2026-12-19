@@ -1,0 +1,405 @@
+{
+ "_meta": {
+  "description": "Tile type catalogue with costs",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_GRIDSUMMARY",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiGridSummaryConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiGridSummaryConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiGridSummaryConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE273",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=273 '远征小队'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_LUA_MAPVIEW",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+    "container": "TextAsset 'NinkaiEnseiMapView.lua'",
+    "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiMapView.lua"
+   }
+  ]
+ },
+ "types": {
+  "0": {
+   "name_cn": "无",
+   "name_en": "None",
+   "enum": "None",
+   "walkable": false,
+   "occupiable": false,
+   "evidence": "CONFIRMED_CLIENT_CODE",
+   "note": "NinkaiEnseiModel.lua excludes type 0 and 101 from the all-occupied path mask. Not present on map 28.",
+   "count_on_map_28": 0,
+   "summary_text": null,
+   "occupy_food_cost": null,
+   "occupy_action_cost": null
+  },
+  "101": {
+   "name_cn": "屏障",
+   "name_en": "Barrier",
+   "enum": "Barrier",
+   "walkable": false,
+   "occupiable": false,
+   "evidence": "CONFIRMED_CLIENT_CODE",
+   "note": "NinkaiEnseiModel.lua: `(cfg.type == 0 or cfg.type == 101) == false` gates occupiability; NinkaiEnseiMapGridItem.lua maps GridType.Barrier to the Barrier tag.",
+   "count_on_map_28": 58,
+   "summary_text": null,
+   "occupy_food_cost": {
+    "value": null,
+    "status": "UNKNOWN",
+    "note": "barrier, cannot be entered"
+   },
+   "occupy_action_cost": null
+  },
+  "201": {
+   "name_cn": "普通战斗",
+   "name_en": "Normal battle",
+   "enum": "Battle",
+   "walkable": true,
+   "occupiable": true,
+   "battle": true,
+   "args": [
+    "custom_battle_id",
+    "skip_battle_combat_power_threshold"
+   ],
+   "evidence": "CONFIRMED_CLIENT_CODE",
+   "note": "NinkaiEnseiGridInfoDialog.lua: '%d级 普通战斗'; args[2]>0 enables the skip-battle toggle at that combat power.",
+   "count_on_map_28": 1287,
+   "summary_text": null,
+   "occupy_food_cost": {
+    "value": null,
+    "by_level": {
+     "1": 100,
+     "2": 110,
+     "3": 120,
+     "4": 130,
+     "5": 140,
+     "6": 150
+    },
+    "status": "VIDEO_CONFIRMED",
+    "source": "SRC_V10_VIDEO",
+    "note": "Closed by the v10 handoff from live S24 footage: Lv1..Lv6 = 100/110/120/130/140/150. RuleConfig 270 only says the cost varies by tile level; no per-level table exists in client config, so the numbers come from gameplay observation. The server-sent ClientNinkaiEnseiGrid.occupy_cost remains the settlement authority."
+   },
+   "occupy_action_cost": {
+    "value": 1,
+    "status": "CONFIRMED_TEXT",
+    "source": "SRC_RULE273",
+    "note": "'在远征中完成战斗、遭遇都会消耗行动次数'"
+   }
+  },
+  "202": {
+   "name_cn": "首领战斗",
+   "name_en": "Boss battle",
+   "enum": "Boss",
+   "walkable": true,
+   "occupiable": true,
+   "battle": true,
+   "args": [
+    "custom_battle_id",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CLIENT_CODE",
+   "count_on_map_28": 7,
+   "summary_text": null,
+   "occupy_food_cost": {
+    "value": 200,
+    "status": "CONFIRMED_TEXT",
+    "source": "SRC_RULE270",
+    "note": "'完成首领战斗固定消耗200点粮草'"
+   },
+   "occupy_action_cost": {
+    "value": 1,
+    "status": "CONFIRMED_TEXT",
+    "source": "SRC_RULE273"
+   }
+  },
+  "203": {
+   "name_cn": "试炼场",
+   "name_en": "Trial ground",
+   "enum": "Trial",
+   "walkable": true,
+   "occupiable": true,
+   "battle": true,
+   "args": [
+    "custom_battle_id",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CONFIG",
+   "note": "NinkaiEnseiGridSummaryConfig type 203. Defeating the occupants transfers their buff to the team; a team may hold at most 6.",
+   "count_on_map_28": 18,
+   "summary_text": {
+    "type": 203,
+    "name": "试炼场[战斗]",
+    "desc": "敌人占据试炼场并拥有强力增益加持，击败他们可以将增益据为己有。",
+    "occupation": "击败敌人后占领",
+    "result": "试炼场中的增益对敌人生效，远征小队在占领试炼场后可获得敌人的增益。每个小队最多可携带6个增益。",
+    "food": "100"
+   },
+   "occupy_food_cost": {
+    "value": 100,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "NinkaiEnseiGridSummaryConfig.food = '100' for type 203"
+   },
+   "occupy_action_cost": {
+    "value": 1,
+    "status": "CONFIRMED_TEXT",
+    "source": "SRC_RULE273"
+   }
+  },
+  "302": {
+   "name_cn": "远征商人",
+   "name_en": "Expedition merchant",
+   "enum": "Exchange",
+   "walkable": true,
+   "occupiable": true,
+   "battle": false,
+   "args": [
+    "exchange_kind",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CONFIG",
+   "note": "Trades 1000 conquest points for a random new-season white ornament; costs no food.",
+   "count_on_map_28": 40,
+   "summary_text": {
+    "type": 302,
+    "name": "远征商人[遭遇]",
+    "desc": "闪光的宝箱旁站着的是四处行走的商人，与他交易可能会获得稀有道具。",
+    "occupation": "与商人进行交易后占领",
+    "result": "使用1000点远征积分与商人交易，可获得当前赛季新增的随机白色远征饰品。",
+    "food": "0"
+   },
+   "occupy_food_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "food = '0'; RuleConfig 270 '远征商人不消耗粮草'"
+   },
+   "occupy_action_cost": {
+    "value": 1,
+    "status": "INFERRED_STRONG",
+    "source": "SRC_RULE273",
+    "note": "counted as a 遭遇; the summary text only says the merchant costs no *food*."
+   }
+  },
+  "303": {
+   "name_cn": "遗迹石板",
+   "name_en": "Ruin tablet (quiz)",
+   "enum": "Question",
+   "walkable": true,
+   "occupiable": true,
+   "battle": false,
+   "args": [
+    "answer_config_id",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CONFIG",
+   "note": "Solving the puzzle yields badge essence (item 20600006). Fixed 100 food.",
+   "count_on_map_28": 60,
+   "summary_text": {
+    "type": 303,
+    "name": "遗迹石板[遭遇]",
+    "desc": "荒芜的土地上绘有特殊图案的石板，可能会找到遗落的宝物。",
+    "occupation": "解开遗迹石板谜题后占领",
+    "result": "完成遗迹石板谜题，可获得用于升级远征徽章的徽章精华。",
+    "food": "100"
+   },
+   "occupy_food_cost": {
+    "value": 100,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "food = '100'; RuleConfig 270 '遗迹石板固定消耗100粮草'"
+   },
+   "occupy_action_cost": {
+    "value": 1,
+    "status": "INFERRED_STRONG",
+    "source": "SRC_RULE273"
+   }
+  },
+  "304": {
+   "name_cn": "瞭望塔",
+   "name_en": "Watchtower",
+   "enum": "Tower",
+   "walkable": true,
+   "occupiable": true,
+   "battle": false,
+   "args": [
+    "ninkai_ensei_tower_config_id",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CONFIG",
+   "note": "Occupying halves enemy 体/忍/防/抗 on the listed target tiles and grants the occupying team one gain.",
+   "count_on_map_28": 6,
+   "summary_text": {
+    "type": 304,
+    "name": "暸望塔[遭遇]",
+    "desc": "高耸在平地上的瞭望塔，可以在塔顶眺望四周。",
+    "occupation": "到达后直接占领",
+    "result": "占领瞭望塔后，可降低其周围12个有效战斗地块中敌人50%的基础属性，并使占领小队获得一份增益。",
+    "food": "100"
+   },
+   "occupy_food_cost": {
+    "value": 100,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "food = '100'"
+   },
+   "occupy_action_cost": {
+    "value": 1,
+    "status": "INFERRED_STRONG",
+    "source": "SRC_RULE273"
+   }
+  },
+  "305": {
+   "name_cn": "传送点",
+   "name_en": "Teleport point",
+   "enum": "Teleport",
+   "walkable": true,
+   "occupiable": true,
+   "battle": false,
+   "args": [
+    "destination_grid_id",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CLIENT_CODE",
+   "note": "NinkaiEnseiGridInfoDialog.lua formats args[1] as (row,col) of the destination. Teleports come in groups of 2; using one costs no action count.",
+   "count_on_map_28": 16,
+   "summary_text": {
+    "type": 305,
+    "name": "传送点[遭遇]",
+    "desc": "地块上贴着传送符文，使用后可在远征地图中快速移动。",
+    "occupation": "到达后直接占领",
+    "result": "传送点每2个为一组，在传送点上可快速移动至同一组的另一个传送点。使用传送点不消耗行动次数。",
+    "food": "0"
+   },
+   "occupy_food_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "food = '0'"
+   },
+   "occupy_action_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "open_transition": "UNK-TELEPORT-STATE-TRANSITION",
+    "note": "'使用传送点不消耗行动次数' covers *using* an activated pair. The first endpoint occupation, the auto-activated remote endpoint and the strategic-buff accounting are NOT closed - see unknowns.json UNK-TELEPORT-STATE-TRANSITION."
+   }
+  },
+  "306": {
+   "name_cn": "远征营地",
+   "name_en": "Expedition camp",
+   "enum": "Camp",
+   "walkable": true,
+   "occupiable": true,
+   "battle": false,
+   "args": [
+    "unused",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CONFIG",
+   "note": "Occupying grants food and restores 1 action count (may exceed the daily 6). Using the camp costs no action count. Matches the user's 'blue circular marker / Food Tent'.",
+   "count_on_map_28": 15,
+   "summary_text": {
+    "type": 306,
+    "name": "远征营地[遭遇]",
+    "desc": "帐篷外观的营地，远征小队可以在此进行小憩。",
+    "occupation": "到达后直接占领",
+    "result": "占领营地后可获得粮草，实际使用营地的远征小队可恢复1次行动次数。使用营地不消耗行动次数。",
+    "food": "0"
+   },
+   "occupy_food_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "food = '0'"
+   },
+   "occupy_action_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "'使用营地不消耗行动次数'; occupying it *grants* +1 action."
+   }
+  },
+  "901": {
+   "name_cn": "历练之地",
+   "name_en": "Trial-of-experience ground",
+   "enum": "(no Lua alias; accessed as getEnum(NinkaiEnseiMapGridType, 901))",
+   "walkable": true,
+   "occupiable": true,
+   "battle": true,
+   "args": [
+    "exprience_id",
+    "unused"
+   ],
+   "evidence": "CONFIRMED_CONFIG",
+   "note": "Repeatable, costs no food, scored battle (fight type 104, not FIGHT_TYPE_NINKAI_ENSEI). Rewards come from the highest score achieved.",
+   "count_on_map_28": 3,
+   "summary_text": {
+    "type": 901,
+    "name": "历练之地[战斗]",
+    "desc": "展现实力的历练挑战，达成高分可获得丰厚奖励。",
+    "occupation": "击败敌人后占领（可重复挑战）",
+    "result": "挑战历练之地的敌人并通过战斗表现获取高分，可获得额外的远征令状经验。",
+    "food": "0"
+   },
+   "occupy_food_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG",
+    "source": "SRC_GRIDSUMMARY",
+    "note": "food = '0'; RuleConfig 270 '不消耗粮草重复挑战'"
+   },
+   "occupy_action_cost": {
+    "value": 0,
+    "status": "USER_CONFIRMED",
+    "source": "SRC_V10",
+    "note": "v10 closes the observable half: 历练 can be challenged with Team Actions = 0, and the tile costs no food and is explicitly repeatable. Modelled as action cost 0. Whether the server also *decrements* an action when one is available is not separately evidenced."
+   }
+  },
+  "999": {
+   "name_cn": "远征徽章",
+   "name_en": "Expedition badge",
+   "enum": "(summary only)",
+   "walkable": null,
+   "occupiable": null,
+   "evidence": "CONFIRMED_CONFIG",
+   "note": "Listed in NinkaiEnseiGridSummaryConfig but not used as a tile `type` on map 28; badges are carried by the `badge` field of a normal battle/boss tile.",
+   "count_on_map_28": 0,
+   "summary_text": {
+    "type": 999,
+    "name": "远征徽章[战斗]",
+    "desc": "击败徽章地块上的敌人以获得远征徽章，可快速提升在远征赛季中的实力。",
+    "occupation": "击败敌人后占领",
+    "result": "远征徽章可提供远征小队的属性加成和赛季额外加成，徽章只有在远征徽章地块才可获得。",
+    "food": "根据等级"
+   },
+   "occupy_food_cost": null,
+   "occupy_action_cost": null
+  }
+ }
+}

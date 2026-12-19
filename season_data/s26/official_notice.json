@@ -1,0 +1,44 @@
+{
+  "season_id": 26,
+  "map_id": 30,
+  "season_begin": "2026-12-18 05:00",
+  "season_end": "2027-03-18 05:00",
+  "camp_food_stages": [
+    {
+      "stage": 1,
+      "from": "2026-12-18 05:00",
+      "to_exclusive": "2027-01-01 05:00",
+      "camp_food": 300,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 2,
+      "from": "2027-01-01 05:00",
+      "to_exclusive": "2027-01-08 05:00",
+      "camp_food": 250,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 3,
+      "from": "2027-01-08 05:00",
+      "to_exclusive": "2027-01-22 05:00",
+      "camp_food": 200,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 4,
+      "from": "2027-01-22 05:00",
+      "to_exclusive": "2027-02-12 05:00",
+      "camp_food": 150,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    },
+    {
+      "stage": 5,
+      "from": "2027-02-12 05:00",
+      "to_exclusive": "2027-03-18 05:00",
+      "camp_food": 100,
+      "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+    }
+  ],
+  "source_status": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+}

@@ -1,0 +1,91 @@
+{
+ "_meta": {
+  "description": "Daily reset behaviour",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE273",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=273 '远征小队'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE274",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=274 '巡逻'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE287",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=287 '远征挑战'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_SEASONCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiSeasonConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiSeasonConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiSeasonConfig.json"
+   }
+  ]
+ },
+ "reset_time": "05:00",
+ "reset_time_evidence": "CONFIRMED_TEXT",
+ "effects": [
+  {
+   "what": "team action_times",
+   "effect": "restored to 6",
+   "cap_note": "storage cap 18",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "daily food grant",
+   "effect": "NinkaiEnseiLevelConfig.foodDaily for the current warrant level; only granted if the player logs in that day",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "team reconfigure chances",
+   "effect": "restored to 1",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "daily patrol flag",
+   "effect": "restored to 1, expires same day",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "远征挑战 attempts",
+   "effect": "restored to 1",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "residual enemy HP on failed tiles",
+   "effect": "reset",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "assist cooldown",
+   "effect": "assist charges recover every 48 hours, at 05:00",
+   "evidence": "CONFIRMED_TEXT"
+  }
+ ],
+ "ordering": "UNKNOWN — the relative order of the daily grants/resets is server-side and not observable in client data.",
+ "ordering_status": "UNVERIFIED_SERVER_SIDE",
+ "food_grant_requires_login": true,
+ "food_grant_requires_login_evidence": "CONFIRMED_TEXT"
+}

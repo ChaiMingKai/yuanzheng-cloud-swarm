@@ -1,0 +1,368 @@
+{
+  "schema": "yz-season25-rule-evidence-overlay-v2",
+  "season_id": 25,
+  "map_id": 29,
+  "source_head": "76b59aebbb5240ad70b6d31d8bed36813738091f",
+  "verified_static_config": {
+    "ordinary_move_to_unoccupied_food": {
+      "value": 50,
+      "evidence": "S25 RuleConfig id=270 (3.84.114)"
+    },
+    "owned_path_food_per_step": {
+      "value": 10,
+      "evidence": "S25 RuleConfig id=270 (3.84.114)"
+    },
+    "bagua_reduction_percent": {
+      "value": 20,
+      "evidence": "S25 NinkaiEnseiBadgesThemeConfig id=1 (3.84.114)"
+    },
+    "daily_action_recovery": 6,
+    "max_action_storage": 18,
+    "daily_team_reconfigure": 1,
+    "per_season_camp_times": 1,
+    "per_season_assist_times": 3,
+    "max_team_buffs": 6,
+    "exp_per_warrant_level": 100,
+    "team_unlock_levels": {
+      "1": 1,
+      "2": 20,
+      "3": 60
+    },
+    "starting_scrolls": 1,
+    "max_scrolls_per_season": 3,
+    "rank_id": 110,
+    "linked_activities": {
+      "draw": 210011,
+      "shop": 210012,
+      "rank": 210013,
+      "exchange": 210015,
+      "task": 210016
+    },
+    "war_merit_client_formula": "num + math.floor(num * (buffEffectNum / 100)) [NinkaiEnseiGridInfoDialog.lua:219]",
+    "level_config_clamp_rule": "Lv>200 clamped to Lv200 (foodDaily=1600, patrolGridCount=15, teamCount=3) [NinkaiEnseiModel.lua:623-626]",
+    "camp_food_stages": [
+      {
+        "stage": 1,
+        "from": "2026-09-11 05:00",
+        "to_exclusive": "2026-09-25 05:00",
+        "camp_food": 300,
+        "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE + CLIENT_BINARY_VERIFIED_3_84_114_POOLS_70111601_70111605",
+        "pool": 70111601
+      },
+      {
+        "stage": 2,
+        "from": "2026-09-25 05:00",
+        "to_exclusive": "2026-10-05 05:00",
+        "camp_food": 250,
+        "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE + CLIENT_BINARY_VERIFIED_3_84_114_POOLS_70111601_70111605",
+        "pool": 70111602
+      },
+      {
+        "stage": 3,
+        "from": "2026-10-05 05:00",
+        "to_exclusive": "2026-10-23 05:00",
+        "camp_food": 200,
+        "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE + CLIENT_BINARY_VERIFIED_3_84_114_POOLS_70111601_70111605",
+        "pool": 70111603
+      },
+      {
+        "stage": 4,
+        "from": "2026-10-23 05:00",
+        "to_exclusive": "2026-11-13 05:00",
+        "camp_food": 150,
+        "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE + CLIENT_BINARY_VERIFIED_3_84_114_POOLS_70111601_70111605",
+        "pool": 70111604
+      },
+      {
+        "stage": 5,
+        "from": "2026-11-13 05:00",
+        "to_exclusive": "2026-12-17 05:00",
+        "camp_food": 100,
+        "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE + CLIENT_BINARY_VERIFIED_3_84_114_POOLS_70111601_70111605",
+        "pool": 70111605
+      }
+    ]
+  },
+  "tower_combat_weakening": {
+    "id": 21,
+    "title": "敌方被削弱",
+    "description": "敌人[体忍防抗]降低[50%]。",
+    "source": "CLIENT_BINARY_VERIFIED_3_84_114_NINKAIENSEITOWERCONFIG_133_138",
+    "total_illuminated_battle_tiles": 67,
+    "per_tower_gridIds": {
+      "133": [
+        5043,
+        5143,
+        4944,
+        5044,
+        4945,
+        5145,
+        4946,
+        5046,
+        5047
+      ],
+      "134": [
+        5434,
+        5534,
+        5634,
+        5535,
+        5635,
+        5436,
+        5636,
+        5537,
+        5637,
+        5438,
+        5538
+      ],
+      "135": [
+        4435,
+        4535,
+        4635,
+        4436,
+        4536,
+        4437,
+        4637,
+        4438,
+        4538,
+        4439,
+        4539,
+        4639
+      ],
+      "136": [
+        4720,
+        4820,
+        4920,
+        4821,
+        4921,
+        4722,
+        4922,
+        4823,
+        4923,
+        4724,
+        4824,
+        4924
+      ],
+      "137": [
+        3215,
+        3315,
+        3415,
+        3216,
+        3316,
+        3217,
+        3417,
+        3218,
+        3318,
+        3219,
+        3319,
+        3419
+      ],
+      "138": [
+        3728,
+        3828,
+        3928,
+        3829,
+        3929,
+        3730,
+        3930,
+        3831,
+        3931,
+        3732,
+        3832
+      ]
+    },
+    "towers": [
+      {
+        "tower_id": 133,
+        "center_grid_id": 5045,
+        "level": 1,
+        "affected_count": 9,
+        "grid_ids": [
+          5043,
+          5143,
+          4944,
+          5044,
+          4945,
+          5145,
+          4946,
+          5046,
+          5047
+        ],
+        "excluded_special_or_missing": {
+          "4943": 101,
+          "4947": 302,
+          "5147": "MISSING"
+        }
+      },
+      {
+        "tower_id": 134,
+        "center_grid_id": 5536,
+        "level": 1,
+        "affected_count": 11,
+        "grid_ids": [
+          5434,
+          5534,
+          5634,
+          5535,
+          5635,
+          5436,
+          5636,
+          5537,
+          5637,
+          5438,
+          5538
+        ],
+        "excluded_special_or_missing": {
+          "5638": "MISSING"
+        }
+      },
+      {
+        "tower_id": 135,
+        "center_grid_id": 4537,
+        "level": 2,
+        "affected_count": 12,
+        "grid_ids": [
+          4435,
+          4535,
+          4635,
+          4436,
+          4536,
+          4437,
+          4637,
+          4438,
+          4538,
+          4439,
+          4539,
+          4639
+        ],
+        "excluded_special_or_missing": {}
+      },
+      {
+        "tower_id": 136,
+        "center_grid_id": 4822,
+        "level": 2,
+        "affected_count": 12,
+        "grid_ids": [
+          4720,
+          4820,
+          4920,
+          4821,
+          4921,
+          4722,
+          4922,
+          4823,
+          4923,
+          4724,
+          4824,
+          4924
+        ],
+        "excluded_special_or_missing": {}
+      },
+      {
+        "tower_id": 137,
+        "center_grid_id": 3317,
+        "level": 3,
+        "affected_count": 12,
+        "grid_ids": [
+          3215,
+          3315,
+          3415,
+          3216,
+          3316,
+          3217,
+          3417,
+          3218,
+          3318,
+          3219,
+          3319,
+          3419
+        ],
+        "excluded_special_or_missing": {}
+      },
+      {
+        "tower_id": 138,
+        "center_grid_id": 3830,
+        "level": 3,
+        "affected_count": 11,
+        "grid_ids": [
+          3728,
+          3828,
+          3928,
+          3829,
+          3929,
+          3730,
+          3930,
+          3831,
+          3931,
+          3732,
+          3832
+        ],
+        "excluded_special_or_missing": {
+          "3932": 302
+        }
+      }
+    ],
+    "status": "CLIENT_BINARY_VERIFIED_3_84_114_67_TILES"
+  },
+  "tower_team_gain": {
+    "per_tower_type": null,
+    "per_tower_steps": null,
+    "status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+    "default_candidate_for_solver_sim": {
+      "status": "SERVER_DYNAMIC_DEFAULT_CANDIDATE",
+      "mapping": {
+        "5045": "迅疾",
+        "5536": "迅疾",
+        "4537": "兵粮",
+        "4822": "兵粮",
+        "3317": "战勋",
+        "3830": "战勋"
+      },
+      "steps_by_tower_level": {
+        "1": 5,
+        "2": 8,
+        "3": 10
+      }
+    },
+    "warning": "S23 Lv1/2/3 gain pattern cannot be assumed static: WatchtowerResult is server-dynamic and S24 had Lv2 战勋 8 steps."
+  },
+  "s24_historical_context": {
+    "war_merit_gain_percent": 40,
+    "status": "S24_GUIDE_ONLY_NOT_CURRENT_S25_RUNTIME_PROOF",
+    "url": "https://news.18183.com/yxxw/202606/8965331.html"
+  },
+  "not_closed": {
+    "start_grid": "SERVER_DYNAMIC (ProtoEnseiEnterResponse; default candidate 5733 overrideable via start_grid_override)",
+    "tower_team_gain": "SERVER_DYNAMIC (WatchtowerResult; default candidate overrideable via tower_buff_override)",
+    "per_level_normal_challenge_food": "S24 video candidate 100/110/120/130/140/150; server-side cost query (OPERATE_TYPE_GRID_QUERY=2)",
+    "starting_food_actions": "account/scenario input (Lv1=800 / Max-Buy Lv190=6800)",
+    "per_tile_final_exp": "server settlement plus modifiers (战勋 gain_value %, e.g. 40%, is server-sent)"
+  },
+  "do_not_infer_97_playable_days": "S25 season-window Sep11-Dec17 has 97 calendar days, archived playable_days=90 is user-confirmed only.",
+  "source_provenance": {
+    "repo": "ChaiMingKai/YUANZHENG-SOLVER",
+    "branch": "main",
+    "head": "76b59aebbb5240ad70b6d31d8bed36813738091f",
+    "archive_blob": "545f982377fe76ba5cbb6c4c7761e692ffa2eabf",
+    "economy_blob": "9987ae68c7e83b48977300b28d0a488fe7feffe8",
+    "client_version": "3.84.114",
+    "commit_3_84_114": "cf442685c3e24986694fe4301377a9b4cc74ff83",
+    "common_config_bytes_lfs_oid": "01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834",
+    "audit_file": "evidence/dump_3_84_114_rule_audit.json"
+  },
+  "client_version": "3.84.114",
+  "start_grid": {
+    "value": null,
+    "default_candidate_for_solver_sim": 5733,
+    "status": "SERVER_DYNAMIC_DEFAULT_CANDIDATE",
+    "note": "ProtoEnseiEnterResponse.client_ninkai_ensei carries grid_bitset/teams dynamically; not hardcoded in NinkaiEnseiMapConfig or Lua."
+  },
+  "resolved_by_3_84_114": {
+    "tower_target_grid_ids": "67 walkable battle tiles across NinkaiEnseiTowerConfig 133..138 (CLIENT_BINARY_VERIFIED_3_84_114)",
+    "boss_special_reward_pools": "71000377 (BOSS1=300 EXP + 80002895 随机白色远征饰品), 71000378 (BOSS2=500 EXP + 80002896 随机绿色远征饰品), 71000379 (BOSS3=1000 EXP + 80002897 随机紫色远征饰品 + 20600008 传送卷轴x1)",
+    "ornament_reward_pools": "71000362..71000373 (35 EXP + exact 玄猫/幽冥 ornament names from ItemConfig)",
+    "camp_reward_pools": "70111600 (100 fallback) and 70111601..70111605 (300/250/200/150/100 food)",
+    "patrol_reward_pools": "NinkaiEnseiGridLevelConfig -> 79992180..79992185 (200/210/220/230/240/250 conquest points)",
+    "trial_buffs": "18 Map 29 trial tiles joined to NinkaiEnseiBuffConfig (round omitted: whole-season duration per RuleConfig 270)",
+    "linked_activities": "NinkaiEnseiSeasonConfig seasonId=25: rankId=110, activities 210011..210016"
+  }
+}

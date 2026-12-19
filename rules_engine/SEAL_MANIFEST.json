@@ -1,0 +1,179 @@
+{
+  "seal_version": "2026-12-15-v4-live-verified",
+  "seal_status": "SEALED",
+  "sealed_at": "2026-12-15",
+  "movement_model": "OWN_TERRITORY_STANDARD",
+  "movement_families": [
+    "CONTINUOUS_EXPANSION",
+    "OWN_TERRITORY_MOVE",
+    "FLYING_RAIJIN",
+    "FIXED_TELEPORT"
+  ],
+  "s24_rules_fingerprint": {
+    "canonical_sha256": "f023ac73e0a0cfb0032f96baeb16a900fb8549a0002749631e4544f9ef950943",
+    "canonical_files": "30",
+    "rules_sha256": "9d16c9a612d01ef4fa9eaae126f4e6fec00abe65c81be2e455cd926b5ed5f8f5",
+    "schema_version": "3"
+  },
+  "verified_baselines": {
+    "s24_lv190_optimistic_100": {
+      "pure_exp": 67081,
+      "food_left": 6,
+      "weekly_policy": "OPTIMISTIC_100",
+      "total_otm_food": 1010,
+      "camp_food": 3950,
+      "war_merit_bonus": 2266,
+      "bagua_day": 8,
+      "occupied_count": 1085,
+      "closed_days": 90
+    },
+    "s24_lv190_guaranteed_weekly": {
+      "pure_exp": 67081,
+      "food_left": 6,
+      "weekly_policy": "GUARANTEED",
+      "total_otm_food": 1010,
+      "camp_food": 3950,
+      "war_merit_bonus": 2266,
+      "bagua_day": 8,
+      "occupied_count": 1085,
+      "closed_days": 90
+    }
+  },
+  "live_verification_ledger": {
+    "s25_map29_live_probes_total": 17,
+    "batch1_frontier_otm_and_grid_jump_disproof": {
+      "sample_count": 12,
+      "result": "Cross-unoccupied GRID_JUMP 100% disproved and removed; frontier walking strictly 40 + 8*k_owned under Bagua (50 + 10*k_owned pre-Bagua).",
+      "decisive_quotes": [
+        "2547->2845=80 > 2547->2843=72",
+        "2131->2129=80 (+32f detour)",
+        "2131->2427=96",
+        "2131->2326=104",
+        "2131->2647=160 (40+8*15)"
+      ]
+    },
+    "batch2_reusable_occupied_and_special_tiles": {
+      "sample_count": 5,
+      "result": "Activated 305 teleport OTM strictly 8*k_owned (9,30->9,20 = 184 = 23*8); plain occupied tiles non-clickable; 203 Lv5 Trial = 80 food / 55 EXP; 201 Lv3 = 96 food / 45 EXP; 304/303/305/203 official base food = 100/100/0/100."
+    },
+    "user_confirmed_s24_rules": [
+      "Day-1 Planting Hut 6,000 food (starting_food=6,800)",
+      "Unoccupied-tile BUY_LEVEL team unlock permitted; must occupy before advancing",
+      "Fixed teleport (305) deducts 1 strategic buff charge",
+      "Training ground (901) costs 0 AP (challengeable at AP=0)",
+      "Same-kind watchtower buffs stack remaining steps only (FIFO), never magnitude"
+    ],
+    "s24_live_leaderboard_corroboration": {
+      "date": "2026-09-09 22:00",
+      "top4_pure_exp": [
+        67106,
+        67091,
+        67086,
+        67081
+      ],
+      "note": "All four == 1 (mod 5) matching WM=2266 + Lv190 Pure EXP; #4=67081 matches verified baseline to the exact integer."
+    },
+    "s25_day1_to_94_continuous_video_audit": {
+      "date": "2026-12-14",
+      "account": "16-神而明之 (Lv1 0-Buy, start_grid=5442, starting_food=6800)",
+      "days_verified": "1-94 (94/94 exact continuous match, zero resets)",
+      "day94_final_state": {
+        "exp": 65676,
+        "level": 657,
+        "occupied_tiles": 1057,
+        "food_left": 70,
+        "scrolls": 0
+      },
+      "confirmed_rule_fixes": [
+        "Fixed teleport first activation counts both endpoints as occupied (+2) across all seasons",
+        "Patrol excludes occupied type=305 fixed teleport portals (S25 Day 4: 5xLv3 + 2xLv1 = 1500 pts)",
+        "S25 watchtower buffs 100% live-verified: 3830=兵粮, 4537=战勋, 4822=兵粮, 3317=战勋, 5045=迅疾, 5536=迅疾"
+      ]
+    },
+    "s24_day10_15_20_flying_raijin_video_audit": {
+      "date": "2026-12-15",
+      "videos_verified": [
+        "S24 Day 10 [BV1QTjs6aEss]: 4130 -> 2723 (same-component owned-connected frontier flight)",
+        "S24 Day 15 [BV1Et7B6JEuP]: 0 scrolls; walked 629 -> 435 (-64 food) -> portal 4250 -> walked 4849 (-80 food) -> Boss 4848 (+1 scroll)",
+        "S24 Day 20 [BV1pPTa6LEq2]: flew 2205 -> 1619 (same-component owned activated 305 portal) -> portal 3446 -> walked 3647"
+      ],
+      "confirmed_rule_fix": "Flying Raijin requires team standing on an occupied tile and a physically hex-connected owned path (`owned_reachable`, never crossing 305 portals or unowned gaps) to either an adjacent unoccupied walkable frontier tile or a re-enterable owned tile (305/901) inside that same connected owned component."
+    },
+    "v4_live_client_and_probe_seal": {
+      "date": "2026-12-15",
+      "evidence": "User-confirmed S25 play, live client 3.84.114 and historical route checks across S23-S25.",
+      "movement": [
+        "MOVE requires a target and only selects continuous expansion or own-territory walking. Food covers movement alone, even at zero AP with automatic combat off. Challenge costs settle separately.",
+        "Continuous expansion starts on owned land. An unoccupied origin can enter adjacent owned land and continue through owned hexes to a different frontier or reusable owned tile. No self-loop or direct unowned-to-unowned step. One owned step and a frontier cost 60 food, or 48 with Bagua.",
+        "Owned stops are strictly 305 and 901 at 10 food per step, 8 with Bagua. Occupied 201/202/203/302/303/304/306 are transit only. A frontier adds 50 or 40.",
+        "SCROLL_TELEPORT requires a target and Flying Raijin. Start on owned land. Land on a walkable frontier adjacent to that physical owned component or a different owned 305/901 within it. No gaps or portal links. Spend one global scroll and zero food, AP or buffs. No occupation or EXP. One initial scroll, one per Lv6 boss (S25 2345 and 3240), cap three, same-day cross-team use.",
+        "TELEPORT only uses the configured fixed pair from 305 including first arrival, walked or flown reentry and immediate reuse. Zero food, AP and EXP. First hop adds both missing endpoints once. Every hop spends one active charge per kind and moves to the other endpoint. Standalone portal occupation is illegal.",
+        "Reject incompatible movement families in actions and text. Normalize adjacent same-team entrance occupation and teleport with distinct endpoints, validate the pair in replay, and ignore only the matching historical exit echo. Split plain-waypoint walks require explicit replay opt-in and a reachable cost-equivalent path."
+      ],
+      "rewards": [
+        "Patrol needs a flag and at least five total owned tiles including portals. Global legal actions expose it. Sweep the highest 5 to 15 eligible tiles by warrant level, excluding 305. Three theme-3 Konoha badges add floor(base * 10 / 100) points on S23-S25.",
+        "TRAIN on 901 costs zero AP and food. Automatically settle new best-score tiers for the acting team only. At 1000 first occupation consumes one charge per active kind. The eight 1000-point tiers pay 30/30/50/50/80/80/100/100. Full score 8000 pays 520, with War Merit 780 on S23 or 728 on S24/S25. No deferred claim or duplicate payout.",
+        "TRADE on 302 costs 1000 conquest points, zero food and one AP. Swift waives AP even at raw zero (S25 5045 to 4947) without a gap. Raw-AP policy remains explicit. Spend each active kind once, gain 30 base EXP (42 at +40%) and relevel immediately.",
+        "Camp 306 is single use at zero food and AP. Add one AP up to 18 and stage food, no EXP. Spend one charge per active kind. S25 days 1/15/25/43/64 start 300/250/200/150/100 food.",
+        "Watchtower 304 consumes existing charges before the new grant takes effect. Same-kind charges queue FIFO without stacking magnitude. Bagua and Supply challenge discounts add. Supply does not discount movement.",
+        "Weekly claims count toward 500 EXP per week, immediately relevel without War Merit. At levels 20 and 60 spawn T1 and T2 on the selected team's occupied or frontier tile with six AP. Team actions synchronize selection. Locked or absent teams cannot be selected for actions or purchases.",
+        "Split purchases track purchased EXP separately. Pure EXP excludes purchases. Zero purchases preserve the old state format. Level cap 9999 with level 200 benefits thereafter (1600 food, 15 patrol tiles, three teams)."
+      ],
+      "verification": [
+        "Load season-specific static rules and map counts. Hex distance uses row minus ceil(column / 2). All walkable neighbor distances equal one on maps 27/28/29. S25 day 97 closes with no day 98 grants.",
+        "Strict apply rejects cost and effect gaps including unresolved trial replacement. Resource replay uses allow_gaps=False, actual Bagua theme completion and separate reporting of combat-only loadouts beyond six. Full loadout verification requires known replacement.",
+        "S23 resource replays 67325 and 65000 pure EXP (16 split walks for the latter). Both S24 legacy cross-portal flights rejected. S25 purchased 19000, pure EXP 70602, six food left."
+      ]
+    }
+  },
+  "sealed_file_count": 46,
+  "sha256_manifest": {
+    "canonical/accessory_tiles.json": "de833cefda367cde8a6a47705c74cf023c8a503601f11a2225868345b20062cc",
+    "canonical/bosses.json": "c5059ea2179017862f2d5abb255e87862cf6ea3f870e9ebdbfd10d4333341f21",
+    "canonical/buffs.json": "95c9a049c26fe2e360cfbced2b8413eeea372386a9edcce92f9da067b7596e02",
+    "canonical/daily_rules.json": "e663c11954f2b51aa8e542a30e4cde3554e10d2b9c66cfa1ede5a940588f5728",
+    "canonical/economy.json": "2a47dfa61185c6aa4cb4ac5dbcb1941abde6e59ce71fd761cf07969d6a1586b0",
+    "canonical/entities.json": "ffb83c911c6170bc0c7e5a43d8cfd7b99c3261061ab19e4431148f385d82bd9a",
+    "canonical/EXPEDITION_KNOWLEDGE_BASE.json": "da19ee4720eae612c2467a4826ec37085977e648eb138637368bb879431f53e2",
+    "canonical/food_tents.json": "af01f903356fe5b08f47e6aeb5f069889e948dc9857c5772ff74ce26211785eb",
+    "canonical/levels.json": "43c0b1364a003093a9e60d647b1b9467cd89276edcc1ada60c18b09bd832610b",
+    "canonical/map.json": "f0ccf462fe41143f6805bc4bdf3ee9da9a7081cebf5fdbc6e88aef4d16477731",
+    "canonical/medals.json": "9794c6296038de759f8ba32e99fc51d5e433bc7ad052e2b30c1366d433b5cca7",
+    "canonical/movement_rules.json": "41e1a9921a7b3f087866a564a8a374acd95def2286da1bafdf03769d1dbaf869",
+    "canonical/normal_edges.json": "f7d1c18d2a0862e4ca0e63f5a9581d2a34bd59a85bdf26c9cd00abddbbb68320",
+    "canonical/patrol.json": "d757d69c6eb1849c918bde3cac69eda9b447e8dc9d3c1990f69dc4cefc2cc5cf",
+    "canonical/protocol_notes.json": "1a0e2f95c5173bf886e7bcbdc10fd6d9884372f452007542b59d1c53766e47ca",
+    "canonical/season.json": "8883d5d00ffa5bfcd26fe6eb491769bb24abf8279fac581e43bec916881ca19c",
+    "canonical/season_archive/season23.json": "1187fe22e6e0525cec5681ad4a3739e2d39128f5b02fde795ed9bf8ac002a975",
+    "canonical/season_archive/season25.json": "5d95531c4a756aa2df2c2d8b67a75d9caf6ac88d994290eb75ecf70ae0fbc682",
+    "canonical/season_objective.json": "cacc0714f973adfea2c5dd33eaa952b590a8f8fe07bfadf148717485dd4e60f4",
+    "canonical/season_profiles.json": "13567132a4b0dcb9513393d45e3cce398902dda865ae9f95d2a15414a015b7c3",
+    "canonical/season_schedule.json": "77016bbee7f42e561052fb10c77c90db02656c847c4d3ec7aeb4e07632798847",
+    "canonical/solver_policies.json": "50e37fb5e731040c74680daa4c790549d3a298da7b2e903a9d77e50799130bb4",
+    "canonical/strategic_buffs.json": "a35336d656ed55ce76cc8ce04c466b2be5ace9f2f689aacc510a646922455a7c",
+    "canonical/teams.json": "ff0e4568a1a4689ef42839f125b58561760a639e60b236dc0567d0795e41c0f7",
+    "canonical/teleport_edges.json": "ad23cee53acbaf5b3bab5fb061a9f77fa10c9a416676f7dc5636b885ee7915fd",
+    "canonical/tile_types.json": "237af08651c73b2833d4b8878b01928508a256ddcd2f14b5115a2af3199c2f88",
+    "canonical/tiles.json": "81067d947cbf7a69e49dbc6f6e7370534991dd670de9ce7a051ab9934f1c82ca",
+    "canonical/unknowns.json": "9c4297d90d804487438936e4e38809e24159f0e1f1e643556e63beb757fe0f64",
+    "canonical/user_confirmed_facts.json": "46e646745c3831c87cd8878437756e9900df71df66aafe2c327e5d62c7f5db2e",
+    "canonical/v10_rule_state.json": "2e148aad99b59137c33d3099063065602a67fc149def2ad0e33714875334f3e7",
+    "canonical/watchtowers.json": "2ed4a8c06150daa0a84591383dfd132f969bbb75e40b1c47f157b4b4fe59af85",
+    "canonical/weekly_rules.json": "e58080c761394250e2a9257c89a0d3e2bc09d47f2c741092cc1ccfcd5bf814ed",
+    "rules_engine/__init__.py": "65f39454dd0b9a9b7e6378e58bad22a2647d2b69cf27d482bc90bad10d2890bc",
+    "rules_engine/data.py": "447c4fa891920a2e0b2829afffb197ebf02c6bf329127255e3ebf80a4803c21e",
+    "rules_engine/engine.py": "bde539f60f81c201cb18611886f4a6582040021f0745f1b408c91cce5dc8f4fd",
+    "rules_engine/events.py": "bfec76ce80ed4bd988cc52ebf5d40c2469516eaf957cbd2b7ca2c39785aadd58",
+    "rules_engine/geometry.py": "30d55537ca192f50d2949a9def7319272d9a4b8bd549374cde69475e1395c17c",
+    "rules_engine/mechanics.py": "9c10b20dcce66f4d7d20bfd630fbf61d36e7a8c767a2fb9c2248617f1c4aa955",
+    "rules_engine/movement.py": "3ec9f3963a578dbea66888b762226cdb9e372a55152b703246931ea67f83cb52",
+    "rules_engine/policy.py": "753e7307c00948bae8427cacc8d0db9f89b002707a245424b18f727b027ed736",
+    "rules_engine/season_adapter.py": "8a6922e111ecd75a9055f1d95c1dbd67d55dfbc2dfe6e9bf210e58d9aa984608",
+    "rules_engine/season_archive.py": "992c086c2c1c4b0b1ba1b96500abd28b966bfcb88549997c8ada271986c2fda3",
+    "rules_engine/season_profile.py": "ce013a594b2951ab4c6ec78c27f62c1807458894ef00beaf7e91b8d788f31278",
+    "rules_engine/state.py": "27ba0958d774eae2b6ef69be65ac0ccba7ff829b9d2b579eaa4fe9ca22a8c1fd",
+    "rules_engine/topology.py": "1dec15054f1c540e50c85b21f0fc4b6c727fb3e84567cf648589ab7c57731606",
+    "rules_engine/weekly.py": "44e8d0ba68a2e98bc8fa338e035e3fb2033327f591579b0229c6d1eb3a673967"
+  },
+  "unseal_policy": "Do NOT edit any file listed in sha256_manifest without explicit user authorization to unseal rules_engine."
+}

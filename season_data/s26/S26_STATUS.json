@@ -1,0 +1,166 @@
+{
+  "season": 26,
+  "map_id": 30,
+  "theme": "金刚如意",
+  "source": {
+    "client_version": "3.85.92",
+    "resource_version": "3.85.92.213",
+    "package": "com.tencent.hyrzol",
+    "snapshot_date": "2026-12-18",
+    "common_config_bytes_sha256": "29dd44428ab88d76fb0e9aea8c2be5b29dc830b69012cf2967082b31b4bb8ddd",
+    "config_descriptor_sha256": "3c4de1674dee89cbd7d2018c8606fa5464702f87daf86a1fa583a7041c5307bf",
+    "descriptor_source": "base.apk/assets/assetbundles/common/common_lua_bytes#config.proto",
+    "base_apk_sha256": "2bd7dfdd2764693814e0ed6333e88d2f5434ae908f25162fe8993b7ad240368c",
+    "camp_stage_notice": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+  },
+  "calendar_window_days": 90,
+  "playable_days": 90,
+  "playable_days_status": "USER_CONFIRMED_90_PLAYABLE_DAYS",
+  "hd_map": {
+    "filename": "Map30_HD_transparent.png",
+    "size_bytes": 12405420,
+    "dimensions": [6820, 5407],
+    "git_blob_sha1": "8db6272adbb3b056d50bd87dbf1794563df0bb56",
+    "alpha_iou_vs_official_smallmap": 0.913039292,
+    "missing_resource_references": 0
+  },
+  "verified_static": {
+    "map30_rows_in_source": 1605,
+    "walkable_count": 1481,
+    "map_type_counts": {
+      "101": 124,
+      "201": 1302,
+      "202": 7,
+      "203": 18,
+      "302": 40,
+      "303": 60,
+      "304": 6,
+      "305": 30,
+      "306": 15,
+      "901": 3
+    },
+    "teleport_pairs": 15,
+    "tower_targets": 70,
+    "reward_pools": 36,
+    "camp_stage_food": [
+      300,
+      250,
+      200,
+      150,
+      100
+    ],
+    "level_count": 200,
+    "s25_map_rows_matched": 1701,
+    "level_food_patrol_and_teams_equal_s25": true,
+    "camp_stage_dates": [
+      {
+        "stage": 1,
+        "from": "2026-12-18 05:00",
+        "to_exclusive": "2027-01-01 05:00",
+        "camp_food": 300,
+        "pool": 70111601,
+        "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+      },
+      {
+        "stage": 2,
+        "from": "2027-01-01 05:00",
+        "to_exclusive": "2027-01-08 05:00",
+        "camp_food": 250,
+        "pool": 70111602,
+        "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+      },
+      {
+        "stage": 3,
+        "from": "2027-01-08 05:00",
+        "to_exclusive": "2027-01-22 05:00",
+        "camp_food": 200,
+        "pool": 70111603,
+        "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+      },
+      {
+        "stage": 4,
+        "from": "2027-01-22 05:00",
+        "to_exclusive": "2027-02-12 05:00",
+        "camp_food": 150,
+        "pool": 70111604,
+        "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+      },
+      {
+        "stage": 5,
+        "from": "2027-02-12 05:00",
+        "to_exclusive": "2027-03-18 05:00",
+        "camp_food": 100,
+        "pool": 70111605,
+        "evidence": "USER_SUPPLIED_OFFICIAL_S26_NOTICE"
+      }
+    ]
+  },
+  "unverified": [],
+  "assumptions": [
+    "90 playable days confirmed by user",
+    "6800 opening food (800 base + 6000 planting hut) and 0 purchased EXP confirmed by user",
+    "S25 rules inherited where unchanged (confirmed by user)"
+  ],
+  "live_ui_verified": {
+    "starting_grid": {
+      "value": 4730,
+      "status": "LIVE_UI_INFERRED_FROM_ADB_GRID_SELECTION",
+      "evidence": [
+        "live_evidence/neighbor_4729.png",
+        "live_evidence/neighbor_4731.png",
+        "live_evidence/team_selected.png"
+      ]
+    },
+    "tower_buffs": {
+      "status": "LIVE_UI_READ_FROM_TILE_DETAILS",
+      "assignments": {
+        "2543": {
+          "level": 3,
+          "buff": "兵粮"
+        },
+        "2815": {
+          "level": 3,
+          "buff": "兵粮"
+        },
+        "3722": {
+          "level": 2,
+          "buff": "战勋"
+        },
+        "3638": {
+          "level": 2,
+          "buff": "战勋"
+        },
+        "5325": {
+          "level": 1,
+          "buff": "迅疾"
+        },
+        "5334": {
+          "level": 1,
+          "buff": "迅疾"
+        }
+      },
+      "evidence": [
+        "live_evidence/tower_locations.png",
+        "live_evidence/tower_2543.png",
+        "live_evidence/tower_2815.png",
+        "live_evidence/tower_3722.png",
+        "live_evidence/tower_3638.png",
+        "live_evidence/tower_5325.png",
+        "live_evidence/tower_5334.png"
+      ]
+    },
+    "read_only": true,
+    "movement_executed": false,
+    "starting_food": {
+      "value": 800,
+      "status": "LIVE_UI_READ_FROM_MAP_HUD",
+      "evidence": [
+        "live_evidence/team_selected.png"
+      ]
+    },
+    "purchase_exp": {
+      "value": null,
+      "status": "NOT_DIRECTLY_VISIBLE_IN_READ_ONLY_MAP_UI"
+    }
+  }
+}

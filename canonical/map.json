@@ -1,0 +1,396 @@
+{
+ "_meta": {
+  "description": "S24 map geometry, coordinate system and topology",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_LUA_MODEL",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_core",
+    "container": "TextAsset 'NinkaiEnseiModel.lua'",
+    "extracted_to": "extracted/lua/common_lua_core/NinkaiEnseiModel.lua"
+   },
+   {
+    "source_id": "SRC_LUA_GRIDITEM",
+    "status": "CONFIRMED_CLIENT_CODE",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_res",
+    "container": "TextAsset 'NinkaiEnseiMapGridItem.lua', constants ODD_SURROUND_GRID_OFFSET / EVEN_SURROUND_GRID_OFFSET",
+    "extracted_to": "extracted/lua/common_lua_res/NinkaiEnseiMapGridItem.lua"
+   },
+   {
+    "source_id": "SRC_UNITY_MAPCOMP",
+    "status": "CONFIRMED_ASSET",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/ui/ui_ninkaienseimapview",
+    "container": "MonoBehaviour 'NinkaiEnseiMap' (RowNum/ColumnNum/ColumnGap/HorizontalGap/VerticalGap)",
+    "extracted_to": "reports/MAP_STRUCTURE.md"
+   },
+   {
+    "source_id": "SRC_REFERENCE_IMAGE",
+    "status": "CONFIRMED_ASSET",
+    "raw_file": "raw/reference/Map28_HD_transparent.png",
+    "container": "user-supplied high-resolution render of the S24 map",
+    "extracted_to": "extracted/image_registration.json"
+   }
+  ]
+ },
+ "map_id": 28,
+ "rows": 60,
+ "columns": 60,
+ "tile_count": 1510,
+ "coordinate_system": {
+  "original_game_coordinate": "gridId (int) = row*100 + col, row 1..60, col 1..60",
+  "evidence": "CONFIRMED_CLIENT_CODE",
+  "bitset_index": "(row-1)*60 + (col-1)  -- index into NinkaiEnsei.grid_bitset",
+  "derived_axial": "flat-top odd-q offset -> axial (q,r); DERIVED, never substituted for the game coordinate"
+ },
+ "adjacency": {
+  "kind": "hexagonal, 6 neighbours",
+  "evidence": "CONFIRMED_CLIENT_CODE",
+  "selector": "parity of gridId (equivalently of col): odd -> ODD table, even -> EVEN table",
+  "direction_order": [
+   "upper_left",
+   "up",
+   "upper_right",
+   "lower_left",
+   "down",
+   "lower_right"
+  ],
+  "odd_offsets": [
+   -101,
+   -100,
+   -99,
+   -1,
+   100,
+   1
+  ],
+  "even_offsets": [
+   -1,
+   -100,
+   1,
+   99,
+   100,
+   101
+  ],
+  "rotation_angles": [
+   -300,
+   0,
+   -60,
+   -240,
+   -180,
+   -120
+  ],
+  "boundary_rule": "offsets are only valid when the result stays within row 1..60 / col 1..60 and moves at most one row and one column; column 0 / 61 never exist in config so the raw id arithmetic cannot wrap onto a real tile"
+ },
+ "type_counts": {
+  "101": 58,
+  "201": 1287,
+  "202": 7,
+  "203": 18,
+  "302": 40,
+  "303": 60,
+  "304": 6,
+  "305": 16,
+  "306": 15,
+  "901": 3
+ },
+ "level_counts": {
+  "1": 139,
+  "2": 222,
+  "3": 356,
+  "4": 288,
+  "5": 240,
+  "6": 207,
+  "None": 58
+ },
+ "walkable_tiles": 1452,
+ "barrier_tiles": 58,
+ "regions_normal_adjacency_only": [
+  {
+   "index": 0,
+   "size": 932,
+   "example_tiles": [
+    435,
+    534,
+    535,
+    629,
+    630,
+    634,
+    635,
+    730
+   ]
+  },
+  {
+   "index": 1,
+   "size": 361,
+   "example_tiles": [
+    808,
+    909,
+    910,
+    1009,
+    1010,
+    1011,
+    1012,
+    1109
+   ]
+  },
+  {
+   "index": 2,
+   "size": 66,
+   "example_tiles": [
+    4250,
+    4350,
+    4449,
+    4450,
+    4548,
+    4549,
+    4550,
+    4646
+   ]
+  },
+  {
+   "index": 3,
+   "size": 50,
+   "example_tiles": [
+    1756,
+    1854,
+    1855,
+    1856,
+    1857,
+    1954,
+    1955,
+    1956
+   ]
+  },
+  {
+   "index": 4,
+   "size": 43,
+   "example_tiles": [
+    652,
+    752,
+    753,
+    754,
+    851,
+    852,
+    853,
+    854
+   ]
+  }
+ ],
+ "regions_with_teleports": [
+  {
+   "index": 0,
+   "size": 1452
+  }
+ ],
+ "region_finding": "Normal hex adjacency alone leaves 5 disconnected walkable regions ([932, 361, 66, 50, 43]). Adding the 8 configured teleport pairs merges them into 1 region(s). This independently reproduces the user-confirmed meaning of the white lines on the reference map.",
+ "image_registration": {
+  "map_id": 28,
+  "image": "Map28_HD_transparent.png",
+  "image_width": 6820,
+  "image_height": 5407,
+  "model": "x = x0 + (col-1)*dx ; y = y0 + (row-1)*dy + (stagger if col even else 0)",
+  "x0": 76.0,
+  "y0": 48.0,
+  "dx": 113.0,
+  "dy": 88.0,
+  "stagger": 43.0,
+  "estimator_a_corner_islands": {
+   "x0": 76.0,
+   "y0": 48.0,
+   "dx": 113.0,
+   "dy": 88.0,
+   "stagger": 43.0,
+   "corner_boxes": {
+    "top_left": {
+     "x_min": 0,
+     "x_max": 152,
+     "y_min": 0,
+     "y_max": 171,
+     "pixels": 19183
+    },
+    "top_right": {
+     "x_min": 6667,
+     "x_max": 6819,
+     "y_min": 43,
+     "y_max": 214,
+     "pixels": 19183
+    },
+    "bottom_left": {
+     "x_min": 0,
+     "x_max": 152,
+     "y_min": 5192,
+     "y_max": 5363,
+     "pixels": 19183
+    },
+    "bottom_right": {
+     "x_min": 6667,
+     "x_max": 6819,
+     "y_min": 5235,
+     "y_max": 5406,
+     "pixels": 19183
+    }
+   },
+   "top_face_height": {
+    "top_left": 88,
+    "top_right": 88,
+    "bottom_left": 88,
+    "bottom_right": 88
+   },
+   "top_face_centres": {
+    "top_left": [
+     76.0,
+     48.0
+    ],
+    "top_right": [
+     6743.0,
+     91.0
+    ],
+    "bottom_left": [
+     76.0,
+     5240.0
+    ],
+    "bottom_right": [
+     6743.0,
+     5283.0
+    ]
+   },
+   "note": "col 60 is even, so (1,60)-(1,1) is exactly one stagger"
+  },
+  "estimator_b_lattice_fold": {
+   "x0_mod_dx": 76.85523108128442,
+   "y0_mod_dy": 47.06011869815106,
+   "correlation": 0.31586930582978284
+  },
+  "coverage_measured": {
+   "tiles": 1510,
+   "tile_coverage_mean": 1.0,
+   "tiles_fully_covered": 1510,
+   "clean_empty_cells": 1850,
+   "empty_coverage_mean": 0.0103,
+   "empty_fully_clear": 1704,
+   "score": 0.9897
+  },
+  "coverage_previous": {
+   "tiles": 1510,
+   "tile_coverage_mean": 0.967,
+   "tiles_fully_covered": 1339,
+   "clean_empty_cells": 1850,
+   "empty_coverage_mean": 0.0383,
+   "empty_fully_clear": 1668,
+   "score": 0.9287
+  },
+  "previous_registration": {
+   "x0": 30.0,
+   "y0": 55.0,
+   "dx": 113.0,
+   "dy": 88.0,
+   "stagger": 44.0
+  },
+  "previous_registration_error": {
+   "dx0": 46.0,
+   "dy0": -7.0,
+   "dstagger": -1.0
+  },
+  "evidence": "MEASURED_FROM_CONFIRMED_ASSET: four isolated corner barrier islands in raw/reference/Map28_HD_transparent.png, cross-checked by a whole-map hexagon-seam phase fold and by special-node sprite residuals",
+  "estimator_c_sprite_residuals": {
+   "watchtower": {
+    "used": 6,
+    "total": 6,
+    "median": [
+     0.0,
+     0.01
+    ],
+    "std": [
+     0.06,
+     0.05
+    ],
+    "max_abs": [
+     0.1,
+     0.08
+    ]
+   },
+   "camp": {
+    "used": 15,
+    "total": 15,
+    "median": [
+     0.0,
+     0.0
+    ],
+    "std": [
+     0.01,
+     0.05
+    ],
+    "max_abs": [
+     0.01,
+     0.12
+    ]
+   },
+   "teleport": {
+    "used": 16,
+    "total": 16,
+    "median": [
+     0.0,
+     0.0
+    ],
+    "std": [
+     0.01,
+     0.01
+    ],
+    "max_abs": [
+     0.01,
+     0.01
+    ]
+   },
+   "merchant": {
+    "used": 40,
+    "total": 40,
+    "median": [
+     0.0,
+     0.01
+    ],
+    "std": [
+     0.01,
+     0.05
+    ],
+    "max_abs": [
+     0.01,
+     0.07
+    ]
+   },
+   "tablet": {
+    "used": 60,
+    "total": 60,
+    "median": [
+     0.0,
+     0.01
+    ],
+    "std": [
+     0.01,
+     0.04
+    ],
+    "max_abs": [
+     0.02,
+     0.06
+    ]
+   }
+  },
+  "measurement_source": "tools.measure_registration -> extracted/image_registration.json"
+ },
+ "client_layout_component": {
+  "source": "MonoBehaviour NinkaiEnseiMap in ui/ui_ninkaienseimapview",
+  "ColumnGap": 88.0,
+  "HorizontalGap": 113.0,
+  "VerticalGap": 43.0,
+  "note": "Independently equals the spacing measured from the reference render by tools.measure_registration: dx=113 (HorizontalGap), dy=88 (ColumnGap), stagger=43 (VerticalGap). stagger is deliberately NOT dy/2=44: the client lattice is 1 px off a perfect hexagonal tiling and that is preserved."
+ }
+}

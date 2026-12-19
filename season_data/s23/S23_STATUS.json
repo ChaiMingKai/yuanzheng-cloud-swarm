@@ -1,0 +1,70 @@
+{
+  "season": 23,
+  "map_id": 27,
+  "recorded_at": "2026-11-01",
+  "purpose": "S23 historical static data, confirmed reward pools, scope-limited original S23 video observations (not native S23 Day90 solver)",
+  "verified_static": {
+    "map27_rows_in_source": 1726,
+    "map_type_counts": {
+      "101_barrier": 191,
+      "201_normal_battle": 1374,
+      "202_boss": 7,
+      "203_trial": 18,
+      "302_merchant": 40,
+      "303_tablet": 60,
+      "304_watchtower": 6,
+      "305_teleport": 12,
+      "306_camp": 15,
+      "901_experience_ground": 3
+    },
+    "towers_config_exact": 6,
+    "tower_grid_ids_total": 58,
+    "teleport_endpoints": 12,
+    "teleport_pairs": 6,
+    "camp_count": 15,
+    "merchant_count": 40,
+    "tablet_count": 60,
+    "special_reward_ids": 15,
+    "special_reward_placements": 19,
+    "HD_map_source_visual_validation": "PASS_IN_PRIOR_PROJECT_EVIDENCE",
+    "special_reward_pool_contents": 15,
+    "special_exp_item_id": 20600000
+  },
+  "not_yet_proven": {
+    "full_1726_row_map_embedded_in_this_zip": "NO; authenticated fetch_sources.py can retrieve it",
+    "Map27_HD_transparent_png_embedded": "NO; authenticated optional download available",
+    "server_weekly_bonus_parity": "NOT_FULLY_VERIFIED",
+    "full_S23_Day1_to_Day90_simulator_replay": "NOT_EXECUTED",
+    "global_best_S23_score": "UNKNOWN",
+    "direct_start_tile_id_frame": "NOT_CAPTURED; 1039 INFERRED_STRONG",
+    "s23_comprehensive_movement_and_buff_legality": "PARTIAL_S23_VIDEO_EVIDENCE",
+    "s23_late_season_runtime_settlement": "NOT_EXECUTED"
+  },
+  "source": {
+    "map_data_repo": "ChaiMingKai/YUANZHENG-SOLVER",
+    "map_source_branch": "feature/multiseason-s23-s25-simulator-20261015",
+    "map_source_ref": "4105aa5979e3a11fc603d93a78696c748e1c507e",
+    "NinkaiEnseiMapConfig_git_blob": "d6eed35d96f939dcddf8e08a489c67a5b4f475d5",
+    "NinkaiEnseiTowerConfig_git_blob": "237af3fa85a2162f9e01cb1ae6ee4751d9dd72de",
+    "map27_hd_repo": "ChaiMingKai/naruto-hyrzol-dump",
+    "map27_hd_ref": "experiment/s23-s25-s24-quality-20261031",
+    "map27_hd_path": "analysis/evidence/expedition_map_s23_reconstruction/Map27_HD_transparent.png",
+    "map27_hd_git_blob": "41aad43a6bc787ac78ba57b615d6a5184bb18b3e",
+    "map27_hd_sha256": "d32d6d21fba20c7e1a3209e0b48b3d4cef9ebef57ad21a08f2d8c42db83afcf4",
+    "original_Map27_closure": "analysis/evidence/expedition_map_s23_reconstruction/Map27_final_closure_20260912.json",
+    "original_automatic_visual_gate": "PASS (source record)",
+    "original_manual_visual_gate": "PASS (source record)",
+    "github_written_this_turn": false,
+    "reward_pool_git_blob": "ebae6e908feaca61c589bdb47506271ec0355fca",
+    "item_config_git_blob": "d60083286b0f4d124085d5a2fb07c6fb33bfcadd"
+  },
+  "video_evidence": {
+    "start_grid_1039": "INFERRED_STRONG_NOT_DIRECT_LABEL",
+    "supply_tower_40_percent": "S23_VIDEO_SUPPORTED_122_BATTLES_135_MOVES_SCOPED",
+    "s23_combat_base_L1_L2_L3": "OBSERVED",
+    "s23_bagua20": "VIDEO_SUPPORTED",
+    "s23_L4_L6_costs": "MODEL_NOT_DIRECTLY_OBSERVED",
+    "team0_initial_obtainable_food_6800": "USER_CONFIRMED",
+    "current_status": "STATIC_CONFIG_AND_SCOPED_VIDEO_RULES_CLOSED_DAY90_NOT_EXECUTED"
+  }
+}

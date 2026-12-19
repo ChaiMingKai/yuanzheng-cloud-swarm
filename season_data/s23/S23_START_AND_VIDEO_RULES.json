@@ -1,0 +1,82 @@
+{
+  "season": 23,
+  "map_id": 27,
+  "first_team_start_grid": {
+    "value": 1039,
+    "team_index": 0,
+    "status": "INFERRED_STRONG_S23_VIDEO_LANDMARK_TRIANGULATION",
+    "not_direct_grid_id_frame": true,
+    "first_day_route": [
+      1039,
+      1139,
+      1239,
+      1238,
+      1337,
+      1336,
+      1436
+    ],
+    "evidence_path": "analysis/s23_video_parity/DAY1_VISUAL_REPLAY_TRACE.json"
+  },
+  "original_video_verified": {
+    "unoccupied_one_step_food": {
+      "value": 50,
+      "scope": "observed unbuffed adjacent Day1-3 moves"
+    },
+    "ordinary_base_challenge_food_by_level": {
+      "1": 100,
+      "2": 110,
+      "3": 120,
+      "4": "MODEL_130_NOT_DIRECT_VIDEO_VERIFIED",
+      "5": "MODEL_140_FROM_112_AFTER_BAGUA20",
+      "6": "MODEL_150_NOT_DIRECT_VIDEO_VERIFIED"
+    },
+    "owned_path_food_per_intermediate": {
+      "value": 10,
+      "status": "S23_VIDEO_COST_DECOMPOSITION_INFERRED"
+    },
+    "eight_bagua_reduction_percent": {
+      "value": 20,
+      "status": "S23_VIDEO_SUPPORTED_AFTER_FULL_8_OF_8",
+      "post_bagua_move_food": 40,
+      "post_bagua_owned_path_edge_food": 8
+    },
+    "supply_tower": {
+      "grid_ids": [
+        2223,
+        2622
+      ],
+      "battle_food_reduction_percent": 40,
+      "charges_per_tower_per_team": 8,
+      "scope": "challenge_food_only",
+      "evidence": "S23 Day4-6 original source video",
+      "discounted_challenges_observed": 16,
+      "next_full_price_battle": "Day6 grid2927"
+    },
+    "crosscheck": {
+      "original_s23_video_challenge_food_debits_matching": 122,
+      "original_s23_video_move_food_debits_matching": 135,
+      "status": "SCOPED_VIDEO_REFERENCE_REPLAY_NOT_COMPLETE_NATIVE_DAY90_ENGINE"
+    },
+    "first_day_visible_food": 3200,
+    "user_confirmed_full_opening_food_obtainable": 6800
+  },
+  "remaining_exclusions": [
+    "No full independently executed S23 Day1-90 engine or solver acceptance",
+    "Direct on-screen numeric ID for team0 initial grid 1039 not captured",
+    "Do not automatically assume all future complex buffs stack",
+    "S23 Day13 portal5223 72 Food routing legality unresolved",
+    "All original Day1-90 video events not reconstructed",
+    "Source video challenge/EXP observation is context-specific; not equivalent to server parameter closure"
+  ],
+  "source": {
+    "repo": "ChaiMingKai/YUANZHENG-SOLVER",
+    "branch": "analysis/s23-video-day90-parity-20261017",
+    "sha": "a7205ef333ec8d4a6e1b7d06e39492078ecfccb6",
+    "source_paths": [
+      "analysis/s23_video_parity/STATE.json",
+      "analysis/s23_video_parity/DAY1_VISUAL_REPLAY_TRACE.json",
+      "analysis/s23_video_parity/S23_RULE_SETTLEMENT_GATE.md",
+      "rules_engine/s23_observed_rules.py"
+    ]
+  }
+}

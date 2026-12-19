@@ -1,0 +1,1213 @@
+{
+ "_meta": {
+  "description": "Expedition camps / food tents (blue markers)",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_GRIDSUMMARY",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiGridSummaryConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiGridSummaryConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiGridSummaryConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_REWARDPOOL",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAssets 'RewardPoolConfig' and 'RewardConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/RewardPoolConfig.json"
+   },
+   {
+    "source_id": "SRC_PROTO_ENSEI",
+    "status": "CONFIRMED_PROTOCOL",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_bytes",
+    "container": "TextAsset 'client_ninkai_ensei.proto' (serialized FileDescriptorSet)",
+    "extracted_to": "extracted/proto/client_ninkai_ensei.protobin"
+   },
+   {
+    "source_id": "SRC_USER_FACTS",
+    "status": "USER_CONFIRMED",
+    "raw_file": "USER_CONFIRMED_FACTS.md",
+    "container": "facts supplied directly by the user from gameplay observation"
+   }
+  ]
+ },
+ "count": 15,
+ "camps": [
+  {
+   "camp_id": "CAMP-1228",
+   "tile_id": 1228,
+   "game_coordinate": {
+    "row": 12,
+    "col": 28
+   },
+   "level": 5,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-1308",
+   "tile_id": 1308,
+   "game_coordinate": {
+    "row": 13,
+    "col": 8
+   },
+   "level": 2,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-1422",
+   "tile_id": 1422,
+   "game_coordinate": {
+    "row": 14,
+    "col": 22
+   },
+   "level": 2,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-1547",
+   "tile_id": 1547,
+   "game_coordinate": {
+    "row": 15,
+    "col": 47
+   },
+   "level": 4,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-1721",
+   "tile_id": 1721,
+   "game_coordinate": {
+    "row": 17,
+    "col": 21
+   },
+   "level": 6,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-1734",
+   "tile_id": 1734,
+   "game_coordinate": {
+    "row": 17,
+    "col": 34
+   },
+   "level": 6,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-1818",
+   "tile_id": 1818,
+   "game_coordinate": {
+    "row": 18,
+    "col": 18
+   },
+   "level": 2,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-2056",
+   "tile_id": 2056,
+   "game_coordinate": {
+    "row": 20,
+    "col": 56
+   },
+   "level": 4,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-2142",
+   "tile_id": 2142,
+   "game_coordinate": {
+    "row": 21,
+    "col": 42
+   },
+   "level": 4,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-2733",
+   "tile_id": 2733,
+   "game_coordinate": {
+    "row": 27,
+    "col": 33
+   },
+   "level": 5,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-2923",
+   "tile_id": 2923,
+   "game_coordinate": {
+    "row": 29,
+    "col": 23
+   },
+   "level": 3,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-3848",
+   "tile_id": 3848,
+   "game_coordinate": {
+    "row": 38,
+    "col": 48
+   },
+   "level": 5,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-4544",
+   "tile_id": 4544,
+   "game_coordinate": {
+    "row": 45,
+    "col": 44
+   },
+   "level": 3,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-4930",
+   "tile_id": 4930,
+   "game_coordinate": {
+    "row": 49,
+    "col": 30
+   },
+   "level": 3,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  },
+  {
+   "camp_id": "CAMP-5550",
+   "tile_id": 5550,
+   "game_coordinate": {
+    "row": 55,
+    "col": 50
+   },
+   "level": 6,
+   "reward_pool_id": 70111131,
+   "reward_pool_contents": [
+    {
+     "PoolID": 70111131,
+     "ItemID": 20600002,
+     "ItemCount": 200,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-营地奖励",
+   "food_reward_static": 200,
+   "food_reward_static_status": "CONFIRMED_CONFIG",
+   "food_reward_authoritative": "The client does NOT use the single static pool at runtime: NinkaiEnseiGridInfoDialog.lua calls RewardPoolUtil.GetRewardPoolItem(yingdi_query_result.reward_item_pool_id), a pool id the server chooses from the season stage. v10 supplies the stage schedule and the client config carries the matching per-stage pools.",
+   "food_reward_authoritative_status": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage": [
+    {
+     "stage": 1,
+     "from": "2026-06-12 05:00",
+     "to": "2026-06-22 05:00",
+     "food": 300,
+     "pool": 70111601
+    },
+    {
+     "stage": 2,
+     "from": "2026-06-22 05:00",
+     "to": "2026-07-02 05:00",
+     "food": 250,
+     "pool": 70111602
+    },
+    {
+     "stage": 3,
+     "from": "2026-07-02 05:00",
+     "to": "2026-07-22 05:00",
+     "food": 200,
+     "pool": 70111603
+    },
+    {
+     "stage": 4,
+     "from": "2026-07-22 05:00",
+     "to": "2026-08-12 05:00",
+     "food": 150,
+     "pool": 70111604
+    },
+    {
+     "stage": 5,
+     "from": "2026-08-12 05:00",
+     "to": "2026-09-10 05:00",
+     "food": 100,
+     "pool": 70111605
+    }
+   ],
+   "food_by_season_stage_evidence": "SCREENSHOT_CONFIRMED",
+   "food_by_season_stage_config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100 粮草, matching the stage schedule from the official rule screenshot",
+   "action_restore": 1,
+   "action_restore_is_net": true,
+   "action_restore_evidence": "VIDEO_CONFIRMED",
+   "action_restore_note": "v10: the camp popup previews the action counter going 10->11 and 7->8, so the first successful occupation is a NET +1 - it is not 'spend 1 then regain 1'.",
+   "action_restore_can_exceed_daily_cap": true,
+   "action_restore_cap": "storage cap 18 (NinkaiEnseiSeasonConfig.maxActionTimes)",
+   "activation_food_cost": 0,
+   "activation_action_cost": 0,
+   "repeatability": "one-time per camp tile: the first successful occupation grants the action and the food, and the camp cannot be triggered again.",
+   "repeatability_status": "USER_CONFIRMED",
+   "repeatability_note": "v10 closes this. NinkaiEnseiSeasonConfig.campTimes = 1 is consistent with it; EnseiTeam.camp_times / camp_end_time remain server bookkeeping.",
+   "ownership": "tile occupation is GLOBAL; camp usage counter is TEAM (EnseiTeam.camp_times)",
+   "ownership_evidence": "CONFIRMED_PROTOCOL",
+   "user_naming": "user-confirmed as 远征粮草帐篷 / Expedition Food Tent (blue circular marker); client name is 远征营地 / Camp"
+  }
+ ]
+}

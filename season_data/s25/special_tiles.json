@@ -1,0 +1,3859 @@
+{
+  "watchtowers": [
+    {
+      "grid_id": 3317,
+      "row": 33,
+      "col": 17,
+      "level": 3,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "args": [
+        137,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": 137,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3215,
+        3315,
+        3415,
+        3216,
+        3316,
+        3217,
+        3417,
+        3218,
+        3318,
+        3219,
+        3319,
+        3419
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "affected_count": 12,
+      "excluded_special_or_missing": {},
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "base_reward_pool_exp": 45
+    },
+    {
+      "grid_id": 3830,
+      "row": 38,
+      "col": 30,
+      "level": 3,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "args": [
+        138,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": 138,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        3728,
+        3828,
+        3928,
+        3829,
+        3929,
+        3730,
+        3930,
+        3831,
+        3931,
+        3732,
+        3832
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "3932": 302
+      },
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "base_reward_pool_exp": 45
+    },
+    {
+      "grid_id": 4537,
+      "row": 45,
+      "col": 37,
+      "level": 2,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "args": [
+        135,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": 135,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        4435,
+        4535,
+        4635,
+        4436,
+        4536,
+        4437,
+        4637,
+        4438,
+        4538,
+        4439,
+        4539,
+        4639
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "affected_count": 12,
+      "excluded_special_or_missing": {},
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "base_reward_pool_exp": 40
+    },
+    {
+      "grid_id": 4822,
+      "row": 48,
+      "col": 22,
+      "level": 2,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "args": [
+        136,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": 136,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        4720,
+        4820,
+        4920,
+        4821,
+        4921,
+        4722,
+        4922,
+        4823,
+        4923,
+        4724,
+        4824,
+        4924
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "affected_count": 12,
+      "excluded_special_or_missing": {},
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "base_reward_pool_exp": 40
+    },
+    {
+      "grid_id": 5045,
+      "row": 50,
+      "col": 45,
+      "level": 1,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "args": [
+        133,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": 133,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        5043,
+        5143,
+        4944,
+        5044,
+        4945,
+        5145,
+        4946,
+        5046,
+        5047
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "affected_count": 9,
+      "excluded_special_or_missing": {
+        "4943": 101,
+        "4947": 302,
+        "5147": "MISSING"
+      },
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "base_reward_pool_exp": 35
+    },
+    {
+      "grid_id": 5536,
+      "row": 55,
+      "col": 36,
+      "level": 1,
+      "type": 304,
+      "type_cn": "瞭望塔",
+      "args": [
+        134,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": 134,
+      "watchtower_combat_debuff_id": 21,
+      "watchtower_affected_grid_ids": [
+        5434,
+        5534,
+        5634,
+        5535,
+        5635,
+        5436,
+        5636,
+        5537,
+        5637,
+        5438,
+        5538
+      ],
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "affected_count": 11,
+      "excluded_special_or_missing": {
+        "5638": "MISSING"
+      },
+      "precise_target_gridids_status": "CLIENT_BINARY_VERIFIED_3_84_114",
+      "strategic_gain_status": "SERVER_DYNAMIC_WATCHTOWER_RESULT",
+      "base_reward_pool_exp": 35
+    }
+  ],
+  "teleports": [
+    {
+      "grid_id": 527,
+      "row": 5,
+      "col": 27,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        3844,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3844,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 742,
+      "row": 7,
+      "col": 42,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        3655,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3655,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 920,
+      "row": 9,
+      "col": 20,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        4043,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 4043,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 2107,
+      "row": 21,
+      "col": 7,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        5217,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 5217,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 3655,
+      "row": 36,
+      "col": 55,
+      "level": 1,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        742,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 742,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 3705,
+      "row": 37,
+      "col": 5,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        3806,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3806,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 3806,
+      "row": 38,
+      "col": 6,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        3705,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 3705,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 3844,
+      "row": 38,
+      "col": 44,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        527,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 527,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 4043,
+      "row": 40,
+      "col": 43,
+      "level": 3,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        920,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 920,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 5217,
+      "row": 52,
+      "col": 17,
+      "level": 1,
+      "type": 305,
+      "type_cn": "传送点",
+      "args": [
+        2107,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": 2107,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    }
+  ],
+  "camps": [
+    {
+      "grid_id": 930,
+      "row": 9,
+      "col": 30,
+      "level": 3,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 1439,
+      "row": 14,
+      "col": 39,
+      "level": 3,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 1944,
+      "row": 19,
+      "col": 44,
+      "level": 5,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 2236,
+      "row": 22,
+      "col": 36,
+      "level": 6,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 2256,
+      "row": 22,
+      "col": 56,
+      "level": 6,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 2419,
+      "row": 24,
+      "col": 19,
+      "level": 5,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 2532,
+      "row": 25,
+      "col": 32,
+      "level": 5,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 2626,
+      "row": 26,
+      "col": 26,
+      "level": 4,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 2848,
+      "row": 28,
+      "col": 48,
+      "level": 4,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 3746,
+      "row": 37,
+      "col": 46,
+      "level": 6,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 3751,
+      "row": 37,
+      "col": 51,
+      "level": 2,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 3808,
+      "row": 38,
+      "col": 8,
+      "level": 4,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 3841,
+      "row": 38,
+      "col": 41,
+      "level": 3,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 4915,
+      "row": 49,
+      "col": 15,
+      "level": 2,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    },
+    {
+      "grid_id": 5138,
+      "row": 51,
+      "col": 38,
+      "level": 2,
+      "type": 306,
+      "type_cn": "远征营地",
+      "args": [
+        0,
+        0
+      ],
+      "reward_pool_id": 70111600,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": {
+        "1": 300,
+        "2": 250,
+        "3": 200,
+        "4": 150,
+        "5": 100
+      },
+      "camp_stage_pools": {
+        "1": 70111601,
+        "2": 70111602,
+        "3": 70111603,
+        "4": 70111604,
+        "5": 70111605
+      },
+      "fallback_pool": 70111600,
+      "camp_food_stages": [
+        {
+          "stage": 1,
+          "from": "2026-09-11 05:00",
+          "to_exclusive": "2026-09-25 05:00",
+          "camp_food": 300,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 2,
+          "from": "2026-09-25 05:00",
+          "to_exclusive": "2026-10-05 05:00",
+          "camp_food": 250,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 3,
+          "from": "2026-10-05 05:00",
+          "to_exclusive": "2026-10-23 05:00",
+          "camp_food": 200,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 4,
+          "from": "2026-10-23 05:00",
+          "to_exclusive": "2026-11-13 05:00",
+          "camp_food": 150,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        },
+        {
+          "stage": 5,
+          "from": "2026-11-13 05:00",
+          "to_exclusive": "2026-12-17 05:00",
+          "camp_food": 100,
+          "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+        }
+      ]
+    }
+  ],
+  "trial_buffs": [
+    {
+      "grid_id": 1529,
+      "row": 15,
+      "col": 29,
+      "level": 3,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105980,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 26,
+      "trial_buff_name": "不良免疫",
+      "trial_buff_description": "战斗开始时，己方小队忍者免疫[不良状态]，持续[1]回合。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 45,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 1619,
+      "row": 16,
+      "col": 19,
+      "level": 3,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105988,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 30,
+      "trial_buff_name": "奥义延迟",
+      "trial_buff_description": "敌方忍者奥义进场冷却[+1]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 45,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 1935,
+      "row": 19,
+      "col": 35,
+      "level": 5,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105994,
+        0
+      ],
+      "reward_pool_id": 79992178,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 36,
+      "trial_buff_name": "精力充沛",
+      "trial_buff_description": "回合开始时，己方小队恢复[100]查克拉。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 55,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2327,
+      "row": 23,
+      "col": 27,
+      "level": 5,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105995,
+        0
+      ],
+      "reward_pool_id": 79992178,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 37,
+      "trial_buff_name": "驱散失效",
+      "trial_buff_description": "敌方忍者的[不良状态]无法被驱散。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 55,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2636,
+      "row": 26,
+      "col": 36,
+      "level": 4,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105991,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 33,
+      "trial_buff_name": "定身之术",
+      "trial_buff_description": "战斗开始时，对敌方随机2体忍者造成[定身]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 50,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2653,
+      "row": 26,
+      "col": 53,
+      "level": 6,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105997,
+        0
+      ],
+      "reward_pool_id": 79992179,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 44,
+      "trial_buff_name": "秽土转生",
+      "trial_buff_description": "己方小队忍者战败后，次回合以[30%]血量复活。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 60,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2828,
+      "row": 28,
+      "col": 28,
+      "level": 4,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105992,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 41,
+      "trial_buff_name": "体术吸收",
+      "trial_buff_description": "己方小队忍者获得[30%]体术吸血。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 50,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2917,
+      "row": 29,
+      "col": 17,
+      "level": 5,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105996,
+        0
+      ],
+      "reward_pool_id": 79992178,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 43,
+      "trial_buff_name": "混乱之术",
+      "trial_buff_description": "战斗开始时，对敌方随机[2]体忍者造成[混乱]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 55,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 3343,
+      "row": 33,
+      "col": 43,
+      "level": 4,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105993,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 42,
+      "trial_buff_name": "忍术吸收",
+      "trial_buff_description": "己方小队忍者获得[30%]忍术吸血。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 50,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 3736,
+      "row": 37,
+      "col": 36,
+      "level": 3,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105989,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 31,
+      "trial_buff_name": "护盾加成",
+      "trial_buff_description": "己方小队拥有[护盾]的忍者伤害提升[60%]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 45,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4024,
+      "row": 40,
+      "col": 24,
+      "level": 3,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105990,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 32,
+      "trial_buff_name": "奥义充能",
+      "trial_buff_description": "战斗开始时，己方小队忍者[奥义]进场冷却清零。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 45,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4349,
+      "row": 43,
+      "col": 49,
+      "level": 2,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105984,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 29,
+      "trial_buff_name": "查克拉充盈",
+      "trial_buff_description": "战斗开始时，己方小队恢复[40]查克拉。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 40,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4443,
+      "row": 44,
+      "col": 43,
+      "level": 2,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105985,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 25,
+      "trial_buff_name": "追打技巧",
+      "trial_buff_description": "己方小队忍者[追打]次数[+1]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 40,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5026,
+      "row": 50,
+      "col": 26,
+      "level": 2,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105986,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 27,
+      "trial_buff_name": "尾兽之力",
+      "trial_buff_description": "己方小队忍者尾兽技能条件上限[-1]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 40,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5032,
+      "row": 50,
+      "col": 32,
+      "level": 2,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105987,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 40,
+      "trial_buff_name": "背水之战",
+      "trial_buff_description": "小队总血量每降低[1%]，小队忍者造成伤害提升[1%]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 40,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5141,
+      "row": 51,
+      "col": 41,
+      "level": 1,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105981,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 22,
+      "trial_buff_name": "必杀绝技",
+      "trial_buff_description": "战斗开始时，己方小队忍者恢复[200]必杀值。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 35,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5525,
+      "row": 55,
+      "col": 25,
+      "level": 1,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105982,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 23,
+      "trial_buff_name": "治疗心得",
+      "trial_buff_description": "己方小队忍者治疗量提高[100%]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 35,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5731,
+      "row": 57,
+      "col": 31,
+      "level": 1,
+      "type": 203,
+      "type_cn": "试炼场",
+      "args": [
+        105983,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": 24,
+      "trial_buff_name": "召集之力",
+      "trial_buff_description": "己方小队[召唤物]造成的伤害提升[300%]。",
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "trial_buff_rounds": null,
+      "base_reward_pool_exp": 35,
+      "trial_buff_catalog_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    }
+  ],
+  "badges": [
+    {
+      "grid_id": 623,
+      "row": 6,
+      "col": 23,
+      "level": 3,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509232,
+        0
+      ],
+      "reward_pool_id": 71000377,
+      "badge_id": 20610006,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "艮",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 300,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 838,
+      "row": 8,
+      "col": 38,
+      "level": 3,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509233,
+        0
+      ],
+      "reward_pool_id": 71000377,
+      "badge_id": 20610007,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "震",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 300,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 1313,
+      "row": 13,
+      "col": 13,
+      "level": 3,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509234,
+        0
+      ],
+      "reward_pool_id": 71000377,
+      "badge_id": 20610008,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "巽",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 300,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2414,
+      "row": 24,
+      "col": 14,
+      "level": 3,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105422,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": 20610001,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "离",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 45,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2745,
+      "row": 27,
+      "col": 45,
+      "level": 4,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105493,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "badge_id": 20610201,
+      "badge_category": "晓",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "白",
+      "badge_theme_name": "“晓”徽章",
+      "badge_effect_claim": "对首领伤害提高50%",
+      "base_reward_pool_exp": 50,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2938,
+      "row": 29,
+      "col": 38,
+      "level": 4,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105543,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "badge_id": 20610202,
+      "badge_category": "晓",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "朱",
+      "badge_theme_name": "“晓”徽章",
+      "badge_effect_claim": "对首领伤害提高50%",
+      "base_reward_pool_exp": 50,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 3121,
+      "row": 31,
+      "col": 21,
+      "level": 4,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105526,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "badge_id": 20610203,
+      "badge_category": "晓",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "青",
+      "badge_theme_name": "“晓”徽章",
+      "badge_effect_claim": "对首领伤害提高50%",
+      "base_reward_pool_exp": 50,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 3154,
+      "row": 31,
+      "col": 54,
+      "level": 2,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105227,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": 20610102,
+      "badge_category": "木叶",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "奈良",
+      "badge_theme_name": "木叶徽章",
+      "badge_effect_claim": "征服积分获取增加10%",
+      "base_reward_pool_exp": 40,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 3234,
+      "row": 32,
+      "col": 34,
+      "level": 3,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105882,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": 20610002,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "坤",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 45,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 3520,
+      "row": 35,
+      "col": 20,
+      "level": 3,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105374,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": 20610003,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "兑",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 45,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4110,
+      "row": 41,
+      "col": 10,
+      "level": 3,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105355,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": 20610004,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "乾",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 45,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4139,
+      "row": 41,
+      "col": 39,
+      "level": 3,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105412,
+        0
+      ],
+      "reward_pool_id": 79992176,
+      "badge_id": 20610005,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "坎",
+      "badge_theme_name": "远征徽章",
+      "badge_effect_claim": "粮草消耗减少20%",
+      "base_reward_pool_exp": 45,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4327,
+      "row": 43,
+      "col": 27,
+      "level": 4,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105535,
+        0
+      ],
+      "reward_pool_id": 79992177,
+      "badge_id": 20610204,
+      "badge_category": "晓",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "玄",
+      "badge_theme_name": "“晓”徽章",
+      "badge_effect_claim": "对首领伤害提高50%",
+      "base_reward_pool_exp": 50,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4912,
+      "row": 49,
+      "col": 12,
+      "level": 2,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105223,
+        0
+      ],
+      "reward_pool_id": 79992175,
+      "badge_id": 20610103,
+      "badge_category": "木叶",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "山中",
+      "badge_theme_name": "木叶徽章",
+      "badge_effect_claim": "征服积分获取增加10%",
+      "base_reward_pool_exp": 40,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5433,
+      "row": 54,
+      "col": 33,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105118,
+        0
+      ],
+      "reward_pool_id": 79992174,
+      "badge_id": 20610101,
+      "badge_category": "木叶",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "badge_name": "秋道",
+      "badge_theme_name": "木叶徽章",
+      "badge_effect_claim": "征服积分获取增加10%",
+      "base_reward_pool_exp": 35,
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    }
+  ],
+  "ornaments": [
+    {
+      "grid_id": 4551,
+      "row": 45,
+      "col": 51,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105137,
+        200000
+      ],
+      "reward_pool_id": 71000373,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21410016,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "幽冥徽章",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410016,
+          "item_name": "幽冥徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4748,
+      "row": 47,
+      "col": 48,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105164,
+        200000
+      ],
+      "reward_pool_id": 71000372,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21410015,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "幽冥腰带",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410015,
+          "item_name": "幽冥腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 4948,
+      "row": 49,
+      "col": 48,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105125,
+        200000
+      ],
+      "reward_pool_id": 71000371,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21410014,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "幽冥戒指",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410014,
+          "item_name": "幽冥戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5046,
+      "row": 50,
+      "col": 46,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105122,
+        200000
+      ],
+      "reward_pool_id": 71000370,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21410013,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "幽冥手镯",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410013,
+          "item_name": "幽冥手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5144,
+      "row": 51,
+      "col": 44,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105841,
+        200000
+      ],
+      "reward_pool_id": 71000369,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21410012,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "幽冥项链",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410012,
+          "item_name": "幽冥项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5336,
+      "row": 53,
+      "col": 36,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105199,
+        200000
+      ],
+      "reward_pool_id": 71000364,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21400013,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "玄猫手镯",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400013,
+          "item_name": "玄猫手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5343,
+      "row": 53,
+      "col": 43,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105842,
+        200000
+      ],
+      "reward_pool_id": 71000368,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21410011,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "幽冥耳环",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21410011,
+          "item_name": "幽冥耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5434,
+      "row": 54,
+      "col": 34,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105211,
+        200000
+      ],
+      "reward_pool_id": 71000365,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21400014,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "玄猫戒指",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400014,
+          "item_name": "玄猫戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5438,
+      "row": 54,
+      "col": 38,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105216,
+        200000
+      ],
+      "reward_pool_id": 71000363,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21400012,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "玄猫项链",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400012,
+          "item_name": "玄猫项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5440,
+      "row": 54,
+      "col": 40,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105844,
+        200000
+      ],
+      "reward_pool_id": 71000362,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21400011,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "玄猫耳环",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400011,
+          "item_name": "玄猫耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5531,
+      "row": 55,
+      "col": 31,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105136,
+        200000
+      ],
+      "reward_pool_id": 71000366,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21400015,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "玄猫腰带",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400015,
+          "item_name": "玄猫腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 5627,
+      "row": 56,
+      "col": 27,
+      "level": 1,
+      "type": 201,
+      "type_cn": "普通守军",
+      "args": [
+        105189,
+        200000
+      ],
+      "reward_pool_id": 71000367,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": 21400016,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "玄猫徽章",
+      "base_reward_pool_exp": 35,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21400016,
+          "item_name": "玄猫徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    }
+  ],
+  "bosses": [
+    {
+      "grid_id": 623,
+      "row": 6,
+      "col": 23,
+      "level": 3,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509232,
+        0
+      ],
+      "reward_pool_id": 71000377,
+      "badge_id": 20610006,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "BOSS1",
+      "base_reward_pool_exp": 300,
+      "drops_teleport_scroll": false,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 300,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002895,
+          "item_name": "随机白色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 838,
+      "row": 8,
+      "col": 38,
+      "level": 3,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509233,
+        0
+      ],
+      "reward_pool_id": 71000377,
+      "badge_id": 20610007,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "BOSS1",
+      "base_reward_pool_exp": 300,
+      "drops_teleport_scroll": false,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 300,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002895,
+          "item_name": "随机白色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 1313,
+      "row": 13,
+      "col": 13,
+      "level": 3,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509234,
+        0
+      ],
+      "reward_pool_id": 71000377,
+      "badge_id": 20610008,
+      "badge_category": "八卦/远征",
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "BOSS1",
+      "base_reward_pool_exp": 300,
+      "drops_teleport_scroll": false,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 300,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002895,
+          "item_name": "随机白色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2051,
+      "row": 20,
+      "col": 51,
+      "level": 5,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509235,
+        0
+      ],
+      "reward_pool_id": 71000378,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "BOSS2",
+      "base_reward_pool_exp": 500,
+      "drops_teleport_scroll": false,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 500,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 10,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002896,
+          "item_name": "随机绿色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2324,
+      "row": 23,
+      "col": 24,
+      "level": 5,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509236,
+        0
+      ],
+      "reward_pool_id": 71000378,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "BOSS2",
+      "base_reward_pool_exp": 500,
+      "drops_teleport_scroll": false,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 500,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 10,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002896,
+          "item_name": "随机绿色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 2345,
+      "row": 23,
+      "col": 45,
+      "level": 6,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509237,
+        0
+      ],
+      "reward_pool_id": 71000379,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "BOSS3",
+      "base_reward_pool_exp": 1000,
+      "drops_teleport_scroll": true,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 1000,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002897,
+          "item_name": "随机紫色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600008,
+          "item_name": "传送卷轴",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    },
+    {
+      "grid_id": 3240,
+      "row": 32,
+      "col": 40,
+      "level": 6,
+      "type": 202,
+      "type_cn": "首领",
+      "args": [
+        1509238,
+        0
+      ],
+      "reward_pool_id": 71000379,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null,
+      "special_reward_name": "BOSS3",
+      "base_reward_pool_exp": 1000,
+      "drops_teleport_scroll": true,
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 1000,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002897,
+          "item_name": "随机紫色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600008,
+          "item_name": "传送卷轴",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "evidence_status": "CLIENT_BINARY_VERIFIED_3_84_114"
+    }
+  ],
+  "training": [
+    {
+      "grid_id": 2139,
+      "row": 21,
+      "col": 39,
+      "level": 5,
+      "type": 901,
+      "type_cn": "历练之地",
+      "args": [
+        3,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 2249,
+      "row": 22,
+      "col": 49,
+      "level": 5,
+      "type": 901,
+      "type_cn": "历练之地",
+      "args": [
+        2,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    },
+    {
+      "grid_id": 4744,
+      "row": 47,
+      "col": 44,
+      "level": 2,
+      "type": 901,
+      "type_cn": "历练之地",
+      "args": [
+        1,
+        0
+      ],
+      "reward_pool_id": 0,
+      "badge_id": null,
+      "badge_category": null,
+      "trial_buff_id": null,
+      "trial_buff_name": null,
+      "trial_buff_description": null,
+      "show_ornament_id": null,
+      "teleport_destination": null,
+      "tower_config_id": null,
+      "watchtower_combat_debuff_id": null,
+      "watchtower_affected_grid_ids": null,
+      "watchtower_strategic_gain_name": null,
+      "watchtower_gain_step_count": null,
+      "camp_food_reward_by_stage": null
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "season_id": 25,
+  "map_id": 29,
+  "theme": "一乐拉面",
+  "theme_evidence": "GAME_VERSION_CHANGELOG_2026_09_10",
+  "season_begin": "2026-09-11 05:00",
+  "season_end": "2026-12-17 05:00",
+  "camp_food_stages": [
+    {
+      "stage": 1,
+      "from": "2026-09-11 05:00",
+      "to_exclusive": "2026-09-25 05:00",
+      "camp_food": 300,
+      "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 2,
+      "from": "2026-09-25 05:00",
+      "to_exclusive": "2026-10-05 05:00",
+      "camp_food": 250,
+      "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 3,
+      "from": "2026-10-05 05:00",
+      "to_exclusive": "2026-10-23 05:00",
+      "camp_food": 200,
+      "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 4,
+      "from": "2026-10-23 05:00",
+      "to_exclusive": "2026-11-13 05:00",
+      "camp_food": 150,
+      "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+    },
+    {
+      "stage": 5,
+      "from": "2026-11-13 05:00",
+      "to_exclusive": "2026-12-17 05:00",
+      "camp_food": 100,
+      "evidence": "USER_SUPPLIED_S25_OFFICIAL_NOTICE"
+    }
+  ],
+  "source_status": "USER_SUPPLIED_OFFICIAL_S25_NOTICE",
+  "reward_ornaments": [
+    "玄猫",
+    "幽冥"
+  ],
+  "reward_ninja": "手打",
+  "season_reward_source": "https://apps.apple.com/cn/app/id1369855098?eventid=6810553950",
+  "note": "Season window has 97 calendar days; playable_days=90 is a separate archive claim, not inferred from dates."
+}

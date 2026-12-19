@@ -1,0 +1,633 @@
+{
+  "schema": "yz-expedition-s23-static-pool-join-v1",
+  "season": 23,
+  "source": {
+    "repo": "ChaiMingKai/YUANZHENG-SOLVER",
+    "ref": "main",
+    "head": "76b59aebbb5240ad70b6d31d8bed36813738091f",
+    "map_archive_blob": "74f805d607e15df565e795baf16dda8387cd7914",
+    "static_economy_file": "canonical/economy.json",
+    "static_economy_blob": "9987ae68c7e83b48977300b28d0a488fe7feffe8",
+    "raw_source": "extracted/config_json/RewardPoolConfig.json (S24-era client)",
+    "game_item_name_source": "canonical/economy.json expedition_items[20600000]"
+  },
+  "matching_rule": "Pool ID equality between S23 map tile reward_pool_id and an extracted client RewardPoolConfig ID; use item 20600000 only.",
+  "pool_values": {
+    "79992174": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "79992175": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 40,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "79992176": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 45,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "79992177": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 50,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "79992178": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 55,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "79992179": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 60,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "79992190": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 30,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "71000234": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 40,
+      "config_evidence": "S24_ERA_CLIENT_REWARDPOOL_CONFIG; SAME_POOL_ID_IN_S23_ARCHIVE; NOT_DIRECT_S23_SERVER_PROOF"
+    },
+    "71000302": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "紫藤耳环",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350011,
+          "item_name": "紫藤耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000303": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "紫藤项链",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350012,
+          "item_name": "紫藤项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000304": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "紫藤手镯",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350013,
+          "item_name": "紫藤手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000305": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "紫藤戒指",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350014,
+          "item_name": "紫藤戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000306": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "紫藤腰带",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350015,
+          "item_name": "紫藤腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000307": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "紫藤徽章",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21350016,
+          "item_name": "紫藤徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000308": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "冰霜耳环",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360011,
+          "item_name": "冰霜耳环",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000309": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "冰霜项链",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360012,
+          "item_name": "冰霜项链",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000310": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "冰霜手镯",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360013,
+          "item_name": "冰霜手镯",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000311": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "冰霜戒指",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360014,
+          "item_name": "冰霜戒指",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000312": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "冰霜腰带",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360015,
+          "item_name": "冰霜腰带",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000313": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 35,
+      "name": "冰霜徽章",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 35,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 3,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019961,
+          "item_name": "初级远征灵玉",
+          "quantity": 160,
+          "drop_always": 1
+        },
+        {
+          "item_id": 10019962,
+          "item_name": "中级远征灵玉",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 21360016,
+          "item_name": "冰霜徽章",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000317": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 300,
+      "name": "BOSS1",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 300,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 5,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002844,
+          "item_name": "随机绿色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000318": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 500,
+      "name": "BOSS2",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 500,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 10,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002845,
+          "item_name": "随机紫色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    },
+    "71000319": {
+      "item_id": 20600000,
+      "item_name": "远征令状经验",
+      "base_exp": 1000,
+      "name": "BOSS3",
+      "guaranteed_drops": [
+        {
+          "item_id": 20600000,
+          "item_name": "远征令状经验",
+          "quantity": 1000,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600005,
+          "item_name": "饰品补给券",
+          "quantity": 8,
+          "drop_always": 1
+        },
+        {
+          "item_id": 80002845,
+          "item_name": "随机紫色远征饰品",
+          "quantity": 1,
+          "drop_always": 1
+        },
+        {
+          "item_id": 20600008,
+          "item_name": "传送卷轴",
+          "quantity": 1,
+          "drop_always": 1
+        }
+      ],
+      "config_evidence": "HISTORIC_CLIENT_REWARDPOOL_CONFIG_BLOB_ebae6e908f"
+    }
+  },
+  "matched_tile_count": 1505,
+  "matched_type_counts": {
+    "201": 1374,
+    "203": 18,
+    "302": 40,
+    "303": 60,
+    "304": 6,
+    "202": 7
+  },
+  "not_proven": "Exact S23 runtime first occupation EXP, additive or multiplicative gains, special S23 pools missing from S24-only extracted economy subset.",
+  "known_unmatched_nonbarrier_pools": [
+    "70111600"
+  ]
+}

@@ -1,0 +1,232 @@
+{
+ "_meta": {
+  "description": "Weekly reset behaviour",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_RULE274",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=274 '巡逻'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE275",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=275 '任务周经验上限'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   }
+  ]
+ },
+ "reset_time": "Monday 05:00",
+ "reset_time_evidence": "CONFIRMED_TEXT",
+ "effects": [
+  {
+   "what": "expedition weekly tasks",
+   "effect": "tasks and rewards refresh",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "weekly warrant-EXP cap from tasks",
+   "effect": "resets; once reached no further expedition tasks can be completed",
+   "evidence": "CONFIRMED_TEXT"
+  },
+  {
+   "what": "patrol flag purchase",
+   "effect": "1 per week from the point shop",
+   "evidence": "CONFIRMED_TEXT"
+  }
+ ],
+ "weekly_exp_cap_value": 500,
+ "weekly_exp_cap_status": "VIDEO_CONFIRMED",
+ "weekly_exp_cap_source": "SRC_V10_VIDEO",
+ "weekly_exp_cap_note": "RuleConfig 275 states a cap exists but gives no number. v10 reads '远征队经验每周上限 0/500' directly off the weekly-task panel.",
+ "auto_claim": false,
+ "auto_claim_evidence": "VIDEO_CONFIRMED",
+ "known_single_task_reward_sizes": [
+  100,
+  200
+ ],
+ "known_single_task_reward_sizes_evidence": "VIDEO_CONFIRMED",
+ "v14_claim_model": {
+  "status": "USER_CONFIRMED",
+  "section": "37.A",
+  "model": "DISCRETE_100_EXP_UNITS",
+  "units_per_cycle": 5,
+  "unit_exp": 100,
+  "cap_per_cycle": 500,
+  "cap_status": "VIDEO_CONFIRMED",
+  "pool_is_fixed_across_weeks": true,
+  "pool_is_fixed_across_weeks_status": "USER_CONFIRMED",
+  "reward_denominations": [
+   100,
+   200
+  ],
+  "reward_denominations_status": "USER_CONFIRMED",
+  "no_300_task": true,
+  "no_300_task_status": "USER_CONFIRMED",
+  "reachable_totals": [
+   0,
+   100,
+   200,
+   300,
+   400,
+   500
+  ],
+  "unreachable_examples": [
+   50,
+   150,
+   250,
+   350,
+   450
+  ],
+  "why_the_capped_screen_misled": "once the 500 cap is reached the task panel stops listing the weekly tasks that were not completed, so the observed 100+100+200+100 proves those four tasks exist and proves nothing about the size of the pool.",
+  "why_normalisation_is_safe": "a weekly task costs no Expedition Food, no Action and touches no map state, so for a 'maximise Rank EXP' objective a +200 task is indistinguishable from claiming two +100 units back to back. Normalising to 5 interchangeable units preserves every reachable EXP total and every level-crossing moment, and collapses a pointless branching factor. It is NOT a continuous pool: 100 remains the minimum granularity.",
+  "when_to_revisit": "only if some specific weekly task is found to carry a side effect that changes Expedition state. Then the original task ids and their 100/200 grouping have to come back.",
+  "claim_is_deferrable_within_the_cycle": true,
+  "auto_claimed": false,
+  "carries_over": false,
+  "level_up_applies_immediately_on_claim": true,
+  "strategy_preserved": "claim some harmless units early to reach a higher 05:00 Food tier, stop before Lv20 / Lv60, move the selectedTeam, then claim the unit that crosses the threshold so the new team spawns on the chosen Grid, then claim the remainder if it helps."
+ },
+ "v15_policy_envelope": {
+  "model": "ATOMIC_ITEMS_UNDER_A_POLICY_ENVELOPE",
+  "why": "v14 collapsed the pool to five interchangeable 100-EXP units, which lets a Solver schedule half a +200 task. A 200 is one atomic claim: it happens at one moment, in one place, and moves EXP by 200. The composition of the real pool is still unknown, so both ends of what the evidence permits are run.",
+  "policies": {
+   "GUARANTEED": {
+    "items": [
+     100,
+     100,
+     100,
+     200
+    ],
+    "status": "VIDEO_CONFIRMED_FEASIBLE_SET",
+    "meaning": "directly demonstrated as a real way to reach exactly 500. The conservative default. NOT a claim that this is the whole pool."
+   },
+   "OPTIMISTIC_100": {
+    "items": [
+     100,
+     100,
+     100,
+     100,
+     100
+    ],
+    "status": "HYPOTHETICAL_ENVELOPE_BOUND",
+    "meaning": "maximum 100-granularity claim-timing flexibility consistent with the 500 cap. NOT a claim that the game offers five independent 100 claims."
+   }
+  },
+  "atomicity": "a 200 item cannot be split into two 100 claims at different times or places",
+  "reachable_totals_both_policies": [
+   0,
+   100,
+   200,
+   300,
+   400,
+   500
+  ],
+  "how_to_read_a_result": "if both policies give the same exact optimum and the same strategically relevant claim decisions for a horizon, record WEEKLY_GRANULARITY_IRRELEVANT_FOR_HORIZON_<N> -- for that horizon only. If they differ, the exact composition becomes a data requirement for any Gap = 0 claim."
+ },
+ "v14_reward_units": {
+  "superseded_by": "v15",
+  "superseded_note": "v14 modelled five interchangeable 100-EXP units. v15 keeps the reachable totals but restores atomic items, because interchangeability was an assumption about TIMING that the evidence does not support.",
+  "model": "DISCRETE_100_EXP_UNITS",
+  "units_per_cycle": 5,
+  "unit_exp": 100,
+  "status": "USER_CONFIRMED",
+  "reachable_totals": [
+   0,
+   100,
+   200,
+   300,
+   400,
+   500
+  ],
+  "unreachable_examples": [
+   50,
+   150,
+   250,
+   350,
+   450
+  ],
+  "closes": "UNK-WEEKLY-REWARD-ITEMS",
+  "why_normalisation_is_safe": "a weekly task costs no Expedition Food, no Action and touches no map state, so for a 'maximise Rank EXP' objective a +200 task is indistinguishable from claiming two +100 units back to back. Normalising to 5 interchangeable units preserves every reachable EXP total and every level-crossing moment, and collapses a pointless branching factor. It is NOT a continuous pool: 100 remains the minimum granularity.",
+  "when_to_revisit": "only if some specific weekly task is found to carry a side effect that changes Expedition state. Then the original task ids and their 100/200 grouping have to come back.",
+  "exact_task_list_status": "NOT_RECONSTRUCTED_AND_NOT_NEEDED",
+  "exact_task_list_note": "the per-cycle task ids were never recovered — activity 210002 is served from activity template 200205, which the client does not ship (v13's narrow lookup, kept below as v13_reward_items.narrow_lookup). v14 removes the need for them: the pool is fixed, the denominations are 100/200 with no 300, and a weekly task touches no Expedition state, so five interchangeable units reproduce every reachable total and every level-crossing moment."
+ },
+ "v13_reward_items": {
+  "status": "SUPERSEDED_BY_V14",
+  "note": "v13 treated the per-cycle multiset as a required input (UNK-WEEKLY-REWARD-ITEMS). v14 37.A removes the requirement; the narrow lookup below is kept as the evidence trail for why the task ids are unavailable.",
+  "narrow_lookup": {
+   "date": "2026-08-21",
+   "scope": "narrow, as permitted by v13 36.C — NOT another activity-system archaeology pass",
+   "result": "NEGATIVE — the per-cycle reward multiset is not in the extracted client config",
+   "status": "UNVERIFIED_SERVER_SIDE",
+   "steps": [
+    {
+     "looked_at": "extracted/config_json/NinkaiEnseiSeasonConfig.json",
+     "found": "enseiTaskActivityId = 210002 on the season-24 row"
+    },
+    {
+     "looked_at": "extracted/config_json/ActivityConfig.json id=210002",
+     "found": "{name 远征任务, desc 远征周常任务, activityType 1, templateId 200205, window 2026-06-12 05:00 -> 2026-09-10 05:00}"
+    },
+    {
+     "looked_at": "every extracted/config_json/*.json for an int field equal to 210002 or 200205",
+     "found": "only ActivityConfig itself, NinkaiEnseiSeasonConfig, ItemConfig and TitleConfig — there is no client-side task table for template 200205"
+    },
+    {
+     "looked_at": "extracted/config_json/TaskConfig.json rows mentioning 远征",
+     "found": "20 rows, none of them the expedition weekly pool: the only 周常 rows (99100020 / 99100021 忍界远征队) pay item 20600005 饰品补给券 x50, not 20600000 远征令状经验"
+    },
+    {
+     "looked_at": "extracted/config_json/RewardPoolConfig.json rows paying item 20600000",
+     "found": "375 rows. The 100-EXP rows (70111267 / 70111268) are RewardConfig '远征-历练之地7000分 / 8000分', i.e. the Training ladder, and the 200-EXP rows are '远征-地块掉落-BOSS1'. None is a weekly-task reward."
+    }
+   ],
+   "conclusion": "activity 210002 is served from template 200205, which the client never ships. The per-cycle denomination multiset is SERVER_ONLY. It stays a required, explicitly-labelled Solver INPUT; the engine refuses to invent one.",
+   "what_is_known": "the cap is 500 (VIDEO_CONFIRMED) and single items of +100 and +200 both exist (VIDEO_CONFIRMED). The multiset that makes up a given cycle is not.",
+   "how_to_supply_it": "read the 远征任务 panel in a live cycle and list every completed task's individual EXP reward; pass it as a WeeklyRewardPlan."
+  }
+ },
+ "v12_claim_timing_model": {
+  "status": "USER_CONFIRMED",
+  "section": "35.B",
+  "cap_per_week": 500,
+  "reachable_on_day_1_of_the_cycle": true,
+  "auto_claimed": false,
+  "claim_is_deferrable": true,
+  "granularity_modelled_as": 100,
+  "granularity_status": "MODEL_ASSUMPTION",
+  "granularity_note": "v12 removes the exact 100/200 task composition from the decompile targets. The engine therefore treats a claim as an amount the caller chooses, defaulting to 100-EXP chunks; `RulesEngine.weekly_claim_granularity` makes it configurable. Never invent 1-EXP partial claims.",
+  "trade_off": {
+   "claim_early": [
+    "level rises sooner",
+    "may reach a higher daily-Food tier sooner",
+    "raises every later 05:00 grant"
+   ],
+   "claim_late": [
+    "places the Lv20 / Lv60 crossing at a chosen selectedTeam position",
+    "the new team spawns on that tile, which can be worth far more than a few hundred Food"
+   ],
+   "rule": "the Solver must compare both; neither may be hard-coded"
+  },
+  "event_semantics": "the daily Food grant uses the level held at that 05:00 event. EXP claimed later the same day does not retroactively change Food already granted, but does affect the next grant.",
+  "after_spawn_objective_met": "once the Lv20 / Lv60 spawn placement has been achieved, the remaining weekly EXP has no further reason to be withheld and should be claimed."
+ },
+ "level_up_applies_immediately_on_claim": true,
+ "level_up_applies_immediately_on_claim_evidence": "VIDEO_CONFIRMED",
+ "first_week_has_own_pool": true,
+ "first_week_has_own_pool_evidence": "USER_CONFIRMED",
+ "cycle_calendar": {
+  "season_day_1_weekday": "Friday",
+  "refresh_weekday": "Monday",
+  "days_in_first_cycle": 3,
+  "first_refresh_season_day": 4,
+  "status": "DERIVED_FROM_CONFIRMED_DATA",
+  "derived_from": "NinkaiEnseiSeasonConfig.beginTime 2026/6/12 5:00 + RuleConfig 275 每周一5点刷新任务和奖励"
+ }
+}

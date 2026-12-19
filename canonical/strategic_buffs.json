@@ -1,0 +1,394 @@
+{
+ "_meta": {
+  "description": "Route-relevant strategic buffs and their watchtower attribution",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_V10_VIDEO",
+    "status": "VIDEO_CONFIRMED",
+    "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+    "container": "S24 raw gameplay footage cited in the v10 handoff (S24_MERGED_PART01-07, S24_3rdUP_MERGED_PART01-08, S24_OtherUP_MERGED_PART01-12)",
+    "note": "Frame-level readings quoted in the handoff. The footage itself is not in raw/; the handoff is the carrier of these observations.",
+    "extracted_to": "reports/V10_RECONCILIATION.md"
+   },
+   {
+    "source_id": "SRC_TOWERCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiTowerConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiTowerConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiTowerConfig.json"
+   },
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   }
+  ]
+ },
+ "scope": {
+  "value": "TEAM",
+  "status": "VIDEO_CONFIRMED",
+  "note": "distinct from the static tower buffId 21, which is global map state"
+ },
+ "duration_by_tower_level": {
+  "value": {
+   "1": 5,
+   "2": 8,
+   "3": 10
+  },
+  "status": "VIDEO_CONFIRMED",
+  "note": "Lv2=8 read verbatim from an S24 增益查询 tooltip; the older 'Lv2=7' record is retracted. Duration follows tower LEVEL, not buff type."
+ },
+ "consume_rule": {
+  "value": "a successful occupation of any tile consumes one count; moving through already-occupied tiles does not",
+  "status": "VIDEO_CONFIRMED"
+ },
+ "types": {
+  "迅疾": {
+   "en": "swift",
+   "effect": "a limited number of successful occupations consume no Action",
+   "status": "VIDEO_CONFIRMED",
+   "open": "whether an occupation can be INITIATED while raw Action is already 0"
+  },
+  "兵粮": {
+   "en": "supply",
+   "effect": "challenge food -40%; Move unaffected",
+   "status": "VIDEO_CONFIRMED",
+   "note": "Lv1 and Lv3 have direct -40% samples; Lv2 -40% is cross-level continuity (HIGH_CONFIDENCE); duration Lv2=8 is direct"
+  },
+  "战勋": {
+   "en": "war_merit",
+   "effect": "Rank EXP +40%",
+   "status": "VIDEO_CONFIRMED",
+   "note": "closed for Boss (300 -> 420) and for training (520 -> 728). The complete set of Rank-EXP sources it multiplies is not closed."
+  }
+ },
+ "distinct_from_static_tower_buff": {
+  "value": true,
+  "static_buff_id": 21,
+  "note": "buffId 21 (enemy 体/忍/防/抗 -50%) is global map state configured per tower; the strategic buffs are per-TEAM counters granted on occupying a tower and appear nowhere in client config.",
+  "evidence": "VIDEO_CONFIRMED"
+ },
+ "tower_mapping": [
+  {
+   "tag": "T-A",
+   "buff": "迅疾",
+   "buff_en": "swift",
+   "tower_level": 1,
+   "count": 5,
+   "challenge_multiplier": null,
+   "buff_evidence": "VIDEO_CONFIRMED",
+   "reported_tile_id": 3411,
+   "reported_tile_type_in_client_config": 201,
+   "resolved_tile_id": 3511,
+   "resolution_rule": "reported grid + 100 (one row down)",
+   "resolution_evidence": "USER_CONFIRMED",
+   "same_level_watchtower_candidates": [
+    2915,
+    3511
+   ],
+   "attribution_status": "CONFIRMED_BY_V11_LIVE_TOWER_LIST",
+   "v11_note": "v11 section 34.A lists 3511 as a real level-1 watchtower, so the one-row offset is confirmed, not inferred.",
+   "note": null
+  },
+  {
+   "tag": "T-B",
+   "buff": "迅疾",
+   "buff_en": "swift",
+   "tower_level": 2,
+   "count": 8,
+   "challenge_multiplier": null,
+   "buff_evidence": "VIDEO_CONFIRMED",
+   "reported_tile_id": 2115,
+   "reported_tile_type_in_client_config": 201,
+   "resolved_tile_id": 2215,
+   "resolution_rule": "reported grid + 100 (one row down)",
+   "resolution_evidence": "USER_CONFIRMED",
+   "same_level_watchtower_candidates": [
+    2215,
+    2708
+   ],
+   "attribution_status": "CONFIRMED_BY_V11_LIVE_TOWER_LIST",
+   "v11_note": "v11 section 34.A lists 2215 as a real level-2 watchtower, so the one-row offset is confirmed, not inferred.",
+   "note": null
+  },
+  {
+   "tag": "T-C",
+   "buff": "战勋",
+   "buff_en": "war_merit",
+   "tower_level": 2,
+   "count": 8,
+   "challenge_multiplier": null,
+   "buff_evidence": "VIDEO_CONFIRMED",
+   "reported_tile_id": 2608,
+   "reported_tile_type_in_client_config": 201,
+   "resolved_tile_id": 2708,
+   "resolution_rule": "reported grid + 100 (one row down)",
+   "resolution_evidence": "USER_CONFIRMED",
+   "same_level_watchtower_candidates": [
+    2215,
+    2708
+   ],
+   "attribution_status": "CONFIRMED_BY_V11_LIVE_TOWER_LIST",
+   "v11_note": "v11 section 34.A lists 2708 as a real level-2 watchtower, so the one-row offset is confirmed, not inferred.",
+   "note": null
+  },
+  {
+   "tag": "T-D",
+   "buff": "战勋",
+   "buff_en": "war_merit",
+   "tower_level": 3,
+   "count": 10,
+   "challenge_multiplier": null,
+   "buff_evidence": "VIDEO_CONFIRMED",
+   "reported_tile_id": 3731,
+   "reported_tile_type_in_client_config": 201,
+   "resolved_tile_id": 3831,
+   "resolution_rule": "reported grid + 100 (one row down)",
+   "resolution_evidence": "USER_CONFIRMED",
+   "same_level_watchtower_candidates": [
+    2427,
+    3831
+   ],
+   "attribution_status": "CONFIRMED_BY_V11_LIVE_TOWER_LIST",
+   "v11_note": "v11 section 34.A lists 3831 as a real level-3 watchtower, so the one-row offset is confirmed, not inferred.",
+   "note": null
+  },
+  {
+   "tag": "T-E",
+   "buff": "兵粮",
+   "buff_en": "supply",
+   "tower_level": 3,
+   "count": 10,
+   "challenge_multiplier": -0.4,
+   "buff_evidence": "HIGH_CONFIDENCE",
+   "reported_tile_id": 2815,
+   "reported_tile_type_in_client_config": 201,
+   "resolved_tile_id": null,
+   "resolution_rule": null,
+   "resolution_evidence": "UNKNOWN",
+   "same_level_watchtower_candidates": [
+    2427,
+    3831
+   ],
+   "attribution_status": "AMBIGUOUS",
+   "v11_note": "v11 section 34.A closes the tower grids but not this buff attribution; 2915 is a level-1 tower, so 2815 cannot be repaired by the +100 rule, and 2427 is the only remaining level-3 tower.",
+   "note": "HIGH_CONFIDENCE_COORDINATE_MATCH. The handoff explicitly keeps this one below the evidence class of T-A..T-D until a final cross-fix."
+  }
+ ],
+ "grid_attribution_discrepancy": {
+  "summary": "Every tower grid quoted in the v10 handoff is a type-201 normal battle tile in the extracted client config, not a type-304 watchtower. Adding 100 (one map row) lands each of them on a real watchtower.",
+  "reported_grids": [
+   3411,
+   2115,
+   2608,
+   3731,
+   2815
+  ],
+  "reported_grid_types": {
+   "3411": 201,
+   "2115": 201,
+   "2608": 201,
+   "3731": 201,
+   "2815": 201
+  },
+  "client_config_watchtowers": {
+   "2215": 2,
+   "2427": 3,
+   "2708": 2,
+   "2915": 1,
+   "3511": 1,
+   "3831": 3
+  },
+  "resolved_by_two_independent_tests": [
+   "T-A",
+   "T-B",
+   "T-C",
+   "T-D"
+  ],
+  "confirmed_by_v11_live_tower_list": [
+   "T-A",
+   "T-B",
+   "T-C",
+   "T-D"
+  ],
+  "unresolved": [
+   "T-E"
+  ],
+  "handling": "Both the reported grid and the resolved candidate are kept. Nothing was silently rewritten (single-source-of-truth policy). The grid side is closed by v11 (unknowns.json closed_by_v11); what remains open is the buff attribution, unknowns.json UNK-TOWER-STRATEGIC-BUFF-MAP.",
+  "evidence": "USER_CONFIRMED",
+  "v11_tower_grids": {
+   "value": {
+    "3831": 3,
+    "2427": 3,
+    "2708": 2,
+    "2215": 2,
+    "3511": 1,
+    "2915": 1
+   },
+   "status": "USER_CONFIRMED",
+   "section": "34.A",
+   "retracted_grids": [
+    3411,
+    2115,
+    2608,
+    3731,
+    2815
+   ],
+   "note": "identical to the six type-304 tiles in NinkaiEnseiMapConfig, so client config and live game now agree exactly. The older video-recovered grids are retracted; four of the five were exactly one map row high, and 2815 cannot be repaired by that rule because 2915 is a level-1 tower."
+  }
+ },
+ "gain_type_enumeration": {
+  "value": {
+   "1": "迅疾",
+   "2": "兵粮",
+   "3": "战勋"
+  },
+  "status": "CONFIRMED_ASSET",
+  "source": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/ui/ui_ninkaienseimapview",
+  "chain": "prefab NinkaiEnseiMapTeamOnGrid/NinjaProfileIcon/Buff/{1,2,3} -> Image.m_Sprite named 迅疾 / 兵粮 / 战勋; read back by NinkaiEnseiMapTeamOnGrid.lua:129 game.findObj(buff, tostring(gain.gain_type)) and NinkaiEnseiGridInfoDialog.lua:423",
+  "protocol": "naruto.EnseiTeam.Gain { gain_type=1, remaining_steps=2, gain_value=3, watchtower_id=4 }",
+  "note": "gain_value is an integer percentage, remaining_steps is the 5/8/10 count, and watchtower_id names the tower that granted the gain."
+ },
+ "v12_tower_buff_map": {
+  "status": "USER_CONFIRMED",
+  "section": "35.C",
+  "closed": true,
+  "gain_type_enumeration": {
+   "1": "迅疾",
+   "2": "兵粮",
+   "3": "战勋"
+  },
+  "gain_type_status": "CONFIRMED_ASSET",
+  "note": "Two towers per buff type, one at each of the levels that carry it. This closes both halves of the old question: 2427 is the 兵粮 Lv3 candidate the v11 sweep could not settle, and 2915 — previously completely unknown — is 兵粮 Lv1. Do not search the tower mapping again (v12 35.F).",
+  "distinct_from": "NinkaiEnseiTowerConfig.buffId 21 (敌方被削弱, enemy 体/忍/防/抗 -50% on 12 listed tiles) is a different system and is unaffected by this mapping.",
+  "mapping": [
+   {
+    "tile_id": 3511,
+    "tower_level": 1,
+    "buff": "迅疾",
+    "buff_en": "swift",
+    "count": 5,
+    "tile_exists": true,
+    "tile_type": 304,
+    "tile_level_in_client_config": 1,
+    "tower_level_agrees_with_client_config": true,
+    "v10_video_support": "T-A"
+   },
+   {
+    "tile_id": 2915,
+    "tower_level": 1,
+    "buff": "兵粮",
+    "buff_en": "supply",
+    "count": 5,
+    "tile_exists": true,
+    "tile_type": 304,
+    "tile_level_in_client_config": 1,
+    "tower_level_agrees_with_client_config": true,
+    "v10_video_support": null
+   },
+   {
+    "tile_id": 2215,
+    "tower_level": 2,
+    "buff": "迅疾",
+    "buff_en": "swift",
+    "count": 8,
+    "tile_exists": true,
+    "tile_type": 304,
+    "tile_level_in_client_config": 2,
+    "tower_level_agrees_with_client_config": true,
+    "v10_video_support": "T-B"
+   },
+   {
+    "tile_id": 2708,
+    "tower_level": 2,
+    "buff": "战勋",
+    "buff_en": "war_merit",
+    "count": 8,
+    "tile_exists": true,
+    "tile_type": 304,
+    "tile_level_in_client_config": 2,
+    "tower_level_agrees_with_client_config": true,
+    "v10_video_support": "T-C"
+   },
+   {
+    "tile_id": 2427,
+    "tower_level": 3,
+    "buff": "兵粮",
+    "buff_en": "supply",
+    "count": 10,
+    "tile_exists": true,
+    "tile_type": 304,
+    "tile_level_in_client_config": 3,
+    "tower_level_agrees_with_client_config": true,
+    "v10_video_support": null
+   },
+   {
+    "tile_id": 3831,
+    "tower_level": 3,
+    "buff": "战勋",
+    "buff_en": "war_merit",
+    "count": 10,
+    "tile_exists": true,
+    "tile_type": 304,
+    "tile_level_in_client_config": 3,
+    "tower_level_agrees_with_client_config": true,
+    "v10_video_support": "T-D"
+   }
+  ],
+  "authoritative": true,
+  "supersedes": "tower_mapping / grid_attribution_discrepancy / sixth_tower above, and closes UNK-TOWER-STRATEGIC-BUFF-MAP"
+ },
+ "v12_war_merit_scope": {
+  "status": "USER_CONFIRMED",
+  "section": "35.C",
+  "value_percent": 40,
+  "applies_to": [
+   "ordinary tile Rank EXP",
+   "Boss Rank EXP",
+   "历练 / training Rank EXP",
+   "any Rank EXP produced by a map action"
+  ],
+  "does_not_apply_to": [
+   "weekly task EXP"
+  ],
+  "weekly_question": "CLOSED = NO. v12 35.F forbids re-opening it.",
+  "client_formula": "shown = base + floor(base * pct/100)",
+  "client_formula_status": "CONFIRMED_CLIENT_CODE",
+  "worked_examples": {
+   "boss": {
+    "base": 300,
+    "with_war_merit": 420
+   },
+   "training_full_score": {
+    "base": 520,
+    "with_war_merit": 728
+   }
+  },
+  "training_ladder": {
+   "1000": 30,
+   "2000": 30,
+   "3000": 50,
+   "4000": 50,
+   "5000": 80,
+   "6000": 80,
+   "7000": 100,
+   "8000": 100
+  }
+ },
+ "sixth_tower": {
+  "value": null,
+  "status": "UNKNOWN",
+  "note": "the 6th of the 6 map towers is not yet mapped to a strategic buff"
+ },
+ "unmapped_watchtowers": [
+  2427,
+  2915
+ ]
+}

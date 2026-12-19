@@ -1,0 +1,13 @@
+{
+  "seasonId": 23,
+  "mapId": 27,
+  "beginTime": "2026/3/13 5:00",
+  "endTime": "2026/6/11 5:00",
+  "actionTimes": 6,
+  "maxActionTimes": 18,
+  "upgradeNeed": 100,
+  "campTimes": 1,
+  "disposeTimes": 1,
+  "buffNum": 6,
+  "evidence": "NinkaiEnseiSeasonConfig; CONFIRMED_STATIC_CONFIG; not a server runtime test"
+}

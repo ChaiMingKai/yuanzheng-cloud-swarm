@@ -1,0 +1,145 @@
+[
+  {
+    "tower_id": 121,
+    "center_grid_id": 1222,
+    "level": 1,
+    "buff_id": 21,
+    "grid_ids": [
+      1120,
+      1220,
+      1320,
+      1221,
+      1321,
+      1122,
+      1322,
+      1223,
+      1323,
+      1124,
+      1324
+    ],
+    "affected_count": 11,
+    "excluded_special_or_missing": {
+      "1224": 302
+    },
+    "status": "VERIFIED_HISTORICAL_CONFIG"
+  },
+  {
+    "tower_id": 122,
+    "center_grid_id": 1731,
+    "level": 1,
+    "buff_id": 21,
+    "grid_ids": [
+      1629,
+      1729,
+      1829,
+      1630,
+      1730,
+      1631,
+      1831,
+      1632,
+      1732,
+      1633,
+      1733
+    ],
+    "affected_count": 11,
+    "excluded_special_or_missing": {
+      "1833": 302
+    },
+    "status": "VERIFIED_HISTORICAL_CONFIG"
+  },
+  {
+    "tower_id": 123,
+    "center_grid_id": 2223,
+    "level": 2,
+    "buff_id": 21,
+    "grid_ids": [
+      2121,
+      2221,
+      2321,
+      2122,
+      2222,
+      2323,
+      2124,
+      2125,
+      2225
+    ],
+    "affected_count": 9,
+    "excluded_special_or_missing": {
+      "2123": 101,
+      "2224": 101,
+      "2325": 101
+    },
+    "status": "VERIFIED_HISTORICAL_CONFIG"
+  },
+  {
+    "tower_id": 124,
+    "center_grid_id": 2622,
+    "level": 2,
+    "buff_id": 21,
+    "grid_ids": [
+      2620,
+      2720,
+      2721,
+      2522,
+      2623,
+      2723,
+      2624
+    ],
+    "affected_count": 7,
+    "excluded_special_or_missing": {
+      "2520": 101,
+      "2621": 101,
+      "2722": 101,
+      "2524": 303,
+      "2724": 302
+    },
+    "status": "VERIFIED_HISTORICAL_CONFIG"
+  },
+  {
+    "tower_id": 125,
+    "center_grid_id": 3338,
+    "level": 3,
+    "buff_id": 21,
+    "grid_ids": [
+      3236,
+      3336,
+      3436,
+      3337,
+      3437,
+      3238,
+      3438,
+      3339,
+      3439,
+      3240,
+      3340,
+      3440
+    ],
+    "affected_count": 12,
+    "excluded_special_or_missing": {},
+    "status": "VERIFIED_HISTORICAL_CONFIG"
+  },
+  {
+    "tower_id": 126,
+    "center_grid_id": 3825,
+    "level": 3,
+    "buff_id": 21,
+    "grid_ids": [
+      3723,
+      3823,
+      3923,
+      3724,
+      3824,
+      3727,
+      3827,
+      3927
+    ],
+    "affected_count": 8,
+    "excluded_special_or_missing": {
+      "3725": 101,
+      "3925": 101,
+      "3726": 101,
+      "3826": 101
+    },
+    "status": "VERIFIED_HISTORICAL_CONFIG"
+  }
+]

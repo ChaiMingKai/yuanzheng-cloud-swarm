@@ -1,0 +1,227 @@
+[
+  {
+    "tower_id": 133,
+    "center_grid_id": 5045,
+    "level": 1,
+    "buff_id": 21,
+    "raw_grid_ids": [
+      5043,
+      5143,
+      4944,
+      5044,
+      4945,
+      5145,
+      4946,
+      5046,
+      5047,
+      0,
+      0,
+      0
+    ],
+    "grid_ids": [
+      5043,
+      5143,
+      4944,
+      5044,
+      4945,
+      5145,
+      4946,
+      5046,
+      5047
+    ],
+    "affected_count": 9,
+    "excluded_special_or_missing": {
+      "4943": 101,
+      "4947": 302,
+      "5147": "MISSING"
+    },
+    "status": "CLIENT_BINARY_VERIFIED_3_84_114"
+  },
+  {
+    "tower_id": 134,
+    "center_grid_id": 5536,
+    "level": 1,
+    "buff_id": 21,
+    "raw_grid_ids": [
+      5434,
+      5534,
+      5634,
+      5535,
+      5635,
+      5436,
+      5636,
+      5537,
+      5637,
+      5438,
+      5538,
+      0
+    ],
+    "grid_ids": [
+      5434,
+      5534,
+      5634,
+      5535,
+      5635,
+      5436,
+      5636,
+      5537,
+      5637,
+      5438,
+      5538
+    ],
+    "affected_count": 11,
+    "excluded_special_or_missing": {
+      "5638": "MISSING"
+    },
+    "status": "CLIENT_BINARY_VERIFIED_3_84_114"
+  },
+  {
+    "tower_id": 135,
+    "center_grid_id": 4537,
+    "level": 2,
+    "buff_id": 21,
+    "raw_grid_ids": [
+      4435,
+      4535,
+      4635,
+      4436,
+      4536,
+      4437,
+      4637,
+      4438,
+      4538,
+      4439,
+      4539,
+      4639
+    ],
+    "grid_ids": [
+      4435,
+      4535,
+      4635,
+      4436,
+      4536,
+      4437,
+      4637,
+      4438,
+      4538,
+      4439,
+      4539,
+      4639
+    ],
+    "affected_count": 12,
+    "excluded_special_or_missing": {},
+    "status": "CLIENT_BINARY_VERIFIED_3_84_114"
+  },
+  {
+    "tower_id": 136,
+    "center_grid_id": 4822,
+    "level": 2,
+    "buff_id": 21,
+    "raw_grid_ids": [
+      4720,
+      4820,
+      4920,
+      4821,
+      4921,
+      4722,
+      4922,
+      4823,
+      4923,
+      4724,
+      4824,
+      4924
+    ],
+    "grid_ids": [
+      4720,
+      4820,
+      4920,
+      4821,
+      4921,
+      4722,
+      4922,
+      4823,
+      4923,
+      4724,
+      4824,
+      4924
+    ],
+    "affected_count": 12,
+    "excluded_special_or_missing": {},
+    "status": "CLIENT_BINARY_VERIFIED_3_84_114"
+  },
+  {
+    "tower_id": 137,
+    "center_grid_id": 3317,
+    "level": 3,
+    "buff_id": 21,
+    "raw_grid_ids": [
+      3215,
+      3315,
+      3415,
+      3216,
+      3316,
+      3217,
+      3417,
+      3218,
+      3318,
+      3219,
+      3319,
+      3419
+    ],
+    "grid_ids": [
+      3215,
+      3315,
+      3415,
+      3216,
+      3316,
+      3217,
+      3417,
+      3218,
+      3318,
+      3219,
+      3319,
+      3419
+    ],
+    "affected_count": 12,
+    "excluded_special_or_missing": {},
+    "status": "CLIENT_BINARY_VERIFIED_3_84_114"
+  },
+  {
+    "tower_id": 138,
+    "center_grid_id": 3830,
+    "level": 3,
+    "buff_id": 21,
+    "raw_grid_ids": [
+      3728,
+      3828,
+      3928,
+      3829,
+      3929,
+      3730,
+      3930,
+      3831,
+      3931,
+      3732,
+      3832,
+      0
+    ],
+    "grid_ids": [
+      3728,
+      3828,
+      3928,
+      3829,
+      3929,
+      3730,
+      3930,
+      3831,
+      3931,
+      3732,
+      3832
+    ],
+    "affected_count": 11,
+    "excluded_special_or_missing": {
+      "3932": 302
+    },
+    "status": "CLIENT_BINARY_VERIFIED_3_84_114"
+  }
+]

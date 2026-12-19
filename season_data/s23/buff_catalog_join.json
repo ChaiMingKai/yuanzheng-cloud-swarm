@@ -1,0 +1,186 @@
+{
+  "status": "S24_ERA_BUFF_CONFIG_TITLE_DESCRIPTION_JOIN_BY_ID;NOT_PROOF_OF_S23_RUNTIME_DURATION",
+  "all_18_s23_trial_tiles": [
+    {
+      "grid_id": 831,
+      "row": 8,
+      "col": 31,
+      "level": 1,
+      "trial_buff_id": 22,
+      "trial_buff_name": "必杀绝技",
+      "trial_buff_description": "战斗开始时，己方小队忍者恢复200必杀值。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1215,
+      "row": 12,
+      "col": 15,
+      "level": 2,
+      "trial_buff_id": 29,
+      "trial_buff_name": "查克拉充盈",
+      "trial_buff_description": "战斗开始时，己方小队恢复40查克拉。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1327,
+      "row": 13,
+      "col": 27,
+      "level": 1,
+      "trial_buff_id": 23,
+      "trial_buff_name": "治疗心得",
+      "trial_buff_description": "己方小队忍者治疗量提高100%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1509,
+      "row": 15,
+      "col": 9,
+      "level": 2,
+      "trial_buff_id": 25,
+      "trial_buff_name": "追打技巧",
+      "trial_buff_description": "己方小队忍者追打次数+1。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1635,
+      "row": 16,
+      "col": 35,
+      "level": 1,
+      "trial_buff_id": 24,
+      "trial_buff_name": "召集之力",
+      "trial_buff_description": "己方小队召唤物造成的伤害提升300%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 1913,
+      "row": 19,
+      "col": 13,
+      "level": 2,
+      "trial_buff_id": 27,
+      "trial_buff_name": "尾兽之力",
+      "trial_buff_description": "己方小队忍者尾兽技能条件上限-1。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 2220,
+      "row": 22,
+      "col": 20,
+      "level": 2,
+      "trial_buff_id": 40,
+      "trial_buff_name": "背水之战",
+      "trial_buff_description": "小队总血量每降低1%，小队忍者造成伤害提升1%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3112,
+      "row": 31,
+      "col": 12,
+      "level": 4,
+      "trial_buff_id": 33,
+      "trial_buff_name": "定身之术",
+      "trial_buff_description": "战斗开始时，对敌方随机2体忍者造成定身。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3321,
+      "row": 33,
+      "col": 21,
+      "level": 3,
+      "trial_buff_id": 26,
+      "trial_buff_name": "不良免疫",
+      "trial_buff_description": "战斗开始时，己方小队忍者免疫不良状态，持续1回合。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3347,
+      "row": 33,
+      "col": 47,
+      "level": 4,
+      "trial_buff_id": 41,
+      "trial_buff_name": "体术吸收",
+      "trial_buff_description": "己方小队忍者获得30%体术吸血。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3634,
+      "row": 36,
+      "col": 34,
+      "level": 3,
+      "trial_buff_id": 30,
+      "trial_buff_name": "奥义延迟",
+      "trial_buff_description": "敌方忍者奥义进场冷却+1。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3910,
+      "row": 39,
+      "col": 10,
+      "level": 4,
+      "trial_buff_id": 42,
+      "trial_buff_name": "忍术吸收",
+      "trial_buff_description": "己方小队忍者获得30%忍术吸血。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 3920,
+      "row": 39,
+      "col": 20,
+      "level": 3,
+      "trial_buff_id": 31,
+      "trial_buff_name": "护盾加成",
+      "trial_buff_description": "己方小队拥有护盾的忍者伤害提升60%。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4041,
+      "row": 40,
+      "col": 41,
+      "level": 5,
+      "trial_buff_id": 36,
+      "trial_buff_name": "精力充沛",
+      "trial_buff_description": "回合开始时，己方小队恢复100查克拉。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4126,
+      "row": 41,
+      "col": 26,
+      "level": 6,
+      "trial_buff_id": 44,
+      "trial_buff_name": "秽土转生",
+      "trial_buff_description": "己方小队忍者战败后，次回合以30%血量复活。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4648,
+      "row": 46,
+      "col": 48,
+      "level": 5,
+      "trial_buff_id": 37,
+      "trial_buff_name": "驱散失效",
+      "trial_buff_description": "敌方忍者的不良状态无法被驱散。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 4825,
+      "row": 48,
+      "col": 25,
+      "level": 3,
+      "trial_buff_id": 32,
+      "trial_buff_name": "奥义充能",
+      "trial_buff_description": "战斗开始时，己方小队忍者奥义进场冷却清零。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    },
+    {
+      "grid_id": 5412,
+      "row": 54,
+      "col": 12,
+      "level": 5,
+      "trial_buff_id": 43,
+      "trial_buff_name": "混乱之术",
+      "trial_buff_description": "战斗开始时，对敌方随机2体忍者造成混乱。",
+      "trial_buff_catalog_status": "S24_ERA_CONFIG_ID_JOIN_S23_RUNTIME_NOT_REPLAY_VERIFIED"
+    }
+  ],
+  "important": "No gameplay video proof of buff duration for S23; null rather than guess. These battle buffs are different from the watchtower gain types."
+}

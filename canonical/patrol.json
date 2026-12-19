@@ -1,0 +1,261 @@
+{
+ "_meta": {
+  "description": "Patrol system",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_RULE274",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=274 '巡逻'",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_LEVELCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiLevelConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiLevelConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiLevelConfig.json"
+   },
+   {
+    "source_id": "SRC_GRIDLEVELCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiGridLevelConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiGridLevelConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiGridLevelConfig.json"
+   },
+   {
+    "source_id": "SRC_REWARDPOOL",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAssets 'RewardPoolConfig' and 'RewardConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/RewardPoolConfig.json"
+   },
+   {
+    "source_id": "SRC_PROTO_ENSEI",
+    "status": "CONFIRMED_PROTOCOL",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_lua_bytes",
+    "container": "TextAsset 'client_ninkai_ensei.proto' (serialized FileDescriptorSet)",
+    "extracted_to": "extracted/proto/client_ninkai_ensei.protobin"
+   }
+  ]
+ },
+ "flag_items": {
+  "daily": {
+   "item_id": 20600004,
+   "daily_restore": 1,
+   "restore_time": "05:00",
+   "consumed_first": true
+  },
+  "normal": {
+   "item_id": 20600003,
+   "weekly_purchase_limit": 1,
+   "currency": "征服积分 (20600001)"
+  }
+ },
+ "flag_evidence": "CONFIRMED_TEXT",
+ "grid_count_by_level": "NinkaiEnseiLevelConfig.patrolGridCount, 5 at level 1 rising to 15 at level 100+",
+ "grid_count_evidence": "CONFIRMED_CONFIG",
+ "selection_algorithm": "the highest-level occupied tiles, up to patrolGridCount",
+ "selection_algorithm_evidence": "CONFIRMED_TEXT",
+ "duration_per_grid_minutes": 10,
+ "duration_evidence": "CONFIRMED_TEXT",
+ "reward_pools_by_tile_level": {
+  "1": 79992180,
+  "2": 79992181,
+  "3": 79992182,
+  "4": 79992183,
+  "5": 79992184,
+  "6": 79992185
+ },
+ "reward_pool_contents": {
+  "79992180": [
+   {
+    "PoolID": 79992180,
+    "ItemID": 20600001,
+    "ItemCount": 200,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992180,
+    "ItemID": 10019961,
+    "ItemCount": 150,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992181": [
+   {
+    "PoolID": 79992181,
+    "ItemID": 20600001,
+    "ItemCount": 210,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992181,
+    "ItemID": 10019961,
+    "ItemCount": 160,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992181,
+    "ItemID": 10019962,
+    "ItemCount": 15,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992182": [
+   {
+    "PoolID": 79992182,
+    "ItemID": 20600001,
+    "ItemCount": 220,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992182,
+    "ItemID": 10019961,
+    "ItemCount": 170,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992182,
+    "ItemID": 10019962,
+    "ItemCount": 16,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992183": [
+   {
+    "PoolID": 79992183,
+    "ItemID": 20600001,
+    "ItemCount": 230,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992183,
+    "ItemID": 10019961,
+    "ItemCount": 180,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992183,
+    "ItemID": 10019962,
+    "ItemCount": 17,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992183,
+    "ItemID": 10019963,
+    "ItemCount": 2,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992184": [
+   {
+    "PoolID": 79992184,
+    "ItemID": 20600001,
+    "ItemCount": 240,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992184,
+    "ItemID": 10019961,
+    "ItemCount": 190,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992184,
+    "ItemID": 10019962,
+    "ItemCount": 19,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992184,
+    "ItemID": 10019963,
+    "ItemCount": 2,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ],
+  "79992185": [
+   {
+    "PoolID": 79992185,
+    "ItemID": 20600001,
+    "ItemCount": 250,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992185,
+    "ItemID": 10019961,
+    "ItemCount": 200,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992185,
+    "ItemID": 10019962,
+    "ItemCount": 20,
+    "dropWeight": 1,
+    "dropAlways": 1
+   },
+   {
+    "PoolID": 79992185,
+    "ItemID": 10019963,
+    "ItemCount": 2,
+    "dropWeight": 1,
+    "dropAlways": 1
+   }
+  ]
+ },
+ "reward_pool_descs": {
+  "79992180": "远征-巡逻奖励-等级1",
+  "79992181": "远征-巡逻奖励-等级2",
+  "79992182": "远征-巡逻奖励-等级3",
+  "79992183": "远征-巡逻奖励-等级4",
+  "79992184": "远征-巡逻奖励-等级5",
+  "79992185": "远征-巡逻奖励-等级6"
+ },
+ "points_per_tile_level": {
+  "1": 200,
+  "2": 210,
+  "3": 220,
+  "4": 230,
+  "5": 240,
+  "6": 250
+ },
+ "points_per_tile_level_evidence": "CONFIRMED_CONFIG",
+ "points_per_tile_level_note": "v10 has direct S24 samples for tile levels 1/2/3/5/6 and calls Lv4=230 a strong linear inference. The extracted client config settles it independently: NinkaiEnseiGridLevelConfig maps tile level 1..6 to reward pools 79992180..79992185, which carry exactly 200/210/220/230/240/250 conquest points. Lv4=230 is therefore CONFIG_CONFIRMED - an evidence upgrade over the handoff, not a conflict.",
+ "tile_count_by_warrant_level": "Lv1-9 = 5, Lv10-19 = 6, Lv20-29 = 7, +1 per 10 levels, Lv90-99 = 14, Lv100+ = 15",
+ "tile_count_by_warrant_level_evidence": "CONFIRMED_CONFIG",
+ "instant_complete": "UNKNOWN — no client-side instant-finish path found.",
+ "instant_complete_status": "UNKNOWN",
+ "server_fields": [
+  "patrol.daily_patrol_times",
+  "patrol.patrol_end_time",
+  "patrol.level",
+  "patrol.grid_factors[]"
+ ],
+ "server_fields_status": "CONFIRMED_PROTOCOL",
+ "unlock_requirement": "UNKNOWN — RuleConfig 274 states patrol runs on occupied tiles but does not give a minimum-tile requirement.",
+ "unlock_requirement_status": "UNKNOWN"
+}

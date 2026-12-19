@@ -1,0 +1,328 @@
+{
+  "rules": [
+    {
+      "id": 270,
+      "title": "忍界远征队",
+      "desc": "忍界远征队是地图占领玩法，以赛季的形式开启，每个赛季持续大约3个月。\n\n<color='#ff2602'>【时空间传送&撤销操作】</color>新特性！\n◆可消耗<color=#258dce>传送卷轴</color>进行时空间传送，使用时空间传送将<color=#258dce>不消耗粮草</color>移动至任意可前往的位置；\n◆传送卷轴每赛季开始时可获得<color=#258dce>1个</color>，击败<color=#258dce>6级地块首领</color>可获得额外的传送卷轴，每个赛季<color=#258dce>最多3个</color>；\n◆撤销操作可<color=#258dce>回溯最近一次远征小队移动</color>，如果在移动后已完成<color=#258dce>战斗</color>或<color=#258dce>遭遇</color>则无法进行撤销，且<color=#258dce>无法进行连续多次移动撤销</color>。\n\n<color='#ff2602'>【地块】</color>\n地块是远征地图的基础构成元件，通过占领地块可获得各种奖励。\n◆地块区分<color=#258dce>6个</color>等级，等级越高提供的奖励越好；\n◆每个有效地块上都有<color=#258dce>战斗</color>或<color=#258dce>遭遇</color>，完成对应的战斗、遭遇即可<color=#258dce>占领地块</color>；\n◆地块固定提供<color=#258dce>远征令状经验</color>、<color=#258dce>远征灵玉</color>、<color=#258dce>饰品补给券</color>奖励，某些特殊地块会额外提供<color=#258dce>徽章</color>、<color=#258dce>徽章精华</color>或<color=#258dce>增益</color>奖励。\n\n<color='#ff2602'>【粮草】</color>\n在远征地图上行动需要消耗粮草。\n◆根据远征令状等级，固定<color=#258dce>每日5点</color>发放粮草（必须当日登录游戏才会发放）；\n◆小队移动需要消耗粮草，移动至<color=#258dce>未占领</color>的地块需要消耗<color=#258dce>50粮草</color>，在<color=#258dce>已占领</color>的地块上每移动一格需要消耗<color=#258dce>10粮草</color>；\n◆完成地块战斗或遭遇也需要消耗粮草，根据地块等级消耗有所不同；\n◆粮草在赛季内可<color=#258dce>无限累加</color>，赛季结束后才会被清空。\n\n<color='#ff2602'>【远征战斗】</color>\n◆地块等级越高，完成战斗消耗的粮草越多，对应获得的奖励也越好；\n◆战斗胜利后即可占领对应地块，战斗失败则会记录敌人状态，可<color=#258dce>重复挑战</color>（敌人状态会在早上5点被重置）；\n◆<color=#258dce>试炼场</color>是特殊的战斗地块，其中的敌人享受特殊战斗增益，使用远征小队击败试炼场敌人后可<color=#258dce>夺取其增益</color>，每个小队最多可获得<color=#258dce>6个</color>增益，增益将在整个远征赛季生效；\n◆<color=#258dce>历练之地</color>是特殊的战斗地块，可<color=#258dce>不消耗粮草重复挑战</color>，会根据战斗表现获取<color=#258dce>最高分</color>并获得对应奖励。\n\n<color='#ff2602'>【远征遭遇】</color>\n◆远征遭遇包括<color=#258dce>瞭望塔</color>、<color=#258dce>地图传送</color>、<color=#258dce>远征商人</color>、<color=#258dce>遗迹石板</color>、<color=#258dce>营地</color>共计5种；\n◆<color=#258dce>瞭望塔</color>固定出现在<color=#258dce>高塔</color>上，占领瞭望塔后可降低瞭望塔周围<color=#258dce>12个</color>有效战斗地块的战斗难度，对应地块敌人的<color=#258dce>[体][忍][防][抗]属性将会减半</color>；\n◆<color=#258dce>地图传送</color>固定出现在<color=#258dce>传送符文</color>上，首次到达地图传送地块可激活2个一组的传送点，之后可在<color=#258dce>一组传送点之间</color>进行快速移动；\n◆<color=#258dce>远征商人</color>固定出现在<color=#258dce>高级宝箱地块</color>上，可使用征服积分换取<color=#258dce>随机当前白色</color>饰品，远征商人<color=#258dce>不消耗粮草</color>；\n◆<color=#258dce>遗迹石板</color>固定出现在<color=#258dce>普通宝箱地块</color>上，解开石板的谜题可获得<color=#258dce>徽章精华</color>，遗迹石板固定消耗<color=#258dce>100粮草</color>；\n◆<color=#258dce>营地</color>固定出现在<color=#258dce>帐篷</color>上，占领营地可为小队恢复<color=#258dce>1行动次数</color>，并可获得<color=#258dce>少量粮草</color>。\n<color='#ff2602'>【远征首领】</color>\n◆远征首领共有7个，首领战斗的难度较高，战斗获胜可获得<color=#258dce>大量远征令状经验</color>和<color=#258dce>高级远征饰品</color>；\n◆完成首领战斗固定消耗<color=#258dce>200点粮草</color>。\n\n<color='#ff2602'>【小队目标&自动行军】</color>\n可以为小队设置目标地块，并使用自动行军推进地块。\n◆设置目标后，会计算小队当前位置与目标的<color=#258dce>最短距离</color>并生成<color=#258dce>行军路线</color>，每个小队的目标和路线独立；\n◆小队移动不会更新路线，需要<color=#258dce>重新设置目标</color>，或使用<color=#258dce>自动行军</color>功能才会更新路线；\n◆使用自动行军可让小队<color=#258dce>按照路线</color>推进地块，自动行军前需要确认<color=#258dce>推进地块数量</color>和<color=#258dce>重复挑战次数</color>，每个地块在失败后最多可重复挑战<color=#258dce>3次</color>；\n◆单个地块重复挑战<color=#258dce>超过指定次数</color>，或触发<color=#258dce>远征遭遇</color>时，会停止自动行军；\n◆自动行军暂时不支持跨越传送点的行军路线。\n\n<color='#ff2602'>【跳过战斗】</color>\n当忍者学员<color=#258dce>战力达标</color>时，可使用该功能直接跳过战斗，<color=#258dce>试炼场</color>、<color=#258dce>首领</color>、<color=#258dce>徽章</color>等特殊战斗不可被跳过。"
+    },
+    {
+      "id": 271,
+      "title": "远征令状",
+      "desc": "提升远征令状等级可获得大量赛季奖励。\n\n<color='#ff2602'>【令状等级】</color>\n◆通过<color=#258dce>占领地块</color>和完成<color=#258dce>远征任务</color>可获得远征令状经验，每获得<color=#258dce>100经验</color>可提升<color=#258dce>1令状等级</color>；\n◆<color=#258dce>前200级</color>令状等级产出主要奖励，每提升<color=#258dce>1级</color>可获得对应奖励；\n◆<color=#258dce>200级后</color>，每提升<color=#258dce>10级</color>可获得对应的宝箱奖励，最多可将令状提升至<color=#258dce>9999级</color>；\n◆除了道具外，令状等级还可提高<color=#258dce>每日粮草数量</color>、<color=#258dce>巡逻地块数量</color>、<color=#258dce>远征小队数量</color>等玩法内资源；\n◆远征令状在赛季结束后关闭，等级重置、经验清空，未领取奖励不可再领取。\n\n<color='#ff2602'>【基础令状】</color>\n默认解锁<color=#258dce>基础远征令状</color>，提升令状等级后即可领取对应奖励。\n\n<color='#ff2602'>【精英令状】</color>\n◆通过付费可解锁<color=#258dce>精英远征令状</color>，除了基础令状奖励外，还可额外领取精英令状奖励；\n◆赛季中途购买精英令状，也可领取所有已达成的精英令状奖励。"
+    },
+    {
+      "id": 272,
+      "title": "远征物资",
+      "desc": "在远征物资中，可获得额外的远征奖励。\n\n<color='#ff2602'>【积分商店】</color>\n在<color=#258dce>积分商店</color>中，可使用<color=#258dce>征服积分</color>兑换各种奖励。\n\n<color='#ff2602'>【饰品补给】</color>\n◆在<color=#258dce>远征综合补给</color>中，可使用<color=#258dce>饰品补给券</color>抽取<color=#258dce>所有可获取的远征饰品</color>，每次抽取消耗<color=#258dce>10补给券</color>；\n◆在<color=#258dce>远征自选补给</color>中，可选择希望抽取的远征饰品套装，并<color=#258dce>大概率</color>获得对应套装的饰品（10连抽则至少获得5个），自选补给每次抽取消耗<color=#258dce>11补给券</color>。\n\n<color='#ff2602'>【忍者兑换】</color>\n在<color=#258dce>忍者兑换</color>中，可使用通行币兑换<color=#258dce>强力忍者</color>。"
+    },
+    {
+      "id": 273,
+      "title": "远征小队",
+      "desc": "在忍界远征中，必须通过远征小队才可在远征地图中完成行动。\n\n<color='#ff2602'>【小队数量】</color>\n◆远征玩法开启时，会自动获得<color=#258dce>1支</color>远征小队；\n◆在远征令状等级达到<color=#258dce>20级</color>和<color=#258dce>60级</color>时，会分别解锁两支额外的远征小队；\n◆新解锁的小队会出现在上一个小队<color=#258dce>当前位置附近</color>。\n\n<color='#ff2602'>【调整小队】</color>\n◆一个远征小队最多可容纳<color=#258dce>8</color>名忍者，在创建时默认只包含主角，可通过<color=#258dce>小队配置</color>功能调整小队忍者；\n◆每日有<color=#258dce>1次</color>小队配置机会，并于<color=#258dce>每日5点</color>自动恢复；\n◆完成小队配置后，可使用小队所属的8名忍者自由调整阵容。\n\n<color='#ff2602'>【行动次数】</color>\n◆每个小队、每日拥有最多<color=#258dce>6次</color>行动次数，在远征中完成战斗、遭遇都会消耗行动次数；\n◆当小队拥有的行动次数<color=#258dce>耗尽</color>时，当前小队将无法再触发远征中的战斗、遭遇；\n◆行动次数于<color=#258dce>每日5点</color>自动恢复至满格；\n◆行动次数可通过<color=#258dce>营地</color>地块进行恢复，通过营地恢复的行动次数<color=#258dce>可超过6次上限</color>。\n\n<color='#ff2602'>【组织协助】</color>\n◆使用<color=#258dce>小队</color>中的<color=#258dce>设为协助</color>功能，可将远征小队设置为协助阵容供其他组织成员使用；\n◆也可在<color=#258dce>布阵</color>中使用其他组织成员已设置好的<color=#258dce>协助阵容</color>，与自己小队阵容一起挑战关卡；\n◆使用协助需要消耗<color=#258dce>协助次数</color>，协助次数<color=#258dce>每48小时</color>恢复一次（早上5点恢复）；\n◆使用过的协助阵容需要<color=#258dce>间隔48小时</color>才可再次使用；\n◆组织协助无法在<color=#258dce>首领</color>、<color=#258dce>历练之地</color>、<color=#258dce>远征挑战</color>、<color=#258dce>远征合战</color>关卡中使用。"
+    },
+    {
+      "id": 274,
+      "title": "巡逻",
+      "desc": "在忍界远征中，可在已占领的地块上进行巡逻以获得奖励。\n<color='#ff2602'>【巡逻令旗】</color>\n◆使用<color=#258dce>巡逻令旗</color>可进行巡逻，巡逻令旗区分<color=#258dce>每日巡逻令旗</color>和普通<color=#258dce>巡逻令旗</color>两种；\n◆每日巡逻令旗<color=#258dce>每日5点</color>自动恢复至<color=#258dce>1个</color>，巡逻时优先消耗；\n◆普通巡逻令旗可使用<color=#258dce>征服积分</color>在<color=#258dce>积分商店</color>中兑换，每周限量<color=#258dce>1个</color>。\n<color='#ff2602'>【巡逻地块数量&奖励】</color>\n◆根据远征<color=#258dce>令状等级</color>，可进行巡逻的地块数量不同，最少<color=#258dce>5块</color>，最多<color=#258dce>15块</color>；\n◆在巡逻时，会根据巡逻<color=#258dce>地块数量</color>，选择当前占领<color=#258dce>最高等级</color>的地块进行巡逻。\n<color='#ff2602'>【巡逻奖励】</color>\n◆通过巡逻可获得用于兑换的<color=#258dce>征服积分</color>，以及用于远征饰品升级的<color=#258dce>远征灵玉</color>；\n◆巡逻地块越多、占领的地块等级越高，巡逻获得的奖励也越多。\n<color='#ff2602'>【巡逻时间】</color>\n◆每巡逻<color=#258dce>1个</color>地块需要消耗<color=#258dce>10分钟</color>；\n◆所有地块巡逻完成后，打开巡逻界面即可领取奖励。"
+    },
+    {
+      "id": 275,
+      "title": "任务周经验上限",
+      "desc": "◆远征任务为周任务，每周一5点刷新任务和奖励；\n◆每周通过远征任务可获得令状经验有固定上限；\n◆达成周经验上限后，将无法继续完成远征任务。"
+    },
+    {
+      "id": 276,
+      "title": "徽章",
+      "desc": "在忍界远征中，可通过获取和升级徽章大幅提升玩法内的战力。\n\n<color='#ff2602'>【获得徽章】</color>\n◆占领远征地图中的<color=#258dce>特定地块</color>可获得徽章，点击未获得的徽章即可查看其<color=#258dce>所在地块</color>；\n◆目前提供<color=#258dce>远征</color>、<color=#258dce>“晓”</color>、<color=#258dce>木叶</color>3个主题共计<color=#258dce>15个</color>徽章，获得单个主题中所有徽章后，可激活对应主题的<color=#258dce>收集度奖励</color>。\n\n<color='#ff2602'>【徽章升级】</color>\n◆使用<color=#258dce>徽章精华</color>可提升徽章等级，徽章精华可通过地块上的<color=#258dce>遭遇获得</color>，也可在<color=#258dce>积分商店</color>中兑换；\n◆徽章升级后，会根据主题所有徽章的<color=#258dce>总等级</color>提供<color=#258dce>战力加成</color>，徽章战力加成仅在远征玩法中生效。"
+    }
+  ],
+  "grid_summary": [
+    {
+      "type": 203,
+      "name": "试炼场[战斗]",
+      "desc": "敌人占据试炼场并拥有强力增益加持，击败他们可以将增益据为己有。",
+      "occupation": "击败敌人后占领",
+      "result": "试炼场中的增益对敌人生效，远征小队在占领试炼场后可获得敌人的增益。每个小队最多可携带6个增益。",
+      "food": "100"
+    },
+    {
+      "type": 999,
+      "name": "远征徽章[战斗]",
+      "desc": "击败徽章地块上的敌人以获得远征徽章，可快速提升在远征赛季中的实力。",
+      "occupation": "击败敌人后占领",
+      "result": "远征徽章可提供远征小队的属性加成和赛季额外加成，徽章只有在远征徽章地块才可获得。",
+      "food": "根据等级"
+    },
+    {
+      "type": 901,
+      "name": "历练之地[战斗]",
+      "desc": "展现实力的历练挑战，达成高分可获得丰厚奖励。",
+      "occupation": "击败敌人后占领（可重复挑战）",
+      "result": "挑战历练之地的敌人并通过战斗表现获取高分，可获得额外的远征令状经验。",
+      "food": "0"
+    },
+    {
+      "type": 304,
+      "name": "暸望塔[遭遇]",
+      "desc": "高耸在平地上的瞭望塔，可以在塔顶眺望四周。",
+      "occupation": "到达后直接占领",
+      "result": "占领瞭望塔后，可降低其周围12个有效战斗地块中敌人50%的基础属性，并使占领小队获得一份增益。",
+      "food": "100"
+    },
+    {
+      "type": 305,
+      "name": "传送点[遭遇]",
+      "desc": "地块上贴着传送符文，使用后可在远征地图中快速移动。",
+      "occupation": "到达后直接占领",
+      "result": "传送点每2个为一组，在传送点上可快速移动至同一组的另一个传送点。使用传送点不消耗行动次数。",
+      "food": "0"
+    },
+    {
+      "type": 306,
+      "name": "远征营地[遭遇]",
+      "desc": "帐篷外观的营地，远征小队可以在此进行小憩。",
+      "occupation": "到达后直接占领",
+      "result": "占领营地后可获得粮草，实际使用营地的远征小队可恢复1次行动次数。使用营地不消耗行动次数。",
+      "food": "0"
+    },
+    {
+      "type": 302,
+      "name": "远征商人[遭遇]",
+      "desc": "闪光的宝箱旁站着的是四处行走的商人，与他交易可能会获得稀有道具。",
+      "occupation": "与商人进行交易后占领",
+      "result": "使用1000点远征积分与商人交易，可获得当前赛季新增的随机白色远征饰品。",
+      "food": "0"
+    },
+    {
+      "type": 303,
+      "name": "遗迹石板[遭遇]",
+      "desc": "荒芜的土地上绘有特殊图案的石板，可能会找到遗落的宝物。",
+      "occupation": "解开遗迹石板谜题后占领",
+      "result": "完成遗迹石板谜题，可获得用于升级远征徽章的徽章精华。",
+      "food": "100"
+    }
+  ],
+  "patrol_pools": [
+    {
+      "level": 1,
+      "reward": 79992180
+    },
+    {
+      "level": 2,
+      "reward": 79992181
+    },
+    {
+      "level": 3,
+      "reward": 79992182
+    },
+    {
+      "level": 4,
+      "reward": 79992183
+    },
+    {
+      "level": 5,
+      "reward": 79992184
+    },
+    {
+      "level": 6,
+      "reward": 79992185
+    }
+  ],
+  "linked_activities": [
+    {
+      "id": 210001,
+      "name": "饰品补给",
+      "open": 1,
+      "openType": 21,
+      "sort": 1001,
+      "activityType": 52,
+      "templateId": 200203,
+      "pandora": "",
+      "desc": "远征饰品抽卡",
+      "bgUrl": "",
+      "titleUrl": "",
+      "uiEffectName": "",
+      "activityDurationType": 4,
+      "activityDurationParams": [
+        "",
+        "",
+        "2026-12-18 05:00:00",
+        "2027-03-18 05:00:00",
+        ""
+      ],
+      "minLevel": 60
+    },
+    {
+      "id": 210002,
+      "name": "远征任务",
+      "open": 1,
+      "sort": 1000,
+      "activityType": 1,
+      "templateId": 200205,
+      "pandora": "",
+      "desc": "远征周常任务",
+      "bgUrl": "",
+      "titleUrl": "",
+      "uiEffectName": "",
+      "activityDurationType": 4,
+      "activityDurationParams": [
+        "",
+        "",
+        "2026-12-18 05:00:00",
+        "2027-03-18 05:00:00",
+        ""
+      ],
+      "minLevel": 60
+    },
+    {
+      "id": 210003,
+      "name": "积分商店",
+      "open": 1,
+      "openType": 21,
+      "sort": 1002,
+      "activityType": 51,
+      "templateId": 200202,
+      "pandora": "",
+      "desc": "远征兑换商店",
+      "bgUrl": "",
+      "titleUrl": "",
+      "uiEffectName": "",
+      "activityDurationType": 4,
+      "activityDurationParams": [
+        "",
+        "",
+        "2026-12-18 05:00:00",
+        "2027-03-18 05:00:00",
+        ""
+      ],
+      "minLevel": 60
+    },
+    {
+      "id": 210004,
+      "name": "远征事件兑换",
+      "open": 1,
+      "sort": 992,
+      "activityType": 5,
+      "templateId": 200005,
+      "pandora": "",
+      "desc": "远征事件兑换",
+      "bgUrl": "",
+      "titleUrl": "",
+      "uiEffectName": "",
+      "activityDurationType": 4,
+      "activityDurationParams": [
+        "",
+        "",
+        "2026-12-18 05:00:00",
+        "2027-03-18 05:00:00",
+        ""
+      ],
+      "minLevel": 60
+    },
+    {
+      "id": 210005,
+      "name": "远征排行榜",
+      "open": 1,
+      "sort": 9999,
+      "activityType": 1,
+      "activityTag": 1,
+      "templateId": 200024,
+      "pandora": "",
+      "desc": "远征排行榜",
+      "bgUrl": "",
+      "titleUrl": "",
+      "uiEffectName": "",
+      "activityDurationType": 4,
+      "activityDurationParams": [
+        "",
+        "",
+        "2026-12-18 05:00:00",
+        "2027-03-18 05:00:00",
+        ""
+      ],
+      "minLevel": 60
+    }
+  ],
+  "items": [
+    {
+      "id": 80002913,
+      "name": "金刚如意限定宝箱",
+      "desc": "“猿飞日斩[金刚乱棒]、通行币*400”任选一"
+    },
+    {
+      "id": 80002914,
+      "name": "随机白色远征饰品",
+      "desc": "可从角犀、铃兰套装中随机获得1个白色品质远征饰品。"
+    },
+    {
+      "id": 80002915,
+      "name": "随机绿色远征饰品",
+      "desc": "可从角犀、铃兰套装中随机获得1个绿色品质远征饰品。"
+    },
+    {
+      "id": 80002916,
+      "name": "随机紫色远征饰品",
+      "desc": "可从角犀、铃兰套装中随机获得1个紫色品质远征饰品。"
+    }
+  ],
+  "badge_themes": [
+    {
+      "themeId": 1,
+      "param": 20,
+      "desc": "粮草消耗减少20%",
+      "name": "远征徽章"
+    },
+    {
+      "themeId": 2,
+      "param": 1244,
+      "desc": "对首领伤害提高50%",
+      "name": "“晓”徽章"
+    },
+    {
+      "themeId": 3,
+      "param": 10,
+      "desc": "征服积分获取增加10%",
+      "name": "木叶徽章"
+    }
+  ],
+  "passport_rewards": [
+    {
+      "seasonId": 26,
+      "itemName": "猿飞日斩[金刚乱棒]",
+      "description": "战斗通行证限定产出\n通过“S1限定宝箱”获取碎片合成",
+      "paintingId": 11024601
+    },
+    {
+      "seasonId": 26,
+      "itemName": "往日风华·风",
+      "description": "落月拂伞云袖舞，坠花轻语，夜樱呢喃\n通过黄金通行证等级奖励获得",
+      "paintingId": 14002142,
+      "imageoffsetX": -20
+    },
+    {
+      "seasonId": 26,
+      "itemName": "往日风华·雷",
+      "description": "落月拂伞云袖舞，坠花轻语，夜樱呢喃\n通过黄金通行证等级奖励获得",
+      "paintingId": 14002242
+    },
+    {
+      "seasonId": 26,
+      "itemName": "往日风华·水",
+      "description": "落月拂伞云袖舞，坠花轻语，夜樱呢喃\n通过黄金通行证等级奖励获得",
+      "paintingId": 14002342
+    },
+    {
+      "seasonId": 26,
+      "itemName": "往日风华·火",
+      "description": "落月拂伞云袖舞，坠花轻语，夜樱呢喃\n通过黄金通行证等级奖励获得",
+      "paintingId": 14002442,
+      "imageoffsetX": -10
+    },
+    {
+      "seasonId": 26,
+      "itemName": "往日风华·土",
+      "description": "落月拂伞云袖舞，坠花轻语，夜樱呢喃\n通过黄金通行证等级奖励获得",
+      "paintingId": 14002542
+    }
+  ]
+}

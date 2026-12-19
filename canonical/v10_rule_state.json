@@ -1,0 +1,657 @@
+{
+ "_meta": {
+  "description": "Consolidated S24 rule state from the v10 handoff (2026-08-18), with per-fact evidence classes and client-config cross-checks",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_V10",
+    "status": "MULTI_SOURCE_SUPPORTED",
+    "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+    "container": "user-supplied consolidated rules handoff, 2026-08-18, v10 (边界条件收敛版)",
+    "note": "Supersedes the CP0 rule snapshot where the two disagree. Individual facts carry their own evidence class inside the document (VIDEO_CONFIRMED / SCREENSHOT_CONFIRMED / USER_CONFIRMED / HIGH_CONFIDENCE / UNKNOWN); this entry records the carrier only.",
+    "extracted_to": "reports/V10_RECONCILIATION.md"
+   },
+   {
+    "source_id": "SRC_V10_VIDEO",
+    "status": "VIDEO_CONFIRMED",
+    "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+    "container": "S24 raw gameplay footage cited in the v10 handoff (S24_MERGED_PART01-07, S24_3rdUP_MERGED_PART01-08, S24_OtherUP_MERGED_PART01-12)",
+    "note": "Frame-level readings quoted in the handoff. The footage itself is not in raw/; the handoff is the carrier of these observations.",
+    "extracted_to": "reports/V10_RECONCILIATION.md"
+   },
+   {
+    "source_id": "SRC_V10_SCREENSHOT",
+    "status": "SCREENSHOT_CONFIRMED",
+    "raw_file": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+    "container": "official in-game rule screenshots cited in the v10 handoff",
+    "extracted_to": "reports/V10_RECONCILIATION.md"
+   },
+   {
+    "source_id": "SRC_USER_FACTS",
+    "status": "USER_CONFIRMED",
+    "raw_file": "USER_CONFIRMED_FACTS.md",
+    "container": "facts supplied directly by the user from gameplay observation"
+   }
+  ]
+ },
+ "document": "S24_Map28_Rules_V10_20260818最新规则状态.docx",
+ "supersedes": "the CP0 rule snapshot wherever the two disagree",
+ "blocks": {
+  "start_state": {
+   "section": "3 Day 1 初始状态 / 33.A",
+   "natural_start_level": {
+    "value": 1,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "natural_start_exp": {
+    "value": 0,
+    "display": "0/100",
+    "status": "VIDEO_CONFIRMED",
+    "note": "S24_MERGED_PART01 ~00:15 shows Lv1, 0/100. The handoff explicitly retracts the older 'Day1 EXP=1' record.",
+    "supersedes": "USER_CONFIRMED_FACTS.md fact 8 (EXP = 1)"
+   },
+   "team1_start_grid": {
+    "value": 4615,
+    "row": 46,
+    "col": 15,
+    "status": "USER_CONFIRMED",
+    "note": "confirmed by the user in the current season"
+   },
+   "team1_start_actions": {
+    "value": 6,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "initial_occupied_grids": {
+    "value": [
+     4615
+    ],
+    "status": "USER_CONFIRMED"
+   },
+   "flying_raijin_scrolls": {
+    "value": 1,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "starting_food": {
+    "value": null,
+    "status": "UNKNOWN",
+    "note": "MUST NOT be hard-coded. The handoff records 800 / 3200 / 6800 across different accounts (purchase level / pre-season stockpile). Day-1 daily food is 800; the opening total is a scenario input.",
+    "observed_values": [
+     800,
+     3200,
+     6800
+    ],
+    "daily_base_day1": 800
+   }
+  },
+  "progression": {
+   "section": "2, 4",
+   "exp_per_level": {
+    "value": 100,
+    "status": "CONFIRMED_CONFIG"
+   },
+   "level_formula": {
+    "value": "level = floor(total_exp / 100) + 1",
+    "status": "VIDEO_CONFIRMED",
+    "note": "follows from the 0/100 start; overflow is preserved on level-up"
+   },
+   "exp_overflow_preserved": {
+    "value": true,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "team_unlock_levels": {
+    "value": {
+     "1": 1,
+     "2": 20,
+     "3": 60
+    },
+    "status": "CONFIRMED_CONFIG"
+   },
+   "team_unlock_exp_thresholds": {
+    "value": {
+     "2": 1900,
+     "3": 5900
+    },
+    "status": "DERIVED_FROM_CONFIRMED_DATA"
+   },
+   "daily_action_recovery": {
+    "value": 6,
+    "status": "CONFIRMED_CONFIG"
+   },
+   "action_storage_cap": {
+    "value": 18,
+    "status": "CONFIRMED_CONFIG"
+   },
+   "new_team_spawn": {
+    "value": "the grid the selectedTeam occupies at the instant of unlock",
+    "status": "USER_CONFIRMED",
+    "note": "new team starts with Actions=6. Because weekly-task EXP can be claimed on demand, the unlock instant -- and therefore the spawn tile -- is controllable by switching selectedTeam first.",
+    "new_team_actions": 6
+   }
+  },
+  "weekly": {
+   "section": "5",
+   "weekly_exp_cap": {
+    "value": 500,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "auto_claim": {
+    "value": false,
+    "status": "VIDEO_CONFIRMED",
+    "note": "rewards are claimed per task and may be deferred"
+   },
+   "known_task_reward_sizes": {
+    "value": [
+     100,
+     200
+    ],
+    "status": "VIDEO_CONFIRMED"
+   },
+   "reset": {
+    "value": "Monday 05:00",
+    "status": "CONFIRMED_TEXT"
+   },
+   "first_week": {
+    "value": "the opening week already carries its own 500 pool",
+    "status": "USER_CONFIRMED"
+   },
+   "claim_granularity": {
+    "value": null,
+    "status": "UNKNOWN",
+    "note": "100-EXP granularity is proven for at least one claim, but whether every week can always be split into 5x100 is NOT closed. Do not hard-code 100xN; model the claimable set as state."
+   }
+  },
+  "costs": {
+   "section": "7, 33.A",
+   "move_to_unoccupied": {
+    "value": 50,
+    "status": "CONFIRMED_TEXT"
+   },
+   "move_per_occupied_grid": {
+    "value": 10,
+    "status": "CONFIRMED_TEXT"
+   },
+   "normal_battle_challenge_by_level": {
+    "value": {
+     "1": 100,
+     "2": 110,
+     "3": 120,
+     "4": 130,
+     "5": 140,
+     "6": 150
+    },
+    "status": "VIDEO_CONFIRMED",
+    "note": "closed on live S24 footage; replaces the CP0 unknown UNK-FOOD-BATTLE-LEVEL"
+   },
+   "boss_challenge": {
+    "value": 200,
+    "status": "CONFIRMED_TEXT"
+   },
+   "static_special_costs": {
+    "value": {
+     "203": 100,
+     "304": 100,
+     "303": 100,
+     "302": 0,
+     "305": 0,
+     "306": 0,
+     "901": 0
+    },
+    "status": "CONFIRMED_CONFIG"
+   },
+   "authority_note": "the server-returned move_cost / occupy_cost remains the settlement authority"
+  },
+  "discounts": {
+   "section": "9.2, 13, 33.A",
+   "bagua_badge_set": {
+    "theme_id": 1,
+    "badges_required": 8,
+    "move_unoccupied": {
+     "from": 50,
+     "to": 40,
+     "status": "VIDEO_CONFIRMED"
+    },
+    "move_occupied": {
+     "from": 10,
+     "to": 8,
+     "status": "VIDEO_CONFIRMED"
+    },
+    "challenge_multiplier": {
+     "value": -0.2,
+     "status": "VIDEO_CONFIRMED"
+    },
+    "note": "bagua reduces Move AND Challenge. Path evidence: raw 7x10+50=120 shown as 96."
+   },
+   "supply_binliang": {
+    "challenge_multiplier": {
+     "value": -0.4,
+     "status": "VIDEO_CONFIRMED"
+    },
+    "affects_move": {
+     "value": false,
+     "status": "VIDEO_CONFIRMED"
+    },
+    "consumes_on": "each successful occupation of any tile",
+    "consume_status": "VIDEO_CONFIRMED"
+   },
+   "stacking": {
+    "value": "additive",
+    "status": "VIDEO_CONFIRMED",
+    "note": "bagua -20% plus binliang -40% = -60% total, NOT multiplicative. Lv5 base 140 displayed as 56 = 140 x (1 - 0.2 - 0.4).",
+    "worked_example": {
+     "base": 140,
+     "result": 56
+    }
+   },
+   "rounding": {
+    "value": null,
+    "status": "UNKNOWN",
+    "note": "every closed sample is an integer; server rounding for non-integer results is still unverified"
+   }
+  },
+  "strategic_buffs": {
+   "section": "13, 14, 32",
+   "scope": {
+    "value": "TEAM",
+    "status": "VIDEO_CONFIRMED",
+    "note": "distinct from the static tower buffId 21, which is global map state"
+   },
+   "duration_by_tower_level": {
+    "value": {
+     "1": 5,
+     "2": 8,
+     "3": 10
+    },
+    "status": "VIDEO_CONFIRMED",
+    "note": "Lv2=8 read verbatim from an S24 增益查询 tooltip; the older 'Lv2=7' record is retracted. Duration follows tower LEVEL, not buff type."
+   },
+   "consume_rule": {
+    "value": "a successful occupation of any tile consumes one count; moving through already-occupied tiles does not",
+    "status": "VIDEO_CONFIRMED"
+   },
+   "types": {
+    "迅疾": {
+     "en": "swift",
+     "effect": "a limited number of successful occupations consume no Action",
+     "status": "VIDEO_CONFIRMED",
+     "open": "whether an occupation can be INITIATED while raw Action is already 0"
+    },
+    "兵粮": {
+     "en": "supply",
+     "effect": "challenge food -40%; Move unaffected",
+     "status": "VIDEO_CONFIRMED",
+     "note": "Lv1 and Lv3 have direct -40% samples; Lv2 -40% is cross-level continuity (HIGH_CONFIDENCE); duration Lv2=8 is direct"
+    },
+    "战勋": {
+     "en": "war_merit",
+     "effect": "Rank EXP +40%",
+     "status": "VIDEO_CONFIRMED",
+     "note": "closed for Boss (300 -> 420) and for training (520 -> 728). The complete set of Rank-EXP sources it multiplies is not closed."
+    }
+   },
+   "tower_mapping": [
+    {
+     "tag": "T-A",
+     "tile_id": 3411,
+     "tower_level": 1,
+     "buff": "迅疾",
+     "count": 5,
+     "status": "VIDEO_CONFIRMED"
+    },
+    {
+     "tag": "T-B",
+     "tile_id": 2115,
+     "tower_level": 2,
+     "buff": "迅疾",
+     "count": 8,
+     "status": "VIDEO_CONFIRMED"
+    },
+    {
+     "tag": "T-C",
+     "tile_id": 2608,
+     "tower_level": 2,
+     "buff": "战勋",
+     "count": 8,
+     "status": "VIDEO_CONFIRMED"
+    },
+    {
+     "tag": "T-D",
+     "tile_id": 3731,
+     "tower_level": 3,
+     "buff": "战勋",
+     "count": 10,
+     "status": "VIDEO_CONFIRMED"
+    },
+    {
+     "tag": "T-E",
+     "tile_id": 2815,
+     "tower_level": 3,
+     "buff": "兵粮",
+     "count": 10,
+     "challenge_multiplier": -0.4,
+     "status": "HIGH_CONFIDENCE",
+     "note": "HIGH_CONFIDENCE_COORDINATE_MATCH. The handoff explicitly keeps this one below the evidence class of T-A..T-D until a final cross-fix."
+    }
+   ],
+   "sixth_tower": {
+    "value": null,
+    "status": "UNKNOWN",
+    "note": "the 6th of the 6 map towers is not yet mapped to a strategic buff"
+   }
+  },
+  "bosses": {
+   "section": "10",
+   "status": "VIDEO_CONFIRMED",
+   "config_crosscheck": "reward pools 71000347/48/49 give exactly 300/500/1000 warrant EXP",
+   "rank_exp": {
+    "2723": 300,
+    "4130": 300,
+    "5433": 300,
+    "1033": 500,
+    "3125": 500,
+    "1625": 1000,
+    "4848": 1000
+   },
+   "challenge_cost": 200,
+   "scroll_bonus_tiles": [
+    1625,
+    4848
+   ],
+   "first_clear_only": true
+  },
+  "camp": {
+   "section": "9.6",
+   "net_action_gain": {
+    "value": 1,
+    "status": "VIDEO_CONFIRMED",
+    "note": "the camp popup previews 10->11 / 7->8, i.e. NET +1, not 'spend 1 then regain 1'"
+   },
+   "one_time_per_camp": {
+    "value": true,
+    "status": "USER_CONFIRMED"
+   },
+   "food_by_season_stage": {
+    "status": "SCREENSHOT_CONFIRMED",
+    "config_crosscheck": "reward pools 70111601..70111605 carry exactly 300/250/200/150/100",
+    "stages": [
+     {
+      "stage": 1,
+      "from": "2026-06-12 05:00",
+      "to": "2026-06-22 05:00",
+      "food": 300,
+      "pool": 70111601
+     },
+     {
+      "stage": 2,
+      "from": "2026-06-22 05:00",
+      "to": "2026-07-02 05:00",
+      "food": 250,
+      "pool": 70111602
+     },
+     {
+      "stage": 3,
+      "from": "2026-07-02 05:00",
+      "to": "2026-07-22 05:00",
+      "food": 200,
+      "pool": 70111603
+     },
+     {
+      "stage": 4,
+      "from": "2026-07-22 05:00",
+      "to": "2026-08-12 05:00",
+      "food": 150,
+      "pool": 70111604
+     },
+     {
+      "stage": 5,
+      "from": "2026-08-12 05:00",
+      "to": "2026-09-10 05:00",
+      "food": 100,
+      "pool": 70111605
+     }
+    ],
+    "fallback_pool": 70111600
+   }
+  },
+  "merchant": {
+   "section": "30.A, 31.1",
+   "alias": "金箱 (UP route slang) == 远征商人",
+   "alias_status": "USER_CONFIRMED",
+   "move_does_not_occupy": {
+    "value": true,
+    "status": "VIDEO_CONFIRMED",
+    "note": "a team may stand on the merchant tile without occupying it; cancelling the trade leaves the tile unoccupied"
+   },
+   "exchange_price": {
+    "value": 1000,
+    "currency": 20600001,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "on_success": {
+    "rank_exp": 30,
+    "occupied_delta": 1,
+    "node_disappears": true,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "one_time_per_node": {
+    "value": true,
+    "status": "HIGH_CONFIDENCE"
+   },
+   "weekly_task_link": {
+    "value": "spending 1000 conquest points completes a +100 EXP weekly task",
+    "status": "VIDEO_CONFIRMED"
+   },
+   "purchase_limit_refresh": {
+    "value": null,
+    "status": "UNKNOWN"
+   }
+  },
+  "training": {
+   "section": "9.3, 30.B, 31.2",
+   "tiles": [
+    629,
+    2205,
+    3348
+   ],
+   "food_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG"
+   },
+   "challengeable_at_zero_action": {
+    "value": true,
+    "status": "USER_CONFIRMED"
+   },
+   "first_clear_full_score": {
+    "value": 10000,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "first_clear_base_rank_exp": {
+    "value": 520,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "first_clear_with_war_merit": {
+    "value": 728,
+    "status": "VIDEO_CONFIRMED",
+    "note": "520 x 1.4 = 728, confirmed on two separate nodes"
+   },
+   "repeat_grants_rank_exp": {
+    "value": false,
+    "status": "VIDEO_CONFIRMED",
+    "note": "the same node re-challenged does NOT grant Rank EXP again; must not be modelled as an infinite EXP source"
+   },
+   "score_and_exp_are_distinct": {
+    "value": true,
+    "status": "VIDEO_CONFIRMED",
+    "note": "Training Score (10000) and Rank EXP delta (+728) are separate fields and must both be tracked"
+   },
+   "partial_score_reward_table": {
+    "value": null,
+    "status": "UNKNOWN"
+   }
+  },
+  "flying_raijin": {
+   "section": "12, 33.A",
+   "food_cost": {
+    "value": 0,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "season_start_count": {
+    "value": 1,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "max_per_season": {
+    "value": 3,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "source": {
+    "value": "+1 per level-6 boss defeated",
+    "status": "CONFIRMED_CONFIG",
+    "config_crosscheck": "boss pool 71000349 contains item 20600008 传送卷轴 x1"
+   },
+   "confirm_dialog_cancellable": {
+    "value": true,
+    "status": "VIDEO_CONFIRMED"
+   },
+   "known_legal_targets": {
+    "value": [
+     "boss tile",
+     "fixed teleport tile",
+     "unoccupied training tile"
+    ],
+    "status": "VIDEO_CONFIRMED"
+   },
+   "relocation_only": {
+    "value": true,
+    "status": "VIDEO_CONFIRMED",
+    "note": "arriving does NOT occupy the target tile and does NOT grant its EXP"
+   },
+   "action_cost": {
+    "value": null,
+    "status": "UNKNOWN"
+   },
+   "strategic_buff_cost": {
+    "value": null,
+    "status": "UNKNOWN"
+   },
+   "forbidden_targets": {
+    "value": null,
+    "status": "UNKNOWN"
+   }
+  },
+  "fixed_teleport": {
+   "section": "11, 33.A",
+   "endpoints": 16,
+   "pairs": 8,
+   "pairs_list": [
+    [
+     435,
+     4250
+    ],
+    [
+     754,
+     1857
+    ],
+    [
+     808,
+     5630
+    ],
+    [
+     1117,
+     3020
+    ],
+    [
+     1139,
+     1845
+    ],
+    [
+     1225,
+     5142
+    ],
+    [
+     1619,
+     3446
+    ],
+    [
+     2846,
+     3451
+    ]
+   ],
+   "status": "CONFIRMED_CONFIG",
+   "activation": {
+    "value": "reaching one endpoint activates the whole pair",
+    "status": "CONFIRMED_TEXT"
+   },
+   "observed_occupied_delta": {
+    "value": 2,
+    "status": "VIDEO_CONFIRMED",
+    "note": "activating one endpoint was observed to raise the occupied count by 2"
+   },
+   "food_cost": {
+    "value": 0,
+    "status": "CONFIRMED_CONFIG"
+   },
+   "first_endpoint_action_cost": {
+    "value": null,
+    "status": "UNKNOWN"
+   },
+   "remote_endpoint_grants_exp": {
+    "value": null,
+    "status": "UNKNOWN"
+   },
+   "strategic_buff_cost": {
+    "value": null,
+    "status": "UNKNOWN"
+   },
+   "later_pure_teleport_cost": {
+    "value": null,
+    "status": "UNKNOWN",
+    "note": "strongly expected to be Action=0 / Buff=0, not closed"
+   }
+  },
+  "patrol": {
+   "section": "18",
+   "points_per_tile_level": {
+    "value": {
+     "1": 200,
+     "2": 210,
+     "3": 220,
+     "4": 230,
+     "5": 240,
+     "6": 250
+    },
+    "status": "CONFIRMED_CONFIG",
+    "note": "the handoff has direct S24 samples for Lv1/2/3/5/6 and calls Lv4=230 a very strong linear inference. The extracted client config settles it: reward pools 79992180..79992185 carry exactly 200/210/220/230/240/250 conquest points, so Lv4=230 is CONFIG_CONFIRMED - an evidence upgrade over the handoff.",
+    "config_crosscheck": "NinkaiEnseiGridLevelConfig -> RewardPoolConfig"
+   },
+   "tile_count_by_warrant_level": {
+    "value": "Lv1-9 = 5, Lv10-19 = 6, Lv20-29 = 7, +1 per 10 levels, Lv90-99 = 14, Lv100+ = 15",
+    "status": "CONFIRMED_CONFIG"
+   },
+   "selection": {
+    "value": "the highest-level occupied tiles",
+    "status": "CONFIRMED_TEXT"
+   },
+   "duration_minutes_per_tile": {
+    "value": 10,
+    "status": "CONFIRMED_TEXT"
+   }
+  },
+  "leaderboard": {
+   "section": "16",
+   "reward_mail_time": {
+    "value": "2026-09-09 22:00",
+    "status": "VIDEO_CONFIRMED"
+   },
+   "event_close_time": {
+    "value": "2026-09-10 05:00",
+    "status": "CONFIRMED_CONFIG"
+   },
+   "scoring_cutoff": {
+    "value": null,
+    "status": "UNKNOWN",
+    "note": "the 22:00 mail time is a reward-delivery timestamp; the handoff explicitly refuses to equate it with a scoring cutoff"
+   }
+  }
+ }
+}

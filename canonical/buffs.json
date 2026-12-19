@@ -1,0 +1,562 @@
+{
+ "_meta": {
+  "description": "Expedition buff catalogue and the trial tiles that grant them",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_BUFFCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiBuffConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiBuffConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiBuffConfig.json"
+   },
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_TOWERCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'NinkaiEnseiTowerConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiTowerConfigRoot",
+    "extracted_to": "extracted/config_json/NinkaiEnseiTowerConfig.json"
+   }
+  ]
+ },
+ "buff_config_count": 44,
+ "all_buffs": [
+  {
+   "id": 1,
+   "title": "群体再动",
+   "desc": "战斗开始时，为己方忍者增加[1]次额外[普攻]",
+   "round": 3
+  },
+  {
+   "id": 2,
+   "title": "追打技巧",
+   "desc": "己方忍者[追打]次数[+1]",
+   "round": 5
+  },
+  {
+   "id": 3,
+   "title": "定身之术",
+   "desc": "战斗开始时，对敌方随机2体忍者造成[定身]",
+   "round": 5
+  },
+  {
+   "id": 4,
+   "title": "混乱之术",
+   "desc": "战斗开始时，对敌方随机4体忍者造成[混乱]",
+   "round": 3
+  },
+  {
+   "id": 5,
+   "title": "治疗无效",
+   "desc": "敌方忍者施加的治疗[无效]",
+   "round": 10
+  },
+  {
+   "id": 6,
+   "title": "一之奥义",
+   "desc": "己方[1手位]忍者[奥义]伤害提升[70%]",
+   "round": 8
+  },
+  {
+   "id": 7,
+   "title": "查克拉充盈",
+   "desc": "战斗开始时，己方恢复[40]查克拉",
+   "round": 10
+  },
+  {
+   "id": 8,
+   "title": "精力充沛",
+   "desc": "回合开始时，己方恢复[100]查克拉",
+   "round": 3
+  },
+  {
+   "id": 9,
+   "title": "奥义充能",
+   "desc": "战斗开始时，己方忍者[奥义]进场冷却清零",
+   "round": 3
+  },
+  {
+   "id": 10,
+   "title": "护盾加成",
+   "desc": "己方拥有[护盾]的忍者伤害提升[60%]",
+   "round": 5
+  },
+  {
+   "id": 11,
+   "title": "不良免疫",
+   "desc": "战斗开始时，己方忍者免疫[不良状态]，持续[1]回合",
+   "round": 3
+  },
+  {
+   "id": 12,
+   "title": "奥义延迟",
+   "desc": "敌方忍者奥义进场冷却[+1]",
+   "round": 3
+  },
+  {
+   "id": 13,
+   "title": "先发制人",
+   "desc": "己方忍者必定先出手",
+   "round": 3
+  },
+  {
+   "id": 14,
+   "title": "必杀绝技",
+   "desc": "战斗开始时，己方忍者恢复[200]必杀值",
+   "round": 5
+  },
+  {
+   "id": 15,
+   "title": "护盾破坏",
+   "desc": "己方忍者对拥有[护盾]敌方单位所造成伤害提高[100%]",
+   "round": 8
+  },
+  {
+   "id": 16,
+   "title": "体忍吸收",
+   "desc": "己方忍者获得[30%]忍术、体术吸血",
+   "round": 5
+  },
+  {
+   "id": 17,
+   "title": "驱散失效",
+   "desc": "敌方忍者的[不良状态]无法被驱散",
+   "round": 3
+  },
+  {
+   "id": 18,
+   "title": "控制加强",
+   "desc": "己方忍者控制率提升为[100%]",
+   "round": 5
+  },
+  {
+   "id": 19,
+   "title": "召集之力",
+   "desc": "己方[召唤物]造成的伤害提升[300%]",
+   "round": 3
+  },
+  {
+   "id": 20,
+   "title": "防御专家",
+   "desc": "己方忍者[防御]和[抗性]提升[100%]",
+   "round": 3
+  },
+  {
+   "id": 21,
+   "title": "敌方被削弱",
+   "desc": "敌人[体忍防抗]降低[50%]。"
+  },
+  {
+   "id": 22,
+   "title": "必杀绝技",
+   "desc": "战斗开始时，己方小队忍者恢复[200]必杀值。"
+  },
+  {
+   "id": 23,
+   "title": "治疗心得",
+   "desc": "己方小队忍者治疗量提高[100%]。"
+  },
+  {
+   "id": 24,
+   "title": "召集之力",
+   "desc": "己方小队[召唤物]造成的伤害提升[300%]。"
+  },
+  {
+   "id": 25,
+   "title": "追打技巧",
+   "desc": "己方小队忍者[追打]次数[+1]。"
+  },
+  {
+   "id": 26,
+   "title": "不良免疫",
+   "desc": "战斗开始时，己方小队忍者免疫[不良状态]，持续[1]回合。"
+  },
+  {
+   "id": 27,
+   "title": "尾兽之力",
+   "desc": "己方小队忍者尾兽技能条件上限[-1]。"
+  },
+  {
+   "id": 28,
+   "title": "一之奥义",
+   "desc": "己方小队[1手位]忍者[奥义]伤害提升[70%]。"
+  },
+  {
+   "id": 29,
+   "title": "查克拉充盈",
+   "desc": "战斗开始时，己方小队恢复[40]查克拉。"
+  },
+  {
+   "id": 30,
+   "title": "奥义延迟",
+   "desc": "敌方忍者奥义进场冷却[+1]。"
+  },
+  {
+   "id": 31,
+   "title": "护盾加成",
+   "desc": "己方小队拥有[护盾]的忍者伤害提升[60%]。"
+  },
+  {
+   "id": 32,
+   "title": "奥义充能",
+   "desc": "战斗开始时，己方小队忍者[奥义]进场冷却清零。"
+  },
+  {
+   "id": 33,
+   "title": "定身之术",
+   "desc": "战斗开始时，对敌方随机2体忍者造成[定身]。"
+  },
+  {
+   "id": 34,
+   "title": "体忍吸收",
+   "desc": "己方小队忍者获得[30%]忍术、体术吸血。"
+  },
+  {
+   "id": 35,
+   "title": "群体再动",
+   "desc": "战斗开始时，为己方小队忍者增加[1]次额外[普攻]。"
+  },
+  {
+   "id": 36,
+   "title": "精力充沛",
+   "desc": "回合开始时，己方小队恢复[100]查克拉。"
+  },
+  {
+   "id": 37,
+   "title": "驱散失效",
+   "desc": "敌方忍者的[不良状态]无法被驱散。"
+  },
+  {
+   "id": 38,
+   "title": "连续打击",
+   "desc": "己方小队[4手位]忍者增加[1]次额外[普攻]。"
+  },
+  {
+   "id": 39,
+   "title": "混乱之术",
+   "desc": "战斗开始时，对敌方随机4体忍者造成[混乱]。"
+  },
+  {
+   "id": 40,
+   "title": "背水之战",
+   "desc": "小队总血量每降低[1%]，小队忍者造成伤害提升[1%]。"
+  },
+  {
+   "id": 41,
+   "title": "体术吸收",
+   "desc": "己方小队忍者获得[30%]体术吸血。"
+  },
+  {
+   "id": 42,
+   "title": "忍术吸收",
+   "desc": "己方小队忍者获得[30%]忍术吸血。"
+  },
+  {
+   "id": 43,
+   "title": "混乱之术",
+   "desc": "战斗开始时，对敌方随机[2]体忍者造成[混乱]。"
+  },
+  {
+   "id": 44,
+   "title": "秽土转生",
+   "desc": "己方小队忍者战败后，次回合以[30%]血量复活。"
+  }
+ ],
+ "trial_tiles": [
+  {
+   "tile_id": 952,
+   "game_coordinate": {
+    "row": 9,
+    "col": 52
+   },
+   "level": 5,
+   "custom_battle_id": 105994,
+   "buff_id": 36,
+   "buff_title": "精力充沛",
+   "buff_desc": "回合开始时，己方小队恢复[100]查克拉。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992178
+  },
+  {
+   "tile_id": 1211,
+   "game_coordinate": {
+    "row": 12,
+    "col": 11
+   },
+   "level": 2,
+   "custom_battle_id": 105984,
+   "buff_id": 29,
+   "buff_title": "查克拉充盈",
+   "buff_desc": "战斗开始时，己方小队恢复[40]查克拉。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992175
+  },
+  {
+   "tile_id": 1417,
+   "game_coordinate": {
+    "row": 14,
+    "col": 17
+   },
+   "level": 2,
+   "custom_battle_id": 105985,
+   "buff_id": 25,
+   "buff_title": "追打技巧",
+   "buff_desc": "己方小队忍者[追打]次数[+1]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992175
+  },
+  {
+   "tile_id": 1713,
+   "game_coordinate": {
+    "row": 17,
+    "col": 13
+   },
+   "level": 2,
+   "custom_battle_id": 105986,
+   "buff_id": 27,
+   "buff_title": "尾兽之力",
+   "buff_desc": "己方小队忍者尾兽技能条件上限[-1]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992175
+  },
+  {
+   "tile_id": 2136,
+   "game_coordinate": {
+    "row": 21,
+    "col": 36
+   },
+   "level": 4,
+   "custom_battle_id": 105991,
+   "buff_id": 33,
+   "buff_title": "定身之术",
+   "buff_desc": "战斗开始时，对敌方随机2体忍者造成[定身]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992177
+  },
+  {
+   "tile_id": 2512,
+   "game_coordinate": {
+    "row": 25,
+    "col": 12
+   },
+   "level": 2,
+   "custom_battle_id": 105987,
+   "buff_id": 40,
+   "buff_title": "背水之战",
+   "buff_desc": "小队总血量每降低[1%]，小队忍者造成伤害提升[1%]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992175
+  },
+  {
+   "tile_id": 2549,
+   "game_coordinate": {
+    "row": 25,
+    "col": 49
+   },
+   "level": 4,
+   "custom_battle_id": 105992,
+   "buff_id": 41,
+   "buff_title": "体术吸收",
+   "buff_desc": "己方小队忍者获得[30%]体术吸血。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992177
+  },
+  {
+   "tile_id": 2726,
+   "game_coordinate": {
+    "row": 27,
+    "col": 26
+   },
+   "level": 5,
+   "custom_battle_id": 105995,
+   "buff_id": 37,
+   "buff_title": "驱散失效",
+   "buff_desc": "敌方忍者的[不良状态]无法被驱散。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992178
+  },
+  {
+   "tile_id": 3109,
+   "game_coordinate": {
+    "row": 31,
+    "col": 9
+   },
+   "level": 1,
+   "custom_battle_id": 105981,
+   "buff_id": 22,
+   "buff_title": "必杀绝技",
+   "buff_desc": "战斗开始时，己方小队忍者恢复[200]必杀值。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992174
+  },
+  {
+   "tile_id": 3325,
+   "game_coordinate": {
+    "row": 33,
+    "col": 25
+   },
+   "level": 3,
+   "custom_battle_id": 105980,
+   "buff_id": 26,
+   "buff_title": "不良免疫",
+   "buff_desc": "战斗开始时，己方小队忍者免疫[不良状态]，持续[1]回合。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992176
+  },
+  {
+   "tile_id": 3432,
+   "game_coordinate": {
+    "row": 34,
+    "col": 32
+   },
+   "level": 4,
+   "custom_battle_id": 105993,
+   "buff_id": 42,
+   "buff_title": "忍术吸收",
+   "buff_desc": "己方小队忍者获得[30%]忍术吸血。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992177
+  },
+  {
+   "tile_id": 3649,
+   "game_coordinate": {
+    "row": 36,
+    "col": 49
+   },
+   "level": 5,
+   "custom_battle_id": 105996,
+   "buff_id": 43,
+   "buff_title": "混乱之术",
+   "buff_desc": "战斗开始时，对敌方随机[2]体忍者造成[混乱]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992178
+  },
+  {
+   "tile_id": 3714,
+   "game_coordinate": {
+    "row": 37,
+    "col": 14
+   },
+   "level": 1,
+   "custom_battle_id": 105982,
+   "buff_id": 23,
+   "buff_title": "治疗心得",
+   "buff_desc": "己方小队忍者治疗量提高[100%]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992174
+  },
+  {
+   "tile_id": 4122,
+   "game_coordinate": {
+    "row": 41,
+    "col": 22
+   },
+   "level": 3,
+   "custom_battle_id": 105988,
+   "buff_id": 30,
+   "buff_title": "奥义延迟",
+   "buff_desc": "敌方忍者奥义进场冷却[+1]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992176
+  },
+  {
+   "tile_id": 4138,
+   "game_coordinate": {
+    "row": 41,
+    "col": 38
+   },
+   "level": 3,
+   "custom_battle_id": 105989,
+   "buff_id": 31,
+   "buff_title": "护盾加成",
+   "buff_desc": "己方小队拥有[护盾]的忍者伤害提升[60%]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992176
+  },
+  {
+   "tile_id": 4214,
+   "game_coordinate": {
+    "row": 42,
+    "col": 14
+   },
+   "level": 1,
+   "custom_battle_id": 105983,
+   "buff_id": 24,
+   "buff_title": "召集之力",
+   "buff_desc": "己方小队[召唤物]造成的伤害提升[300%]。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992174
+  },
+  {
+   "tile_id": 4633,
+   "game_coordinate": {
+    "row": 46,
+    "col": 33
+   },
+   "level": 3,
+   "custom_battle_id": 105990,
+   "buff_id": 32,
+   "buff_title": "奥义充能",
+   "buff_desc": "战斗开始时，己方小队忍者[奥义]进场冷却清零。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992176
+  },
+  {
+   "tile_id": 4953,
+   "game_coordinate": {
+    "row": 49,
+    "col": 53
+   },
+   "level": 6,
+   "custom_battle_id": 105997,
+   "buff_id": 44,
+   "buff_title": "秽土转生",
+   "buff_desc": "己方小队忍者战败后，次回合以[30%]血量复活。",
+   "buff_round_limit": null,
+   "reward_pool_id": 79992179
+  }
+ ],
+ "trial_tile_count": 18,
+ "max_buffs_per_team": 6,
+ "max_buffs_per_team_evidence": "CONFIRMED_CONFIG",
+ "trial_buff_persistence": "whole season",
+ "trial_buff_persistence_evidence": "CONFIRMED_TEXT",
+ "trial_buff_replacement_at_cap": "UNKNOWN — not implemented client-side.",
+ "trial_buff_replacement_status": "UNVERIFIED_SERVER_SIDE",
+ "watchtower_buff_id": 21,
+ "watchtower_buff": {
+  "id": 21,
+  "title": "敌方被削弱",
+  "desc": "敌人[体忍防抗]降低[50%]。"
+ },
+ "buff_round_semantics": {
+  "note": "round > 0 means the buff lasts that many battles; the trial buffs used on map 28 (ids 22..44) have no round field, i.e. season-long.",
+  "evidence": "CONFIRMED_CLIENT_CODE",
+  "client_code": "NinkaiEnseiGridInfoDialog.lua: if config.round <= 0 then '当前赛季有效' else '持续N场战斗有效'"
+ },
+ "team_gain_types": {
+  "note": "EnseiTeam.Gain carries gain_type / gain_value / remaining_steps / watchtower_id. gain_type 3 is applied by the client as a percentage bonus to expedition warrant EXP (item 20600000). Other gain_type values are not interpreted client-side.",
+  "evidence": "CONFIRMED_CLIENT_CODE",
+  "status": "SERVER_DYNAMIC"
+ }
+}

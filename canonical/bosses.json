@@ -1,0 +1,459 @@
+{
+ "_meta": {
+  "description": "S24 expedition bosses",
+  "generated_by": "tools.build_canonical",
+  "generated_at": "2026-08-31T15:29:34+00:00",
+  "season_id": 24,
+  "sources": [
+   {
+    "source_id": "SRC_MAPCONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "UnityKHNFS bundle -> SerializedFile -> TextAsset 'NinkaiEnseiMapConfig'",
+    "decoder": "protobuf, descriptor NinkaiEnseiMapConfigRoot from TextAsset 'config.proto' in common/common_lua_bytes",
+    "extracted_to": "extracted/config_json/NinkaiEnseiMapConfig.json"
+   },
+   {
+    "source_id": "SRC_RULE270",
+    "status": "CONFIRMED_TEXT",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAsset 'RuleConfig', record id=270 '忍界远征队'",
+    "decoder": "protobuf, field desc",
+    "extracted_to": "extracted/config_json/RuleConfig.json"
+   },
+   {
+    "source_id": "SRC_REWARDPOOL",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAssets 'RewardPoolConfig' and 'RewardConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/RewardPoolConfig.json"
+   },
+   {
+    "source_id": "SRC_BADGECONFIG",
+    "status": "CONFIRMED_CONFIG",
+    "raw_file": "raw/Android_data/com.tencent.hyrzol/files/Release/android/assetbundles/common/common_config_bytes",
+    "container": "TextAssets 'NinkaiEnseiBadgesConfig', 'NinkaiEnseiBadgesThemeConfig', 'NinkaiEnseiBadgesLevelConfig', 'NinkaiEnseiBadgesLevelEffectConfig'",
+    "decoder": "protobuf",
+    "extracted_to": "extracted/config_json/NinkaiEnseiBadges*.json"
+   }
+  ]
+ },
+ "count": 7,
+ "expected_count_from_rule_text": 7,
+ "bosses": [
+  {
+   "boss_id": "BOSS-1033",
+   "tile_id": 1033,
+   "game_coordinate": {
+    "row": 10,
+    "col": 33
+   },
+   "level": 5,
+   "custom_battle_id": 1509226,
+   "grid_ninja_id": 11070301,
+   "info_dialog_ninja_id": 110703012,
+   "badge_id": null,
+   "badge_name": null,
+   "reward_pool_id": 71000348,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000348,
+     "ItemID": 20600000,
+     "ItemCount": 500,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000348,
+     "ItemID": 20600005,
+     "ItemCount": 10,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000348,
+     "ItemID": 80002880,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-第24赛季-地块掉落-BOSS2",
+   "rank_exp": 500,
+   "rank_exp_evidence": "CONFIRMED_CONFIG",
+   "rank_exp_note": "v10 lists 300/500/1000 by boss; the extracted reward pools 71000347/48/49 carry exactly those warrant-EXP amounts, so this is config-confirmed as well as video-confirmed.",
+   "food_cost": 200,
+   "food_cost_evidence": "CONFIRMED_TEXT",
+   "action_cost": 1,
+   "action_cost_evidence": "CONFIRMED_TEXT",
+   "skip_battle_allowed": false,
+   "skip_battle_evidence": "CONFIRMED_TEXT",
+   "assist_allowed": false,
+   "assist_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll": false,
+   "grants_teleport_scroll_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll_note": "RuleConfig 270: '击败6级地块首领可获得额外的传送卷轴，每个赛季最多3个'.",
+   "repeatability": "once (first clear occupies the tile)",
+   "repeatability_evidence": "INFERRED_STRONG",
+   "day_gating": "UNKNOWN — no client config gates boss availability by day.",
+   "day_gating_status": "UNKNOWN"
+  },
+  {
+   "boss_id": "BOSS-1625",
+   "tile_id": 1625,
+   "game_coordinate": {
+    "row": 16,
+    "col": 25
+   },
+   "level": 6,
+   "custom_battle_id": 1509228,
+   "grid_ninja_id": 11080101,
+   "info_dialog_ninja_id": 110801012,
+   "badge_id": null,
+   "badge_name": null,
+   "reward_pool_id": 71000349,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000349,
+     "ItemID": 20600000,
+     "ItemCount": 1000,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000349,
+     "ItemID": 20600005,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000349,
+     "ItemID": 80002880,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000349,
+     "ItemID": 20600008,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-第24赛季-地块掉落-BOSS3",
+   "rank_exp": 1000,
+   "rank_exp_evidence": "CONFIRMED_CONFIG",
+   "rank_exp_note": "v10 lists 300/500/1000 by boss; the extracted reward pools 71000347/48/49 carry exactly those warrant-EXP amounts, so this is config-confirmed as well as video-confirmed.",
+   "food_cost": 200,
+   "food_cost_evidence": "CONFIRMED_TEXT",
+   "action_cost": 1,
+   "action_cost_evidence": "CONFIRMED_TEXT",
+   "skip_battle_allowed": false,
+   "skip_battle_evidence": "CONFIRMED_TEXT",
+   "assist_allowed": false,
+   "assist_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll": true,
+   "grants_teleport_scroll_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll_note": "RuleConfig 270: '击败6级地块首领可获得额外的传送卷轴，每个赛季最多3个'.",
+   "repeatability": "once (first clear occupies the tile)",
+   "repeatability_evidence": "INFERRED_STRONG",
+   "day_gating": "UNKNOWN — no client config gates boss availability by day.",
+   "day_gating_status": "UNKNOWN"
+  },
+  {
+   "boss_id": "BOSS-2723",
+   "tile_id": 2723,
+   "game_coordinate": {
+    "row": 27,
+    "col": 23
+   },
+   "level": 3,
+   "custom_battle_id": 1509223,
+   "grid_ninja_id": 11146101,
+   "info_dialog_ninja_id": 111461012,
+   "badge_id": 20610006,
+   "badge_name": "艮",
+   "reward_pool_id": 71000347,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000347,
+     "ItemID": 20600000,
+     "ItemCount": 300,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000347,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000347,
+     "ItemID": 80002879,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-第24赛季-地块掉落-BOSS1",
+   "rank_exp": 300,
+   "rank_exp_evidence": "CONFIRMED_CONFIG",
+   "rank_exp_note": "v10 lists 300/500/1000 by boss; the extracted reward pools 71000347/48/49 carry exactly those warrant-EXP amounts, so this is config-confirmed as well as video-confirmed.",
+   "food_cost": 200,
+   "food_cost_evidence": "CONFIRMED_TEXT",
+   "action_cost": 1,
+   "action_cost_evidence": "CONFIRMED_TEXT",
+   "skip_battle_allowed": false,
+   "skip_battle_evidence": "CONFIRMED_TEXT",
+   "assist_allowed": false,
+   "assist_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll": false,
+   "grants_teleport_scroll_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll_note": "RuleConfig 270: '击败6级地块首领可获得额外的传送卷轴，每个赛季最多3个'.",
+   "repeatability": "once (first clear occupies the tile)",
+   "repeatability_evidence": "INFERRED_STRONG",
+   "day_gating": "UNKNOWN — no client config gates boss availability by day.",
+   "day_gating_status": "UNKNOWN"
+  },
+  {
+   "boss_id": "BOSS-3125",
+   "tile_id": 3125,
+   "game_coordinate": {
+    "row": 31,
+    "col": 25
+   },
+   "level": 5,
+   "custom_battle_id": 1509227,
+   "grid_ninja_id": 11137301,
+   "info_dialog_ninja_id": 111373012,
+   "badge_id": null,
+   "badge_name": null,
+   "reward_pool_id": 71000348,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000348,
+     "ItemID": 20600000,
+     "ItemCount": 500,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000348,
+     "ItemID": 20600005,
+     "ItemCount": 10,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000348,
+     "ItemID": 80002880,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-第24赛季-地块掉落-BOSS2",
+   "rank_exp": 500,
+   "rank_exp_evidence": "CONFIRMED_CONFIG",
+   "rank_exp_note": "v10 lists 300/500/1000 by boss; the extracted reward pools 71000347/48/49 carry exactly those warrant-EXP amounts, so this is config-confirmed as well as video-confirmed.",
+   "food_cost": 200,
+   "food_cost_evidence": "CONFIRMED_TEXT",
+   "action_cost": 1,
+   "action_cost_evidence": "CONFIRMED_TEXT",
+   "skip_battle_allowed": false,
+   "skip_battle_evidence": "CONFIRMED_TEXT",
+   "assist_allowed": false,
+   "assist_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll": false,
+   "grants_teleport_scroll_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll_note": "RuleConfig 270: '击败6级地块首领可获得额外的传送卷轴，每个赛季最多3个'.",
+   "repeatability": "once (first clear occupies the tile)",
+   "repeatability_evidence": "INFERRED_STRONG",
+   "day_gating": "UNKNOWN — no client config gates boss availability by day.",
+   "day_gating_status": "UNKNOWN"
+  },
+  {
+   "boss_id": "BOSS-4130",
+   "tile_id": 4130,
+   "game_coordinate": {
+    "row": 41,
+    "col": 30
+   },
+   "level": 3,
+   "custom_battle_id": 1509224,
+   "grid_ninja_id": 11080501,
+   "info_dialog_ninja_id": 110805012,
+   "badge_id": 20610007,
+   "badge_name": "震",
+   "reward_pool_id": 71000347,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000347,
+     "ItemID": 20600000,
+     "ItemCount": 300,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000347,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000347,
+     "ItemID": 80002879,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-第24赛季-地块掉落-BOSS1",
+   "rank_exp": 300,
+   "rank_exp_evidence": "CONFIRMED_CONFIG",
+   "rank_exp_note": "v10 lists 300/500/1000 by boss; the extracted reward pools 71000347/48/49 carry exactly those warrant-EXP amounts, so this is config-confirmed as well as video-confirmed.",
+   "food_cost": 200,
+   "food_cost_evidence": "CONFIRMED_TEXT",
+   "action_cost": 1,
+   "action_cost_evidence": "CONFIRMED_TEXT",
+   "skip_battle_allowed": false,
+   "skip_battle_evidence": "CONFIRMED_TEXT",
+   "assist_allowed": false,
+   "assist_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll": false,
+   "grants_teleport_scroll_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll_note": "RuleConfig 270: '击败6级地块首领可获得额外的传送卷轴，每个赛季最多3个'.",
+   "repeatability": "once (first clear occupies the tile)",
+   "repeatability_evidence": "INFERRED_STRONG",
+   "day_gating": "UNKNOWN — no client config gates boss availability by day.",
+   "day_gating_status": "UNKNOWN"
+  },
+  {
+   "boss_id": "BOSS-4848",
+   "tile_id": 4848,
+   "game_coordinate": {
+    "row": 48,
+    "col": 48
+   },
+   "level": 6,
+   "custom_battle_id": 1509229,
+   "grid_ninja_id": 11044401,
+   "info_dialog_ninja_id": 110444012,
+   "badge_id": null,
+   "badge_name": null,
+   "reward_pool_id": 71000349,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000349,
+     "ItemID": 20600000,
+     "ItemCount": 1000,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000349,
+     "ItemID": 20600005,
+     "ItemCount": 8,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000349,
+     "ItemID": 80002880,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000349,
+     "ItemID": 20600008,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-第24赛季-地块掉落-BOSS3",
+   "rank_exp": 1000,
+   "rank_exp_evidence": "CONFIRMED_CONFIG",
+   "rank_exp_note": "v10 lists 300/500/1000 by boss; the extracted reward pools 71000347/48/49 carry exactly those warrant-EXP amounts, so this is config-confirmed as well as video-confirmed.",
+   "food_cost": 200,
+   "food_cost_evidence": "CONFIRMED_TEXT",
+   "action_cost": 1,
+   "action_cost_evidence": "CONFIRMED_TEXT",
+   "skip_battle_allowed": false,
+   "skip_battle_evidence": "CONFIRMED_TEXT",
+   "assist_allowed": false,
+   "assist_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll": true,
+   "grants_teleport_scroll_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll_note": "RuleConfig 270: '击败6级地块首领可获得额外的传送卷轴，每个赛季最多3个'.",
+   "repeatability": "once (first clear occupies the tile)",
+   "repeatability_evidence": "INFERRED_STRONG",
+   "day_gating": "UNKNOWN — no client config gates boss availability by day.",
+   "day_gating_status": "UNKNOWN"
+  },
+  {
+   "boss_id": "BOSS-5433",
+   "tile_id": 5433,
+   "game_coordinate": {
+    "row": 54,
+    "col": 33
+   },
+   "level": 3,
+   "custom_battle_id": 1509225,
+   "grid_ninja_id": 11080601,
+   "info_dialog_ninja_id": 110806012,
+   "badge_id": 20610008,
+   "badge_name": "巽",
+   "reward_pool_id": 71000347,
+   "reward_pool_contents": [
+    {
+     "PoolID": 71000347,
+     "ItemID": 20600000,
+     "ItemCount": 300,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000347,
+     "ItemID": 20600005,
+     "ItemCount": 5,
+     "dropWeight": 1,
+     "dropAlways": 1
+    },
+    {
+     "PoolID": 71000347,
+     "ItemID": 80002879,
+     "ItemCount": 1,
+     "dropWeight": 1,
+     "dropAlways": 1
+    }
+   ],
+   "reward_pool_desc": "远征-第24赛季-地块掉落-BOSS1",
+   "rank_exp": 300,
+   "rank_exp_evidence": "CONFIRMED_CONFIG",
+   "rank_exp_note": "v10 lists 300/500/1000 by boss; the extracted reward pools 71000347/48/49 carry exactly those warrant-EXP amounts, so this is config-confirmed as well as video-confirmed.",
+   "food_cost": 200,
+   "food_cost_evidence": "CONFIRMED_TEXT",
+   "action_cost": 1,
+   "action_cost_evidence": "CONFIRMED_TEXT",
+   "skip_battle_allowed": false,
+   "skip_battle_evidence": "CONFIRMED_TEXT",
+   "assist_allowed": false,
+   "assist_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll": false,
+   "grants_teleport_scroll_evidence": "CONFIRMED_TEXT",
+   "grants_teleport_scroll_note": "RuleConfig 270: '击败6级地块首领可获得额外的传送卷轴，每个赛季最多3个'.",
+   "repeatability": "once (first clear occupies the tile)",
+   "repeatability_evidence": "INFERRED_STRONG",
+   "day_gating": "UNKNOWN — no client config gates boss availability by day.",
+   "day_gating_status": "UNKNOWN"
+  }
+ ]
+}
