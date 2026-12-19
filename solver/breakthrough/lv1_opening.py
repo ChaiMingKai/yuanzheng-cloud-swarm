@@ -1,33 +1,23 @@
 """Map-agnostic Lv1 (0-Buy) Cashflow- & Progression-Coupled Steiner Birth & Pre-Bagua Engine.
 
 100% map-agnostic: zero hardcoded tile IDs or season-specific coordinate branches.
-Key Lv1 discoveries built into this engine:
-  1. Pre-Bagua Cashflow Physics:
-     Unlike Lv190 (which generates 1,600f/day from Day 1), an Lv1 account only generates
-     900..1,200f/day during Days 1..10 and hits `food = 0` around Day 8..9 (`~7` tiles/day cap)
-     while AP banks to 15..18!
-     Therefore:
-       - Single-Swift right along the Steiner trunk strictly dominates off-trunk Dual-Swift (+1,650f saved!).
-       - Stage-1 Camps (`306`: cost 50f, grant +300f = +250f net immediate cashflow + 1 AP!) and
-         on-route `302` Merchants (cost 50f vs 170f battle tiles!) directly accelerate Bagua by 2-4 days!
-       - `solve_lv1_steiner_tree` prices nodes by weighted `(pre_tax + ev_loss + cashflow_pressure * pre_food)`,
-         finding corridors that hit Bagua on **Day 14..16** with ultra-low pre-tax & OTM!
-  2. Multi-Portal Cross-Component Pincer:
-     When multiple badges sit across portals on a remote island (e.g. 4 badges spanning 75 steps),
-     assigning 2 teams via 2 portals (or exiting back via return portal) cuts remote makespan in half!
-  3. Strategic Mid-Day Team Births (`T1@Lv20`, `T2@Lv60`):
-     Prevents accidental `T2` births on remote islands during Boss captures by prioritizing mainland
-     captures / weekly claims right around `5,900 EXP` so `T2` spawns on an open mainland frontier!
+Key Lv1 mechanisms:
+  1. Zero-Stall Day-1 Swift Trunk Rush:
+     Routes T0 through the Swiftness tower aligned with the Steiner tree's home portal (`11` captures
+     on Day 1!), dynamically bypassing any second `302` merchant when Day-1 Conquest Points are already
+     spent so Swift charges are NEVER wasted across an early `END_DAY`!
+  2. Cashflow- & S1-Camp-Coupled Steiner Paving:
+     Balances `pre_tax + ev_loss + cashflow_alpha * pre_food` while weaving nearby Stage-1 Camps
+     (`+300f` immediate cashflow + `+1 AP`) directly into Pre-Bagua so Bagua completes on **Day 15..16**!
+  3. Strategic Mid-Day Team Births (`T1@Lv20` on Day 4, `T2@Lv60` on Day 9..10):
+     Advances T0 to the Steiner fork/portal junction before claiming Cycle-1 weekly EXP for T1,
+     and prioritizes mainland captures/claims near Lv60 so T2 spawns on an open mainland frontier.
 """
 from __future__ import annotations
 
-from collections import defaultdict
 from dataclasses import dataclass
 import heapq
-from math import inf
 from typing import Any
-
-import numpy as np
 
 from solver.core.model import MapModel
 from solver.macro.wm_planner import solve_coupled_2carrier_wm_dp, solve_wm_scroll_dp
@@ -51,16 +41,17 @@ from solver.breakthrough.lv1_progression import (
 @dataclass(frozen=True)
 class Lv1OpeningConfig:
     name: str
-    launch_mode: str                  # "single_0" | "single_1" | "dual_10" | "dual_01"
+    launch_mode: str                  # "aligned_single" | "alt_single" | "dual_aligned"
     wm_indices: tuple[int, ...]       # () | (0,) | (1,)
     hold_boss_mode: str               # "none" | "far_only" | "all"
     early_901_mode: str               # "none" | "raw" | "with_wm"
-    s1_camp_radius: int               # 0 | 5 | 9
-    cashflow_alpha: float             # 0.0 (pure tax+ev) | 0.22 (cashflow-accelerated Bagua!) | 0.40
+    s1_camp_radius: int               # 0 | 5 | 8
+    cashflow_alpha: float             # 0.0 | 0.20 | 0.35
+    exclude_first_portal: bool = False
     use_scroll_phase_b: bool = True
-    otm_weight: float = 1.15
-    steiner_discount: float = 0.72
-    day_weight: float = 155.0
+    otm_weight: float = 1.20
+    steiner_discount: float = 0.70
+    day_weight: float = 165.0
 
 
 def _lv1_fresh_tile_weight(
@@ -69,19 +60,16 @@ def _lv1_fresh_tile_weight(
     lam: float,
     cashflow_alpha: float,
     *,
-    camp_bonus: float = 38.0,
+    camp_bonus: float = 42.0,
 ) -> float:
-    """Lv1 cashflow-aware pre-Bagua fresh tile weight."""
     if u == mm.start_tile:
         return 0.0
     t = mm.d.tiles[u]
     pt = float(mm.pre_tax[u])
     pre_food = float(mm.post_cost[u] + mm.pre_tax[u])
     if t.type == 306:
-        # Stage-1 camp costs 50f, pays +300f immediately (+250f net cashflow!) + 1 AP!
-        return max(0.3, pt - camp_bonus - cashflow_alpha * 250.0)
+        return max(0.25, pt - camp_bonus - cashflow_alpha * 250.0)
     if t.type == 302:
-        # Merchant costs only 50f cashflow (paid by free patrol CP) and 10f pre-tax!
         return max(0.8, pt + cashflow_alpha * pre_food)
     if t.type == 305:
         return pt + float(mm.post_cost[u]) * 0.65 + cashflow_alpha * pre_food
@@ -99,8 +87,9 @@ def _early_path_to_target(
     *,
     avoid: set[int],
     prefer_nodes: set[int] | None = None,
+    allow_merchants: bool = True,
 ) -> list[int] | None:
-    """Shortest fresh path from `src` to `dst` preferring Steiner backbone, 303 tablets, and post-D1 302s."""
+    """Shortest fresh path from `src` to `dst`, respecting merchant CP availability."""
     if src == dst:
         return [src]
     prefer = prefer_nodes or set()
@@ -121,8 +110,11 @@ def _early_path_to_target(
             out.reverse()
             return out
         for v in mm.G.neighbors(u):
-            if v != dst and v in avoid and v not in occ:
-                continue
+            if v != dst and v not in occ:
+                if v in avoid:
+                    continue
+                if not allow_merchants and mm.d.tiles[v].type == 302:
+                    continue
             ns = steps + (0 if v in occ else 1)
             if v in occ:
                 w = float(mm.eng._move_occupied) * 1.4
@@ -131,7 +123,7 @@ def _early_path_to_target(
                 if t.type == 306:
                     w = -35.0
                 elif t.type == 302:
-                    w = -4.0  # 50f merchant saves 100f Day 1-3 cashflow!
+                    w = -3.0
                 else:
                     ev_loss = max(0.0, mm.post_cost[v] - mm.base_exp[v] / lam)
                     w = float(mm.pre_tax[v]) + 0.5 * ev_loss - 0.35 * float(mm.base_exp[v])
@@ -143,6 +135,201 @@ def _early_path_to_target(
                 par[v] = u
                 heapq.heappush(pq, (ns, tie + w, v))
     return None
+
+
+def _walk_dynamic_to_goal(
+    sim: Lv1Session,
+    tid: int,
+    goal: int,
+    *,
+    avoid: set[int],
+    prefer_nodes: set[int],
+    stop_before_t1_unlock: bool,
+) -> bool:
+    """Dynamically advance `tid` to `goal` without EVER stalling on an un-tradable `302` merchant!"""
+    mm = sim.mm
+    bp = get_lv1_breakpoints(mm)
+    t1_exp = bp["unlock_tiers"][0][0] if bp["unlock_tiers"] else 1900
+
+    for _ in range(60):
+        if goal in sim.s.occupied_tiles:
+            return True
+        if stop_before_t1_unlock and len(sim.s.unlocked_team_ids) == 1:
+            can_ul, _ = sim.can_unlock_next_team_with_weekly()
+            if can_ul and sim.s.exp >= t1_exp - 500:
+                return True
+
+        # Check if a 302 trade is currently affordable today (including today's unused patrol!)
+        merch_ok = sim.can_trade() and len(sim.s.occupied_tiles) >= 5
+        cur = sim.s.team(tid).tile_id
+        path = _early_path_to_target(
+            mm,
+            sim.s.occupied_tiles,
+            cur,
+            goal,
+            avoid=avoid,
+            prefer_nodes=prefer_nodes,
+            allow_merchants=merch_ok,
+        )
+        if not path and not merch_ok:
+            path = _early_path_to_target(
+                mm, sim.s.occupied_tiles, cur, goal, avoid=avoid, prefer_nodes=prefer_nodes, allow_merchants=True
+            )
+        if not path or len(path) < 2:
+            return False
+
+        nxt = next((u for u in path[1:] if u not in sim.s.occupied_tiles), None)
+        if nxt is None:
+            return True
+
+        tile = mm.d.tiles[nxt]
+        if tile.type == 302 and not sim.can_trade():
+            sim.patrol_if_needed()
+            if not sim.can_trade():
+                # Re-route around `nxt` if possible; only end_day if `nxt` is a bridge cut-vertex!
+                alt = _early_path_to_target(
+                    mm, sim.s.occupied_tiles, cur, goal, avoid=avoid | {nxt}, prefer_nodes=prefer_nodes, allow_merchants=False
+                )
+                if alt and len(alt) >= 2:
+                    nxt = next((u for u in alt[1:] if u not in sim.s.occupied_tiles), nxt)
+                    tile = mm.d.tiles[nxt]
+
+        if tile.type == 305:
+            if not sim.fixed_teleport(tid, nxt, wait_days_if_needed=True):
+                return False
+            continue
+
+        while not sim.can_afford_occ_portal_now(tid, nxt)[0]:
+            if sim.s.day >= 12:
+                return False
+            sim.end_day()
+            if stop_before_t1_unlock and len(sim.s.unlocked_team_ids) == 1 and sim.can_unlock_next_team_with_weekly()[0]:
+                return True
+
+        if not sim.execute_occ_portal_capture(tid, nxt, wait_days_if_needed=False):
+            return False
+    return goal in sim.s.occupied_tiles
+
+
+def _execute_launch_until_t1(
+    mm: MapModel,
+    launch_mode: str,
+    steiner_nodes: set[int],
+    portal_edges: set[tuple[int, int]],
+    avoid_launch: set[int],
+) -> Lv1Session | None:
+    """Execute Day 1..4 T0 launch aligned with the Steiner tree's entry portal!"""
+    sim = Lv1Session(mm, hold_weekly_for_birth=True)
+    d0 = mm.bfs_dist(mm.start_tile, use_tp=False)
+    early_302 = {u for u in mm.merchants if d0.get(u, 999) <= 4}
+    av = set(avoid_launch) | early_302
+
+    # Identify home portals actually used by this Steiner tree (or fallback to nearest cross-comp portal)
+    tree_home_portals = sorted(
+        [a for a, b in portal_edges if mm.mg.component_of[a] == mm.start_comp],
+        key=lambda u: (d0.get(u, 999), u),
+    )
+    all_home_portals = sorted(
+        [u for u, v in mm.portals.items() if mm.mg.component_of[u] == mm.start_comp and mm.mg.component_of[v] != mm.start_comp],
+        key=lambda u: (d0.get(u, 999), u),
+    )
+    primary_gate = tree_home_portals[0] if tree_home_portals else (all_home_portals[0] if all_home_portals else None)
+
+    near_swifts = [u for u, _ in mm.swift_towers if d0.get(u, 999) <= 10]
+    if primary_gate is not None and near_swifts:
+        dg = mm.bfs_dist(primary_gate, use_tp=False)
+        near_swifts.sort(key=lambda sw: (d0.get(sw, 999) + dg.get(sw, 999), d0.get(sw, 999), sw))
+    else:
+        near_swifts.sort(key=lambda sw: (d0.get(sw, 999), sw))
+
+    if launch_mode == "dual_aligned" and len(near_swifts) >= 2:
+        sw_other, sw_main = near_swifts[1], near_swifts[0]
+        if not _walk_dynamic_to_goal(sim, 0, sw_other, avoid=av, prefer_nodes=steiner_nodes, stop_before_t1_unlock=False):
+            return None
+        if not _walk_dynamic_to_goal(sim, 0, sw_main, avoid=av, prefer_nodes=steiner_nodes, stop_before_t1_unlock=False):
+            return None
+        if primary_gate is not None:
+            gate_anc = min(
+                (nb for nb in mm.G.neighbors(primary_gate) if nb not in av),
+                key=lambda nb: (nb not in steiner_nodes, mm.bfs_dist(sw_main, use_tp=False).get(nb, 999), nb),
+                default=primary_gate,
+            )
+            _walk_dynamic_to_goal(sim, 0, gate_anc, avoid=av | {primary_gate}, prefer_nodes=steiner_nodes, stop_before_t1_unlock=True)
+    elif near_swifts:
+        sw = near_swifts[0] if launch_mode == "aligned_single" or len(near_swifts) < 2 else near_swifts[1]
+        if not _walk_dynamic_to_goal(sim, 0, sw, avoid=av, prefer_nodes=steiner_nodes, stop_before_t1_unlock=False):
+            return None
+        d_sw = mm.bfs_dist(sw, use_tp=False)
+        gate = primary_gate if launch_mode == "aligned_single" else (
+            min(all_home_portals, key=lambda g: (d_sw.get(g, 999), g)) if all_home_portals else None
+        )
+        if gate is not None:
+            gate_anc = min(
+                (nb for nb in mm.G.neighbors(gate) if nb not in av),
+                key=lambda nb: (nb not in steiner_nodes, d_sw.get(nb, 999), nb),
+                default=gate,
+            )
+            _walk_dynamic_to_goal(sim, 0, gate_anc, avoid=av | {gate}, prefer_nodes=steiner_nodes, stop_before_t1_unlock=True)
+
+    bp = get_lv1_breakpoints(mm)
+    t1_exp = bp["unlock_tiers"][0][0] if bp["unlock_tiers"] else 1900
+    guard = 0
+    while 1 not in sim.s.unlocked_team_ids and sim.s.day <= 12 and guard < 40:
+        guard += 1
+        can_ul, cnt = sim.can_unlock_next_team_with_weekly()
+        if can_ul:
+            # Advance T0 right up to the portal neighbor using today's AP before spawning T1!
+            cur = sim.s.team(0).tile_id
+            near_p = sorted(
+                [p for p in all_home_portals if 1 <= mm.bfs_dist(cur, use_tp=False).get(p, 999) <= sim.team_ap_avail(0) + 1],
+                key=lambda p: (p != primary_gate, mm.bfs_dist(cur, use_tp=False)[p]),
+            )
+            if near_p and sim.team_ap_avail(0) >= 1:
+                g = near_p[0]
+                anc = min(
+                    (nb for nb in mm.G.neighbors(g) if nb not in av),
+                    key=lambda nb: (nb not in steiner_nodes, mm.bfs_dist(cur, use_tp=False).get(nb, 999), nb),
+                    default=None,
+                )
+                if anc is not None and anc not in sim.s.occupied_tiles:
+                    p_short = _early_path_to_target(
+                        mm, sim.s.occupied_tiles, cur, anc, avoid=av | {g}, prefer_nodes=steiner_nodes, allow_merchants=sim.can_trade()
+                    )
+                    if p_short and len(p_short) - 1 <= sim.team_ap_avail(0):
+                        for step_u in p_short[1:]:
+                            if sim.s.exp >= t1_exp:
+                                break
+                            if not sim.execute_occ_portal_capture(0, step_u, wait_days_if_needed=False):
+                                break
+            if 1 not in sim.s.unlocked_team_ids:
+                can_ul2, cnt2 = sim.can_unlock_next_team_with_weekly()
+                if can_ul2:
+                    sim.claim_weekly_items(cnt2, select_team=0)
+            break
+
+        cur = sim.s.team(0).tile_id
+        occ = sim.s.occupied_tiles
+        frontier = {
+            v for u in occ if mm.mg.component_of[u] == mm.mg.component_of[cur]
+            for v in mm.G.neighbors(u)
+            if v not in occ and v not in av and mm.d.tiles[v].type != 305
+            and (mm.d.tiles[v].type != 302 or sim.can_trade())
+        }
+        if not frontier:
+            break
+        pick = min(frontier, key=lambda v: (v not in steiner_nodes, sim.occ_path_cost(cur, v)[0], -mm.base_exp[v], v))
+        while not sim.can_afford_occ_portal_now(0, pick)[0]:
+            if sim.s.day >= 12:
+                return None
+            sim.end_day()
+            if 1 in sim.s.unlocked_team_ids or sim.can_unlock_next_team_with_weekly()[0]:
+                break
+        if 1 in sim.s.unlocked_team_ids or sim.can_unlock_next_team_with_weekly()[0]:
+            continue
+        if not sim.execute_occ_portal_capture(0, pick, wait_days_if_needed=False):
+            break
+
+    return sim if 1 in sim.s.unlocked_team_ids else None
 
 
 def _select_lv1_held_bosses(mm: MapModel, chosen_wms: list[int], mode: str) -> set[int]:
@@ -182,194 +369,6 @@ def _choose_early_901_targets(
             elif dist_tree <= 7:
                 reg_add.add(tr)
     return reg_add, leaf_add
-
-
-def _walk_fresh_sequence(
-    sim: Lv1Session,
-    tid: int,
-    seq: list[int],
-    *,
-    stop_before_t1_unlock: bool = True,
-) -> bool:
-    mm = sim.mm
-    bp = get_lv1_breakpoints(mm)
-    t1_exp = bp["unlock_tiers"][0][0] if bp["unlock_tiers"] else 1900
-
-    idx = 0
-    while idx < len(seq):
-        u = seq[idx]
-        if u in sim.s.occupied_tiles:
-            idx += 1
-            continue
-        if stop_before_t1_unlock and len(sim.s.unlocked_team_ids) == 1:
-            can_ul, _ = sim.can_unlock_next_team_with_weekly()
-            if can_ul and sim.s.exp >= t1_exp - 500:
-                break
-        tile = mm.d.tiles[u]
-        if tile.type == 302 and not sim.can_trade():
-            sim.patrol_if_needed()
-            if not sim.can_trade():
-                if sim.s.day >= mm.playable_days:
-                    return False
-                sim.end_day()
-                continue
-        if tile.type == 305:
-            if not sim.fixed_teleport(tid, u, wait_days_if_needed=True):
-                return False
-            idx += 1
-            if idx < len(seq) and seq[idx] == mm.portals.get(u):
-                idx += 1
-            continue
-        while not sim.can_afford_occ_portal_now(tid, u)[0]:
-            if sim.s.day >= mm.playable_days:
-                return False
-            sim.end_day()
-            if stop_before_t1_unlock and len(sim.s.unlocked_team_ids) == 1:
-                if sim.can_unlock_next_team_with_weekly()[0]:
-                    return True
-        if not sim.execute_occ_portal_capture(tid, u, wait_days_if_needed=False):
-            return False
-        idx += 1
-    return True
-
-
-def _execute_launch_until_t1(
-    mm: MapModel,
-    launch_mode: str,
-    steiner_nodes: set[int],
-    avoid_launch: set[int],
-) -> Lv1Session | None:
-    """Execute Day 1..4 T0 launch up to T1 (Lv20) unlock at the primary Steiner fork/portal."""
-    sim = Lv1Session(mm, hold_weekly_for_birth=True)
-    d0 = mm.bfs_dist(mm.start_tile, use_tp=False)
-    near_swifts = sorted(
-        [(d0.get(u, 999), u, cnt) for u, cnt in mm.swift_towers if d0.get(u, 999) <= 10],
-        key=lambda x: (x[0], x[1]),
-    )
-    early_302 = {u for u in mm.merchants if d0.get(u, 999) <= 4}
-    av = set(avoid_launch) | early_302
-
-    home_portals = sorted(
-        [u for u, v in mm.portals.items() if mm.mg.component_of[u] == mm.start_comp and mm.mg.component_of[v] != mm.start_comp],
-        key=lambda u: (u not in steiner_nodes, d0.get(u, 999), u),
-    )
-    primary_gate = home_portals[0] if home_portals else None
-
-    if launch_mode in ("dual_01", "dual_10") and len(near_swifts) >= 2:
-        idx_first, idx_second = (0, 1) if launch_mode == "dual_01" else (1, 0)
-        sw_first = near_swifts[idx_first][1]
-        sw_second = near_swifts[idx_second][1]
-        p1 = _early_path_to_target(mm, sim.s.occupied_tiles, mm.start_tile, sw_first, avoid=av, prefer_nodes=steiner_nodes)
-        if not p1 or not _walk_fresh_sequence(sim, 0, p1[1:], stop_before_t1_unlock=False):
-            return None
-        p2 = _early_path_to_target(mm, sim.s.occupied_tiles, sw_first, sw_second, avoid=av, prefer_nodes=steiner_nodes)
-        if not p2 or not _walk_fresh_sequence(sim, 0, p2[1:], stop_before_t1_unlock=False):
-            return None
-        d_sw2 = mm.bfs_dist(sw_second, use_tp=False)
-        cand_gates = sorted(home_portals, key=lambda g: (d_sw2.get(g, 999) + (0 if g in steiner_nodes else 8), g))
-        gate = cand_gates[0] if cand_gates else primary_gate
-        if gate is not None:
-            gate_anchor = min(
-                (nb for nb in mm.G.neighbors(gate) if nb not in av),
-                key=lambda nb: (nb not in steiner_nodes, d_sw2.get(nb, 999), nb),
-                default=gate,
-            )
-            p3 = _early_path_to_target(mm, sim.s.occupied_tiles, sw_second, gate_anchor, avoid=av | {gate}, prefer_nodes=steiner_nodes)
-            if p3:
-                _walk_fresh_sequence(sim, 0, p3[1:], stop_before_t1_unlock=True)
-    elif launch_mode in ("single_0", "single_1") and near_swifts:
-        s_idx = 0 if launch_mode == "single_0" or len(near_swifts) < 2 else 1
-        sw = near_swifts[s_idx][1]
-        p1 = _early_path_to_target(mm, sim.s.occupied_tiles, mm.start_tile, sw, avoid=av, prefer_nodes=steiner_nodes)
-        if not p1 or not _walk_fresh_sequence(sim, 0, p1[1:], stop_before_t1_unlock=False):
-            return None
-        d_sw = mm.bfs_dist(sw, use_tp=False)
-        cand_gates = sorted(home_portals, key=lambda g: (d_sw.get(g, 999) + (0 if g in steiner_nodes else 8), g))
-        gate = cand_gates[0] if cand_gates else primary_gate
-        if gate is not None:
-            gate_anchor = min(
-                (nb for nb in mm.G.neighbors(gate) if nb not in av),
-                key=lambda nb: (nb not in steiner_nodes, d_sw.get(nb, 999), nb),
-                default=gate,
-            )
-            p2 = _early_path_to_target(mm, sim.s.occupied_tiles, sw, gate_anchor, avoid=av | {gate}, prefer_nodes=steiner_nodes)
-            if p2:
-                _walk_fresh_sequence(sim, 0, p2[1:], stop_before_t1_unlock=True)
-    else:
-        if primary_gate is not None:
-            gate_anchor = min(
-                (nb for nb in mm.G.neighbors(primary_gate) if nb not in av),
-                key=lambda nb: (nb not in steiner_nodes, d0.get(nb, 999), nb),
-                default=primary_gate,
-            )
-            p1 = _early_path_to_target(mm, sim.s.occupied_tiles, mm.start_tile, gate_anchor, avoid=av | {primary_gate}, prefer_nodes=steiner_nodes)
-            if p1:
-                _walk_fresh_sequence(sim, 0, p1[1:], stop_before_t1_unlock=True)
-
-    bp = get_lv1_breakpoints(mm)
-    t1_exp = bp["unlock_tiers"][0][0] if bp["unlock_tiers"] else 1900
-    guard = 0
-    while 1 not in sim.s.unlocked_team_ids and sim.s.day <= 12 and guard < 40:
-        guard += 1
-        can_ul, cnt = sim.can_unlock_next_team_with_weekly()
-        if can_ul:
-            # Advance T0 up to portal neighbor if within today's remaining AP!
-            cur = sim.s.team(0).tile_id
-            near_p = sorted(
-                [p for p in home_portals if 1 <= mm.bfs_dist(cur, use_tp=False).get(p, 999) <= sim.team_ap_avail(0) + 1],
-                key=lambda p: mm.bfs_dist(cur, use_tp=False)[p],
-            )
-            if near_p and sim.team_ap_avail(0) >= 1:
-                g = near_p[0]
-                anc = min(
-                    (nb for nb in mm.G.neighbors(g) if nb not in av),
-                    key=lambda nb: (mm.bfs_dist(cur, use_tp=False).get(nb, 999), nb),
-                    default=None,
-                )
-                if anc is not None and anc not in sim.s.occupied_tiles:
-                    p_short = _early_path_to_target(mm, sim.s.occupied_tiles, cur, anc, avoid=av | {g}, prefer_nodes=steiner_nodes)
-                    if p_short and len(p_short) - 1 <= sim.team_ap_avail(0):
-                        for step_u in p_short[1:]:
-                            if sim.s.exp >= t1_exp:
-                                break
-                            if not sim.execute_occ_portal_capture(0, step_u, wait_days_if_needed=False):
-                                break
-            if 1 not in sim.s.unlocked_team_ids:
-                can_ul2, cnt2 = sim.can_unlock_next_team_with_weekly()
-                if can_ul2:
-                    sim.claim_weekly_items(cnt2, select_team=0)
-            break
-
-        cur = sim.s.team(0).tile_id
-        occ = sim.s.occupied_tiles
-        frontier = {
-            v for u in occ if mm.mg.component_of[u] == mm.mg.component_of[cur]
-            for v in mm.G.neighbors(u)
-            if v not in occ and v not in av and mm.d.tiles[v].type != 305
-        }
-        if not frontier:
-            break
-        pick = min(frontier, key=lambda v: (v not in steiner_nodes, sim.occ_path_cost(cur, v)[0], -mm.base_exp[v], v))
-        while not sim.can_afford_occ_portal_now(0, pick)[0]:
-            if sim.s.day >= 12:
-                return None
-            sim.end_day()
-            if 1 in sim.s.unlocked_team_ids or sim.can_unlock_next_team_with_weekly()[0]:
-                break
-        if 1 in sim.s.unlocked_team_ids or sim.can_unlock_next_team_with_weekly()[0]:
-            continue
-        if not sim.execute_occ_portal_capture(0, pick, wait_days_if_needed=False):
-            break
-
-    if 1 not in sim.s.unlocked_team_ids:
-        return None
-    # Claim remaining weekly items of current cycle ONLY if they don't expire? Wait: Cycle 1 lasts D4..D10!
-    # Holding 1-2 items of Cycle 1 until Lv59 (5,800 EXP on D8-D9) lets us trigger T2 birth on MAINLAND T1!
-    # Wait: check if claiming remaining items right now bumps daily_food or patrol!
-    # At Lv20 (1,900 EXP), next daily_food tier is Lv30 (2,900 EXP) — claiming 100-200 extra at 1,950 gives 0 extra food today!
-    # So `Lv1Session`'s `maybe_claim_safe_for_patrol` & `end_day` will automatically claim them the moment they raise
-    # daily_food (e.g. at 2,700 -> 2,900 Lv30!) OR at D10 refresh, OR use them to spawn T2 on Mainland!
-    return sim
 
 
 def score_lv1_opening(mm: MapModel, sim: Lv1Session, cfg_name: str) -> dict[str, Any]:
@@ -413,10 +412,10 @@ def score_lv1_opening(mm: MapModel, sim: Lv1Session, cfg_name: str) -> dict[str,
         )
         post_wm_dp_loss = float(dp2["min_loss_exp"])
 
-    proj_rem = project_lv1_remaining_food(mm, sim.s)
+    proj_rem = project_lv1_remaining_food(mm, sim.s, daily_tile_exp_3team=1050)
     est_total_rollover = proj_rem - sim.s.food + sim.rollover_food
     bagua_day = sim.bagua_day or sim.s.day
-    s2_slack_pen = max(0, bagua_day - mm.s1_end) * 20.0
+    s2_slack_pen = max(0, bagua_day - mm.s1_end) * 22.0
     coupled_exp = (
         sim.wm_gained
         + lam * (est_total_rollover - 145500 + sim.camp_food_gained - exact_pre_tax - sim.total_otm - ev_loss_occ)
@@ -453,7 +452,6 @@ def build_lv1_opening(
     steiner_cache: dict[tuple, dict[str, Any] | None] | None = None,
     launch_cache: dict[tuple, Lv1Session | None] | None = None,
 ) -> tuple[Lv1Session | None, dict[str, Any]]:
-    """Build a single 100% map-agnostic Cashflow- & Progression-Coupled Lv1 opening."""
     ranked_wms = _rank_wm_towers(mm)
     if any(i >= len(ranked_wms) for i in cfg.wm_indices):
         return None, {"variant": cfg.name, "error": "wm_idx_oob"}
@@ -468,18 +466,28 @@ def build_lv1_opening(
         | set(dict(mm.supply_towers))
         | ({w for w, _ in mm.wm_towers} - set(chosen_wms))
     )
+    if cfg.exclude_first_portal:
+        d0 = mm.bfs_dist(mm.start_tile, use_tp=False)
+        home_ps = sorted(
+            [u for u, v in mm.portals.items() if mm.mg.component_of[u] == mm.start_comp and mm.mg.component_of[v] != mm.start_comp],
+            key=lambda u: (d0.get(u, 999), u),
+        )
+        if len(home_ps) >= 2:
+            p_ex = home_ps[0]
+            avoid_base = avoid_base | {p_ex, mm.portals[p_ex]}
 
-    ckey = ("lv1_st", mm.fingerprint, tuple(base_regs), tuple(base_leaves), tuple(sorted(avoid_base)))
+    ckey = ("lv1_st2", mm.fingerprint, tuple(base_regs), tuple(base_leaves), tuple(sorted(avoid_base)))
     if steiner_cache is not None and ckey in steiner_cache:
         st = steiner_cache[ckey]
     else:
-        st = solve_exact_steiner_tree(mm, base_regs, base_leaves, avoid=avoid_base, allow_portals=True, camp_bonus=28.0)
+        st = solve_exact_steiner_tree(mm, base_regs, base_leaves, avoid=avoid_base, allow_portals=True, camp_bonus=32.0)
         if steiner_cache is not None:
             steiner_cache[ckey] = st
     if st is None:
         return None, {"variant": cfg.name, "error": "steiner_infeasible"}
 
     steiner_nodes: set[int] = set(st["tree_nodes"])
+    portal_edges: set[tuple[int, int]] = set(st["portal_edges"])
     leaf_anchors: dict[int, int] = dict(st["leaf_anchors"])
 
     reg_901, leaf_901 = _choose_early_901_targets(mm, steiner_nodes, chosen_wms, cfg.early_901_mode)
@@ -508,12 +516,12 @@ def build_lv1_opening(
     reg_terms_exec = sorted(set(reg_terms) | set(tree_camps))
     phase_a_avoid = avoid_updated | set(leaf_terms)
 
-    lkey = (cfg.launch_mode, frozenset(steiner_nodes), frozenset(phase_a_avoid))
+    lkey = (cfg.launch_mode, frozenset(steiner_nodes), frozenset(portal_edges), frozenset(phase_a_avoid))
     if launch_cache is not None and lkey in launch_cache:
         base_launch = launch_cache[lkey]
         sim = base_launch.clone() if base_launch is not None else None
     else:
-        sim = _execute_launch_until_t1(mm, cfg.launch_mode, steiner_nodes, phase_a_avoid)
+        sim = _execute_launch_until_t1(mm, cfg.launch_mode, steiner_nodes, portal_edges, phase_a_avoid)
         if launch_cache is not None:
             launch_cache[lkey] = sim.clone() if sim is not None else None
     if sim is None:
@@ -569,7 +577,6 @@ def build_lv1_opening(
 
     while not sim.eng.has_bagua(sim.s) and not badges_ready() and sim.s.day <= max_days:
         for _ in range(95):
-            # Trigger T2 birth on a MAINLAND team as soon as weekly pool can reach 5,900 EXP!
             if not repartitioned_for_t2 and 2 not in sim.s.unlocked_team_ids:
                 can_ul, cnt = sim.can_unlock_next_team_with_weekly()
                 if can_ul:
@@ -588,19 +595,29 @@ def build_lv1_opening(
                 cur_path = {tid: [] for tid in active_ids}
 
             prog = False
-            # Order teams:
-            #  1) If 2 not yet unlocked and s.exp is within 350 of t2_exp, ALWAYS run mainland teams FIRST
-            #     so T2 spawns on mainland instead of accidentally spawning on remote island C0!
             near_t2 = (2 not in sim.s.unlocked_team_ids) and (sim.s.exp >= t2_exp - 520)
+
+            # Estimate remaining badge steps per team so cash-tight days feed the bottleneck badge team FIRST!
+            def _rem_badge_dist(t: int) -> int:
+                q = trails.get(t, ())
+                if not q:
+                    return 0
+                tot = 0
+                cur_u = sim.s.team(t).tile_id
+                for _k, gu in q:
+                    tot += mm.bfs_dist(cur_u, use_tp=True).get(gu, 12)
+                    cur_u = gu
+                return tot
+
+            rem_work = {t: _rem_badge_dist(t) for t in active_ids}
 
             def _step_prio(t: int) -> tuple:
                 is_remote = int(mm.mg.component_of[sim.s.team(t).tile_id] != mm.start_comp)
-                # Also prioritize teams whose next waypoint is a Stage-1 camp (+250f net cashflow!)
                 nxt_camp = int(bool(trails.get(t) and trails[t][0][1] in camp_set and sim.s.day <= mm.s1_end))
                 return (
                     is_remote if near_t2 else 0,
                     -nxt_camp,
-                    -len(trails.get(t, ())),
+                    -rem_work.get(t, 0),
                     -sim.team_ap_avail(t),
                     -t,
                 )
@@ -611,7 +628,6 @@ def build_lv1_opening(
                 if sim.team_ap_avail(tid) <= 0:
                     continue
 
-                # Grab adjacent Stage-1 camp immediately (+300f cashflow + 1 AP!)
                 if sim.s.day <= mm.s1_end and not sim.team_has_wm(tid):
                     pos_now = sim.s.team(tid).tile_id
                     adj_c = [
@@ -682,7 +698,6 @@ def build_lv1_opening(
                     if tile.type == 302 and not sim.can_trade():
                         sim.patrol_if_needed()
                         if not sim.can_trade():
-                            # Recompute path avoiding un-tradable 302 today so team isn't stalled!
                             _, alt_path = _live_dijkstra_to_goals(
                                 mm,
                                 sim.s.occupied_tiles,
@@ -698,7 +713,6 @@ def build_lv1_opening(
                             if alt_path:
                                 cur_path[tid] = alt_path
                             continue
-                    # Prevent remote C0 team from triggering T2 birth on C0 if mainland team has AP/food!
                     if (
                         2 not in sim.s.unlocked_team_ids
                         and mm.mg.component_of[sim.s.team(tid).tile_id] != mm.start_comp
@@ -709,8 +723,6 @@ def build_lv1_opening(
 
                     if sim.can_afford_occ_portal_now(tid, v_dst)[0]:
                         if sim.execute_occ_portal_capture(tid, v_dst, wait_days_if_needed=False):
-                            # Note: if `v_dst` was a 305 portal entrance, `execute_occ_portal_capture`
-                            # ALREADY teleported across to `mm.portals[v_dst]`!
                             nxt_i = idx + 1
                             if nxt_i < len(p_list) and p_list[nxt_i][2] and sim.s.team(tid).tile_id == p_list[nxt_i][1]:
                                 nxt_i += 1
@@ -726,7 +738,6 @@ def build_lv1_opening(
             return None, {"variant": cfg.name, "error": "phase_a_timeout"}
         sim.end_day()
 
-    # Phase B: Harvest chosen WM towers -> nearby 901 Trainings (+728 EXP, 0 AP!) -> held Badge Bosses!
     if chosen_wms:
         wm_owners: list[tuple[int, int]] = []
         used_t: set[int] = set()
@@ -771,7 +782,7 @@ def build_lv1_opening(
 
 
 def default_lv1_opening_configs(mm: MapModel) -> list[Lv1OpeningConfig]:
-    """Compact, high-diversity map-agnostic Lv1 opening configurations (< 20s total runtime!)."""
+    """Focused 28-config map-agnostic Lv1 opening suite (< 25s runtime!)."""
     n_wm = len(mm.wm_towers)
     wm_sets: list[tuple[int, ...]] = [()]
     if n_wm >= 1:
@@ -780,40 +791,41 @@ def default_lv1_opening_configs(mm: MapModel) -> list[Lv1OpeningConfig]:
         wm_sets.append((1,))
 
     cfgs: list[Lv1OpeningConfig] = []
-    for launch in ("single_0", "single_1", "dual_10"):
-        for wms in wm_sets:
-            wm_tag = "none" if not wms else ("wm" + "".join(map(str, wms)))
-            hold_modes = ("none",) if not wms else ("far_only", "all")
-            for hmode in hold_modes:
-                e901 = "raw" if not wms else "with_wm"
-                for e901_choice in ("none", e901):
-                    for c_rad, alpha in ((0, 0.22), (6, 0.25), (9, 0.35)):
-                        if launch == "dual_10" and c_rad == 9:
-                            continue
-                        tag = f"lv1_{launch}_{wm_tag}_{hmode}_{e901_choice}_c{c_rad}_a{int(alpha*100)}"
-                        cfgs.append(
-                            Lv1OpeningConfig(
-                                name=tag,
-                                launch_mode=launch,
-                                wm_indices=wms,
-                                hold_boss_mode=hmode,
-                                early_901_mode=e901_choice,
-                                s1_camp_radius=c_rad,
-                                cashflow_alpha=alpha,
-                                use_scroll_phase_b=True,
+    for launch in ("aligned_single", "dual_aligned", "alt_single"):
+        for ex_p in (False, True) if launch != "dual_aligned" else (False,):
+            for wms in wm_sets:
+                wm_tag = "none" if not wms else ("wm" + "".join(map(str, wms)))
+                hold_modes = ("none",) if not wms else ("far_only", "all")
+                for hmode in hold_modes:
+                    e901_opts = ("none", "raw") if not wms else ("none", "with_wm")
+                    for e901 in e901_opts:
+                        for c_rad, alpha in ((0, 0.18), (6, 0.25)):
+                            if launch == "alt_single" and e901 != "none":
+                                continue
+                            tag = f"lv1_{launch[:7]}_{'p2' if ex_p else 'p1'}_{wm_tag}_{hmode}_{e901}_c{c_rad}"
+                            cfgs.append(
+                                Lv1OpeningConfig(
+                                    name=tag,
+                                    launch_mode=launch,
+                                    wm_indices=wms,
+                                    hold_boss_mode=hmode,
+                                    early_901_mode=e901,
+                                    s1_camp_radius=c_rad,
+                                    cashflow_alpha=alpha,
+                                    exclude_first_portal=ex_p,
+                                    use_scroll_phase_b=True,
+                                )
                             )
-                        )
     return cfgs
 
 
 def generate_lv1_openings(
     mm: MapModel,
     *,
-    max_return: int = 12,
+    max_return: int = 10,
     configs: list[Lv1OpeningConfig] | None = None,
     verbose: bool = True,
 ) -> list[tuple[Lv1Session, dict[str, Any]]]:
-    """Build, deduplicate, and select top diverse Lv1 Pre-Bagua openings."""
     cfgs = configs if configs is not None else default_lv1_opening_configs(mm)
     st_cache: dict[tuple, dict[str, Any] | None] = {}
     launch_cache: dict[tuple, Lv1Session | None] = {}

@@ -91,6 +91,8 @@ def build_cmd(task: dict[str, Any], out_dir: Path) -> list[str]:
             ("polish_s", "--polish-s"),
             ("circuit_s", "--circuit-s"),
             ("time_budget", "--time-budget"),
+            ("toll", "--toll"),
+            ("truncate_day", "--truncate-day"),
         ]:
             if task.get(key) is not None:
                 cmd.extend([flag, str(task[key])])

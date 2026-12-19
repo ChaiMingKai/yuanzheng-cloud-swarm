@@ -326,6 +326,14 @@ class FastMap:
             default=0,
         )
 
+        # Pre-sorted tile indices by ev_ratio descending for exact O(N) remaining-knapsack scoring (~0.1ms)
+        self.exp_tiles_sorted: tuple[int, ...] = tuple(
+            sorted(
+                (i for i in range(self.n) if self.base_exp[i] > 0 and self.tile_type[i] != 305),
+                key=lambda i: (-self.ev_ratio[i], -self.base_exp[i], self.post_cost[i]),
+            )
+        )
+
         # Precompute all-pairs physical hex distance & portal-assisted hex distance (~0.04s in C)
         rows: list[int] = []
         cols: list[int] = []
@@ -664,6 +672,51 @@ class FastState:
             return True
         return (self.conquest_points + self.patrol_reward_now()) >= self.fm.merchant_price
 
+    def exact_remaining_knapsack_score(self) -> float:
+        """Exact unbiased total EXP estimate: `pure_exp + fractional knapsack over CURRENTLY UNOCCUPIED tiles`.
+
+        Unlike `pure_exp + rem_food * lam`, this is 100% invariant to whether high-EV
+        tiles (L6/L5/302) were captured early by idle teams or left for the sweep!
+        """
+        fm = self.fm
+        occ = self.occupied
+        rem_f = float(self.projected_remaining_food())
+        # Include remaining unclaimed camps at current stage food and unused scrolls (~65f value each)
+        cf_now = fm.camp_food_by_day[min(fm.season_days, self.day)]
+        for c in fm.camp_idxs:
+            if not occ[c]:
+                rem_f += float(cf_now - fm.post_cost[c])
+        rem_f += float(self.scrolls) * 65.0
+        # Cap by remaining total 3-team AP capacity so AP-starved late states are penalized accurately!
+        rem_days = max(0, fm.season_days - self.day)
+        rem_ap = sum(self.team_ap_avail(t) + fm.daily_ap_recovery * rem_days for t in self.unlocked_teams())
+        rem_f = min(rem_f, float(rem_ap * 150))
+        # Include exact remaining unclaimed weekly EXP (current pool + future cycles) so states on different days compare 100% fairly!
+        rem_weekly = sum(self.weekly_pool)
+        cur_cyc = self.weekly_cycle
+        for d in range(self.day + 1, fm.season_days + 1):
+            c_d = fm.cycle_by_day[d]
+            if c_d != cur_cyc:
+                cur_cyc = c_d
+                rem_weekly += fm.weekly_total
+
+        if rem_f <= 0.0:
+            return float(self.pure_exp + rem_weekly)
+        tot = float(self.pure_exp + rem_weekly)
+        post_c = fm.post_cost
+        base_e = fm.base_exp
+        for u in fm.exp_tiles_sorted:
+            if occ[u]:
+                continue
+            c = post_c[u]
+            if rem_f >= c:
+                rem_f -= c
+                tot += base_e[u]
+            else:
+                if c > 0 and rem_f > 0.0:
+                    tot += base_e[u] * (rem_f / c)
+                break
+        return tot
     def projected_remaining_food(self) -> int:
         """Conservative projected remaining food (current food + future daily rollovers with weekly EXP)."""
         fm = self.fm
@@ -1419,7 +1472,7 @@ def _shortest_corridor_nodes(
             if not occ[v] and fm.tile_type[v] == 302 and state.occ_count < 5 and state.conquest_points < fm.merchant_price:
                 continue
             if occ[v]:
-                w = float(mv_occ) * (2.5 if pre_bagua else 1.4)
+                w = float(mv_occ) * (2.5 if pre_bagua else 3.2)
             else:
                 if pre_bagua:
                     w = float(fm.pre_tax[v]) + max(0.0, fm.post_cost[v] - fm.base_exp[v] / lam) + 1.0
@@ -1904,6 +1957,22 @@ def collect_timed_camps(
                     break
             if hit_any or st.day >= fm.season_days:
                 break
+            # Let idle teams approaching the 18-AP cap spend excess AP on 0-OTM high-EV non-protected tiles!
+            for t_idle in st.unlocked_teams():
+                if t_idle not in team_paths and st.wm[t_idle] == 0 and st.sup[t_idle] == 0:
+                    while st.ap[t_idle] >= 12 and st.food >= 240:
+                        cands_i = [
+                            nb for nb in fm.adj[st.pos[t_idle]]
+                            if not st.occupied[nb] and nb not in protected and fm.tile_type[nb] != 305
+                            and st.can_take_trial(t_idle, nb)
+                            and (fm.tile_type[nb] != 302 or st.can_trade_now())
+                            and fm.ev_ratio[nb] >= fm.lam - 0.005
+                        ]
+                        if not cands_i:
+                            break
+                        nxt_i = max(cands_i, key=lambda x: (fm.ev_ratio[x], fm.base_exp[x]))
+                        if not st.move_and_capture(t_idle, nxt_i, wait=False):
+                            break
             st.end_day()
     return st
 
@@ -2031,6 +2100,21 @@ class StackedBuffChainPlanner:
                         break
                 if hit_any or st.day >= fm.season_days:
                     break
+                for t_idle in st.unlocked_teams():
+                    if t_idle not in team_paths and st.wm[t_idle] == 0 and st.sup[t_idle] == 0:
+                        while st.ap[t_idle] >= 12 and st.food >= 240:
+                            cands_i = [
+                                nb for nb in fm.adj[st.pos[t_idle]]
+                                if not st.occupied[nb] and nb not in protected and fm.tile_type[nb] != 305
+                                and st.can_take_trial(t_idle, nb)
+                                and (fm.tile_type[nb] != 302 or st.can_trade_now())
+                                and fm.ev_ratio[nb] >= fm.lam - 0.005
+                            ]
+                            if not cands_i:
+                                break
+                            nxt_i = max(cands_i, key=lambda x: (fm.ev_ratio[x], fm.base_exp[x]))
+                            if not st.move_and_capture(t_idle, nxt_i, wait=False):
+                                break
                 st.end_day()
         return st
 
@@ -2433,6 +2517,7 @@ class StackedBuffChainPlanner:
         scrolls_budget: int,
         *,
         avoid_others: set[int],
+        min_scrolls_end: int = 0,
     ) -> tuple[float, list[int], set[int], bool, int]:
         """Exact branch-and-bound over visit order & scroll allocation for a single carrier.
 
@@ -2544,9 +2629,13 @@ class StackedBuffChainPlanner:
         # Enumerate all permutations of `supers` (typically n_s <= 6, <= 720 perms!)
         best_res: tuple[float, list[int], set[int], bool, int] = (-1e18, list(supers), set(), False, 0)
 
-        # Build valid tower-step scroll choices
+        # Build valid tower-step scroll choices:
+        # NEVER waste a scarce Flying Raijin scroll on step 0 (approaching the FIRST tower while holding 0 buffs,
+        # where fresh paving or walking is cheap!) — reserve scrolls for ti >= 1, supers, and far drain!
         tw_scroll_opts: list[tuple[set[int], float, int]] = []
         for mask_tw in range(1 << n_tw):
+            if mask_tw & 1:
+                continue  # Never burn a scroll on step 0 (pre-buff tower approach)
             sc_tw = mask_tw.bit_count()
             if sc_tw > scrolls_budget:
                 continue
@@ -2566,7 +2655,9 @@ class StackedBuffChainPlanner:
                     if otm_st >= INF_DIST:
                         ok = False
                         break
-                    cost_tw += float(otm_st * mv_occ) * lam
+                    # Step 0 can be paved via fresh high-EV tiles, so discount step-0 approach OTM!
+                    w_otm = float(otm_st * mv_occ) * lam * (0.25 if ti == 0 else 1.0)
+                    cost_tw += w_otm
                 cur = tw
             if ok:
                 tw_scroll_opts.append((sc_set, cost_tw, sc_tw))
@@ -2629,13 +2720,15 @@ class StackedBuffChainPlanner:
                 def rec(idx: int, sc_now: int, used_tot: int, leg_cost: float, chosen_sc: tuple[int, ...]) -> None:
                     nonlocal best_res
                     if idx == n_s:
-                        # Drain option: without scroll or with 1 scroll
+                        # Enforce strict end-of-job scroll reservation for downstream jobs!
+                        if sc_now < min_scrolls_end:
+                            return
                         end_node = perm[-1] if perm else pos_after_tw
                         d_val_no, _ = get_drain(end_node, wr, sr, False)
                         tot_no = gain + d_val_no - tw_cost - leg_cost
                         if tot_no > best_res[0]:
                             best_res = (tot_no, list(perm), tw_sc_set | set(chosen_sc), False, used_tot)
-                        if sc_now > 0 and (wr > 0 or sr > 0):
+                        if sc_now - 1 >= min_scrolls_end and (wr > 0 or sr > 0):
                             d_val_sc, used_d = get_drain(end_node, wr, sr, True)
                             if used_d:
                                 tot_sc = gain + d_val_sc - tw_cost - leg_cost
@@ -2826,14 +2919,11 @@ class StackedBuffChainPlanner:
         best_meta: dict[str, Any] = {}
 
         def _state_score(s_cand: FastState) -> float:
-            # Exact food-equivalent total EXP score!
-            rem_f = s_cand.projected_remaining_food()
-            # Reward still-unused scrolls at ~70f each (~23 EXP)
-            sc_val = s_cand.scrolls * 70.0 * fm.lam
-            return float(s_cand.pure_exp) + float(rem_f) * fm.lam + sc_val
+            # Exact unbiased remaining-tile fractional knapsack score (day-, cycle-, & tile-order-invariant!)
+            return s_cand.exact_remaining_knapsack_score() - 0.001 * float(s_cand.total_otm)
 
-        # Strictly reserve 1 scroll for any far Supply-only tower (distance >= 10 from L6) across templates!
-        # Evaluate BOTH scroll_reserve=0 and scroll_reserve=1 for multi-job templates so Supply hits 1,100-1,140f!
+        # Evaluate exact end-of-job scroll reservations across jobs (`reserve_modes = (2, 1, 0)`)
+        # so downstream far towers (e.g., Supply far from L6 or WM far from L6) ALWAYS receive scrolls!
         for t_name, jobs in templates:
             ordered_jobs = sorted(
                 jobs,
@@ -2843,13 +2933,9 @@ class StackedBuffChainPlanner:
                     -len(jb[0]),
                 ),
             )
-            has_far_sup_job = any(
-                not l_sup and l_tw and fm.tower_kind[l_tw[0]] == BUFF_SUPPLY
-                and min((int(fm.dist_phys[l_tw[0], l6]) for l6 in fm.l6_idxs if not base.occupied[l6]), default=99) >= 10
-                for l_tw, l_sup in ordered_jobs
-            )
-            reserve_modes = (1, 0) if has_far_sup_job else (0,)
-            for sc_reserve_for_sup in reserve_modes:
+            n_jobs = len(ordered_jobs)
+            reserve_modes = (2, 1, 0) if n_jobs >= 3 else ((1, 0) if n_jobs == 2 else (0,))
+            for sc_reserve_tot in reserve_modes:
                 cur_st = base.clone()
                 ok_all = True
                 job_logs = []
@@ -2878,35 +2964,30 @@ class StackedBuffChainPlanner:
                     chosen_t = min(cand_teams, key=lambda t: int(fm.dist_tp[cur_st.pos[t], tw_list[0]]))
                     used_teams.add(chosen_t)
 
+                    # Reserve scrolls strictly for remaining downstream jobs!
+                    rem_jobs_after = n_jobs - 1 - j_idx
+                    min_sc_end = min(sc_reserve_tot, rem_jobs_after)
+                    # Cap min_sc_end by maximum achievable scrolls after this job
+                    max_achievable = min(
+                        fm.scroll_cap,
+                        cur_st.scrolls + sum(1 for u in sup_list if fm.scroll_boss[u] and not cur_st.occupied[u]),
+                    )
+                    min_sc_end = min(min_sc_end, max_achievable)
+
                     is_far_sup_now = (
                         not sup_list and tw_list and fm.tower_kind[tw_list[0]] == BUFF_SUPPLY
                         and min((int(fm.dist_phys[tw_list[0], l6]) for l6 in fm.l6_idxs if not cur_st.occupied[l6]), default=99) >= 10
                     )
-                    later_has_far_sup = any(
-                        not l_sup and l_tw and fm.tower_kind[l_tw[0]] == BUFF_SUPPLY
-                        and min((int(fm.dist_phys[l_tw[0], l6]) for l6 in fm.l6_idxs if not cur_st.occupied[l6]), default=99) >= 10
-                        for l_tw, l_sup in ordered_jobs[j_idx + 1 :]
-                    )
-                    if is_far_sup_now:
-                        avail_sc = cur_st.scrolls
-                    elif later_has_far_sup and sc_reserve_for_sup > 0:
-                        # Reserve 1 scroll out of (cur_st.scrolls + scroll_bosses_in_this_job) for the far Supply tower!
-                        gain_here = sum(1 for u in sup_list if fm.scroll_boss[u] and not cur_st.occupied[u])
-                        avail_sc = max(0, cur_st.scrolls + gain_here - sc_reserve_for_sup)
-                        avail_sc = min(avail_sc, cur_st.scrolls)
-                    else:
-                        avail_sc = cur_st.scrolls
-
                     _, ord_supers, sc_steps, sc_drain, sc_used = self._plan_carrier_sequence_exact(
                         cur_st,
                         cur_st.pos[chosen_t],
                         tw_list,
                         sup_list,
-                        avail_sc,
+                        cur_st.scrolls,
                         avoid_others=later_avoid,
+                        min_scrolls_end=min_sc_end,
                     )
-                    # Force scroll drain on far Supply-only tower when a scroll is available!
-                    if is_far_sup_now and cur_st.scrolls > 0:
+                    if is_far_sup_now and cur_st.scrolls > min_sc_end:
                         sc_drain = True
                     nxt_st = self._execute_single_carrier_chain(
                         cur_st,
@@ -2943,7 +3024,7 @@ class StackedBuffChainPlanner:
                     best_obj = sc_val
                     best_state = cur_st
                     best_meta = {
-                        "template": f"{t_name}[sc_res={sc_reserve_for_sup}]",
+                        "template": f"{t_name}[sc_res={sc_reserve_tot}]",
                         "jobs": job_logs,
                         "wm_bonus": cur_st.wm_bonus_total,
                         "supply_saved": cur_st.supply_saved_total,
@@ -3005,6 +3086,58 @@ def _select_sweep_polygon(
     nodes = [u for u in fresh if u not in disallowed_trials]
     if not nodes:
         return set()
+
+    # Connect every forced net-positive anchor (302 merchants, 203 trials, L4-L6, bosses, camps)
+    # to the existing `occupied` set via minimum-regret corridors so NO isolated merchant/trial is ever skipped!
+    # Filter out any 302/203 whose minimum bridge regret exceeds its food-equivalent surplus!
+    reg_node = [
+        0.0 if (occ[u] or fm.tile_type[u] == 306)
+        else max(0.0, fm.post_cost[u] - fm.base_exp[u] / lam) + 0.5
+        for u in range(fm.n)
+    ]
+    # Multi-source Dijkstra from `occupied` over walkable non-305 tiles (excluding disallowed_trials)
+    dist_occ = [1e18] * fm.n
+    par_occ = [-1] * fm.n
+    pq_o: list[tuple[float, int]] = []
+    for u in range(fm.n):
+        if occ[u]:
+            dist_occ[u] = 0.0
+            pq_o.append((0.0, u))
+    heapq.heapify(pq_o)
+    while pq_o:
+        du, u = heapq.heappop(pq_o)
+        if du > dist_occ[u] + 1e-9:
+            continue
+        add_u = 0.0 if occ[u] else reg_node[u]
+        for v in fm.adj[u]:
+            if fm.tile_type[v] == 305 or v in disallowed_trials:
+                continue
+            nd = du + add_u
+            if nd < dist_occ[v] - 1e-9:
+                dist_occ[v] = nd
+                par_occ[v] = u
+                heapq.heappush(pq_o, (nd, v))
+
+    # Keep 302/203 only if net surplus exceeds bridge regret, and add bridge corridor nodes to forced_set!
+    refined_forced: set[int] = set()
+    corridor_nodes: set[int] = set()
+    for u in sorted(forced_set, key=lambda x: dist_occ[x]):
+        if dist_occ[u] >= 1e17:
+            continue
+        tp = fm.tile_type[u]
+        if tp in (302, 203):
+            surp = fm.base_exp[u] / lam - fm.post_cost[u]
+            # Need bridge regret + tiny return OTM < surplus
+            if dist_occ[u] + 6.0 >= surp:
+                continue
+        refined_forced.add(u)
+        # Trace corridor back to occupied (or already-added forced/corridor node)
+        cur = par_occ[u]
+        while cur >= 0 and not occ[cur] and cur not in corridor_nodes and cur not in refined_forced:
+            corridor_nodes.add(cur)
+            cur = par_occ[cur]
+
+    forced_set = refined_forced | corridor_nodes
 
     if sum(fm.post_cost[u] for u in forced_set) > budget:
         # Late-game / low-budget fallback: do not force anchors exceeding budget
@@ -3540,14 +3673,9 @@ def _continue_sweep_to_reserve(state: FastState, *, stop_food_reserve: int = 160
 
 
 def _eval_routes_score(fm: FastMap, rep: ReplayStats) -> float:
-    """Unified exact score combining live Pure EXP + value of spendable remaining food - OTM tie-break."""
+    """Exact unbiased score combining live Pure EXP + fractional knapsack over remaining tiles - OTM tie-break."""
     st = rep.state
-    rem_f = st.projected_remaining_food()
-    # Cap usable remaining food by remaining total 3-team AP capacity!
-    rem_days = max(0, fm.season_days - st.day)
-    rem_ap_cap = sum(st.team_ap_avail(t) + fm.daily_ap_recovery * rem_days for t in st.unlocked_teams())
-    usable_f = min(rem_f, rem_ap_cap * 152)
-    return float(st.pure_exp) + float(usable_f) * fm.lam - 0.002 * float(st.total_otm)
+    return st.exact_remaining_knapsack_score() - 0.002 * float(st.total_otm)
 
 
 # -----------------------------------------------------------------------------
@@ -3911,7 +4039,7 @@ def _solve_cpsat_open_path_window(
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(time_limit_sec)
-    solver.parameters.num_search_workers = int(__import__("os").environ.get("SOLVER_CP_WORKERS", "1"))
+    solver.parameters.num_search_workers = 1
     solver.parameters.random_seed = 42
     status = solver.Solve(model)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -4209,12 +4337,13 @@ def _exact_residue_dfs(
                 if prev is None or ex > prev[0]:
                     by_cost[tot_c] = (float(ex), t, nb)
 
-        # Also check 1-2 step OTM frontier merchants / 120f tiles if remaining food is tight (< 280f)
-        if rem_f <= 300:
+        # Also check OTM frontier merchants / tiles whenever remaining food is tight OR no 0-OTM adjacent tile exists!
+        if rem_f <= 320 or not by_cost:
+            max_d_o = 5 if by_cost else 24
             for t in st.unlocked_teams():
                 od = st.owned_bfs_all(st.pos[t])
                 for u_o, d_o in od.items():
-                    if not st.occupied[u_o] or d_o > 4:
+                    if not st.occupied[u_o] or d_o > max_d_o:
                         continue
                     for nb in fm.adj[u_o]:
                         if st.occupied[nb] or fm.tile_type[nb] == 305:
@@ -4424,14 +4553,16 @@ def op_exact_tail_packing(
                 best_final = fin
                 best_win = win_food
 
-    # Final residue tightening pass: if food_left >= 8, try packing directly from smaller tail reserves (600, 1050, 1300)
+    # Final residue tightening pass: if food_left >= 8, try packing directly from dynamic tail reserves
     if best_final.food >= 8 and time.perf_counter() - t0 < time_limit:
-        for res_f in (650, 1050, 1350):
+        unit_tile_cost = fm.move_unocc_post + int(round(120 * (1.0 + fm.bagua_disc)))  # ~136f post-Bagua L3 cost
+        for mult in (5, 7, 9, 11):
+            res_f = mult * unit_tile_cost
             if time.perf_counter() - t0 > time_limit or best_final.food <= 6:
                 break
             rep_r = replay_team_routes(base_state, routes, stop_food_reserve=res_f, close_season=False)
             st_r = _continue_sweep_to_reserve(rep_r.state, stop_food_reserve=res_f)
-            fin = _exact_residue_dfs(st_r, max_depth=10, max_nodes=16000)
+            fin = _exact_residue_dfs(st_r, max_depth=10, max_nodes=18000)
             k = (fin.pure_exp, -fin.food)
             if k > best_key:
                 best_key = k
@@ -4708,10 +4839,10 @@ class GlobalSweepLNS:
             st_b = collect_timed_camps(st_b0, protected=set(), max_stage_day=fm.season_days)
             candidates_post_buff.append(("early_stacked_buff_then_camps", st_b, meta_b))
 
-        # Pick best post-buff state by exact projected total EXP
+        # Pick best post-buff state by exact unbiased remaining-knapsack total EXP!
         def _pb_rank(item: tuple[str, FastState, dict[str, Any]]) -> float:
             st_x = item[1]
-            return float(st_x.pure_exp) + float(st_x.projected_remaining_food()) * fm.lam + st_x.scrolls * 70.0 * fm.lam
+            return st_x.exact_remaining_knapsack_score() - 0.001 * float(st_x.total_otm)
 
         best_path_name, post_buff, buff_meta = max(candidates_post_buff, key=_pb_rank)
         telem["buff_strategy"] = best_path_name

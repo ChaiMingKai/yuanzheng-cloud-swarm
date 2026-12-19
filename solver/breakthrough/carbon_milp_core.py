@@ -506,6 +506,33 @@ def _compute_gate_paving_corridors(
     return pave_steps, cur_occ, cur_pos
 
 
+def _build_sorted_adj(
+    mm: MapModel,
+    allowed_fresh: set[int],
+    mode: str = "stacked",
+) -> tuple[dict[int, list[int]], dict[int, float], float]:
+    rho = max(0.1, float(mm.marginal_ev_cutoff))
+    scores: dict[int, float] = {}
+    for u in allowed_fresh:
+        reg = max(0.0, mm.post_cost[u] - mm.base_exp[u] / rho)
+        if mode == "wm":
+            scores[u] = mm.wm_bonus[u] / rho - reg
+        elif mode == "sup":
+            scores[u] = float(mm.supply_save[u]) - reg
+        else:
+            scores[u] = mm.wm_bonus[u] / rho + float(mm.supply_save[u]) - reg
+    adj_sorted = {
+        u: sorted(
+            (v for v in mm.G.neighbors(u) if v in scores),
+            key=scores.__getitem__,
+            reverse=True,
+        )
+        for u in allowed_fresh
+    }
+    max_step = max(scores.values(), default=0.0)
+    return adj_sorted, scores, max_step
+
+
 def _find_best_simple_chain(
     mm: MapModel,
     start_candidates: Iterable[int],
@@ -514,31 +541,24 @@ def _find_best_simple_chain(
     *,
     end_neighbors: set[int] | None = None,
     mode: str = "stacked",
-    max_expansions: int = 80 * 100,
+    max_expansions: int = 25 * 100,
+    precomputed: tuple[dict[int, list[int]], dict[int, float], float] | None = None,
 ) -> list[int] | None:
     """Find a high-scoring simple path of exact `length` in `mm.G[allowed_fresh]`."""
     if length <= 0:
         return []
-    rho = max(0.1, float(mm.marginal_ev_cutoff))
-
-    def tile_score(u: int) -> float:
-        reg = max(0.0, mm.post_cost[u] - mm.base_exp[u] / rho)
-        if mode == "wm":
-            return mm.wm_bonus[u] / rho - reg
-        if mode == "sup":
-            return float(mm.supply_save[u]) - reg
-        return mm.wm_bonus[u] / rho + float(mm.supply_save[u]) - reg
-
-    starts = [u for u in start_candidates if u in allowed_fresh]
+    adj_sorted, scores, max_step_val = (
+        precomputed if precomputed is not None else _build_sorted_adj(mm, allowed_fresh, mode)
+    )
+    starts = [u for u in start_candidates if u in scores]
     if not starts:
         return None
-    starts.sort(key=tile_score, reverse=True)
-    max_step_val = max((tile_score(u) for u in allowed_fresh), default=0.0)
+    starts.sort(key=scores.__getitem__, reverse=True)
 
     # Precompute shortest distances in `allowed_fresh` to `end_neighbors` if bridging
     dist_to_end: dict[int, int] | None = None
     if end_neighbors is not None:
-        seeds = [u for u in end_neighbors if u in allowed_fresh]
+        seeds = [u for u in end_neighbors if u in scores]
         if not seeds:
             return None
         dist_to_end = {u: 0 for u in seeds}
@@ -547,19 +567,10 @@ def _find_best_simple_chain(
             u = q.popleft()
             if dist_to_end[u] >= length:
                 continue
-            for v in mm.G.neighbors(u):
-                if v in allowed_fresh and v not in dist_to_end:
+            for v in adj_sorted[u]:
+                if v not in dist_to_end:
                     dist_to_end[v] = dist_to_end[u] + 1
                     q.append(v)
-
-    adj_sorted = {
-        u: sorted(
-            (v for v in mm.G.neighbors(u) if v in allowed_fresh),
-            key=tile_score,
-            reverse=True,
-        )
-        for u in allowed_fresh
-    }
 
     best_val = -1e18
     best_path: list[int] | None = None
@@ -580,17 +591,17 @@ def _find_best_simple_chain(
         expansions[0] += 1
         if expansions[0] > max_expansions:
             return
-        for v in adj_sorted[u][:5]:
+        for v in adj_sorted[u][:4]:
             if v in vis:
                 continue
             vis.add(v)
             path.append(v)
-            dfs(v, rem - 1, val + tile_score(v), vis, path)
+            dfs(v, rem - 1, val + scores[v], vis, path)
             path.pop()
             vis.remove(v)
 
-    for st in starts[:6]:
-        dfs(st, length - 1, tile_score(st), {st}, [st])
+    for st in starts[:4]:
+        dfs(st, length - 1, scores[st], {st}, [st])
         if expansions[0] > max_expansions:
             break
     return best_path
@@ -900,11 +911,11 @@ def solve_buff_plan(
                 tot += max(0.0, mm.post_cost[u] - mm.base_exp[u] / rho) * rho
         return int(round(tot * _SCALE_MILLI))
 
-    w_max = init_wm_total + sum(wm_towers.values())
-    s_max = init_sup_total + sum(sup_towers.values())
-    max_drain_len = min(17, max(w_max, s_max))
+    w_max = min(18, init_wm_total + sum(wm_towers.values()))
+    s_max = min(18, init_sup_total + sum(sup_towers.values()))
+    max_drain_len = min(16, max(w_max, s_max))
 
-    # Build Macro-Action Catalog
+    # Build team-independent Macro-Action Template Catalog (`team_id` is factored out!)
     choices: list[_MacroChoice] = [
         _MacroChoice(
             act_id=0,
@@ -923,177 +934,182 @@ def solve_buff_plan(
         )
     ]
 
-    # Precompute fresh bridges between positions and landmarks
+    # Precompute fresh bridges between positions and landmarks (using cached adj_sorted)
     bridges_to_lm: dict[tuple[int, int], list[list[int]]] = defaultdict(list)
     if allow_fresh_bridges and max_bridge_steps >= 1:
         high_bridge_pool = {
-            u for u in drain_eligible if (mm.d.tiles[u].level or 0) >= 4
+            u for u in drain_eligible if (mm.d.tiles[u].level or 0) >= 5
         }
-        for pidx, src_u in enumerate(pos_tiles):
-            d_src = mm.bfs_dist(src_u, use_tp=False)
-            start_nbs = [nb for nb in mm.G.neighbors(src_u) if nb in high_bridge_pool]
-            if not start_nbs:
-                continue
-            for lm in landmarks:
-                if lm == src_u:
+        if high_bridge_pool:
+            pre_bridge = _build_sorted_adj(mm, high_bridge_pool, "stacked")
+            for pidx, src_u in enumerate(pos_tiles):
+                d_src = mm.bfs_dist(src_u, use_tp=False)
+                start_nbs = [nb for nb in mm.G.neighbors(src_u) if nb in high_bridge_pool]
+                if not start_nbs:
                     continue
-                d_raw = d_src.get(lm, _INF)
-                if d_raw < 2 or d_raw > max_bridge_steps + 1:
-                    continue
-                end_nbs = {nb for nb in mm.G.neighbors(lm) if nb in high_bridge_pool}
-                if not end_nbs:
-                    continue
-                found_lens: set[int] = set()
-                for b_len in range(d_raw - 1, min(max_bridge_steps, d_raw + 2) + 1):
-                    if b_len < 1 or len(found_lens) >= 2:
+                for lm in landmarks:
+                    if lm == src_u:
                         continue
-                    b_path = _find_best_simple_chain(
-                        mm,
-                        start_nbs,
-                        high_bridge_pool,
-                        b_len,
-                        end_neighbors=end_nbs,
-                        mode="stacked",
-                    )
-                    if b_path is not None:
-                        bridges_to_lm[(pidx, lm)].append(b_path)
-                        found_lens.add(b_len)
+                    d_raw = d_src.get(lm, _INF)
+                    if d_raw < 2 or d_raw > max_bridge_steps + 1:
+                        continue
+                    end_nbs = {nb for nb in mm.G.neighbors(lm) if nb in high_bridge_pool}
+                    if not end_nbs:
+                        continue
+                    for b_len in (d_raw - 1, d_raw):
+                        if 1 <= b_len <= max_bridge_steps:
+                            b_path = _find_best_simple_chain(
+                                mm,
+                                start_nbs,
+                                high_bridge_pool,
+                                b_len,
+                                end_neighbors=end_nbs,
+                                precomputed=pre_bridge,
+                                max_expansions=15 * 100,
+                            )
+                            if b_path is not None:
+                                bridges_to_lm[(pidx, lm)].append(b_path)
+                                break
 
-    # 1. Landmark Capture Actions per team
-    for tid in teams:
-        for lm in landmarks:
-            lm_pidx = pos_idx_of[lm]
-            refill = 1 if lm in scroll_boss_set else 0
+    # 1. Landmark Capture Templates (team-independent!)
+    for lm in landmarks:
+        lm_pidx = pos_idx_of[lm]
+        refill = 1 if lm in scroll_boss_set else 0
 
-            # Walk 0, 1, 2 hops
-            for h in (0, 1, 2):
-                feas = _walk_feasibility_to_entry(lm, h)
-                if feas:
-                    choices.append(
-                        _MacroChoice(
-                            act_id=len(choices),
-                            team_id=tid,
-                            kind="LANDMARK_CAPTURE",
-                            travel_mode="OWN_WALK" if h == 0 else "PORTAL_WALK",
-                            landmark_target=lm,
-                            end_pos_idx=lm_pidx,
-                            portal_hops=h,
-                            use_fly=0,
-                            scroll_refill=refill,
-                            fly_move_saved=0,
-                            tiles=(lm,),
-                            regret_milli=0,
-                            pos_feasibility=feas,
-                        )
-                    )
-
-            # Direct Flying Raijin onto frontier landmark `lm`
-            feas_fly = _fly_direct_feasibility(lm)
-            if feas_fly:
+        for h in (0, 1, 2):
+            feas = _walk_feasibility_to_entry(lm, h)
+            if feas:
                 choices.append(
                     _MacroChoice(
                         act_id=len(choices),
-                        team_id=tid,
+                        team_id=0,
                         kind="LANDMARK_CAPTURE",
-                        travel_mode="FLY_DIRECT",
+                        travel_mode="OWN_WALK" if h == 0 else "PORTAL_WALK",
                         landmark_target=lm,
                         end_pos_idx=lm_pidx,
-                        portal_hops=0,
-                        use_fly=1,
-                        scroll_refill=refill,
-                        fly_move_saved=move_unocc,
-                        tiles=(lm,),
-                        regret_milli=0,
-                        pos_feasibility=feas_fly,
-                    )
-                )
-
-            # Fly to occupied portal + hop + walk
-            feas_fp = _fly_portal_feasibility(lm)
-            if feas_fp:
-                choices.append(
-                    _MacroChoice(
-                        act_id=len(choices),
-                        team_id=tid,
-                        kind="LANDMARK_CAPTURE",
-                        travel_mode="FLY_PORTAL_WALK",
-                        landmark_target=lm,
-                        end_pos_idx=lm_pidx,
-                        portal_hops=1,
-                        use_fly=1,
+                        portal_hops=h,
+                        use_fly=0,
                         scroll_refill=refill,
                         fly_move_saved=0,
                         tiles=(lm,),
                         regret_milli=0,
-                        pos_feasibility=feas_fp,
+                        pos_feasibility=feas,
                     )
                 )
 
-            # 0-OTM Fresh L6/L5 Bridges from specific `src_pidx` -> `lm`
-            for src_pidx in range(n_pos):
-                for b_path in bridges_to_lm.get((src_pidx, lm), ()):
-                    seq = tuple(b_path) + (lm,)
-                    choices.append(
-                        _MacroChoice(
-                            act_id=len(choices),
-                            team_id=tid,
-                            kind="LANDMARK_CAPTURE",
-                            travel_mode="ADJACENT",
-                            landmark_target=lm,
-                            end_pos_idx=lm_pidx,
-                            portal_hops=0,
-                            use_fly=0,
-                            scroll_refill=refill,
-                            fly_move_saved=0,
-                            tiles=seq,
-                            regret_milli=_chain_regret_milli(b_path),
-                            pos_feasibility={src_pidx: (0, (), None)},
-                        )
-                    )
+        feas_fly = _fly_direct_feasibility(lm)
+        if feas_fly:
+            choices.append(
+                _MacroChoice(
+                    act_id=len(choices),
+                    team_id=0,
+                    kind="LANDMARK_CAPTURE",
+                    travel_mode="FLY_DIRECT",
+                    landmark_target=lm,
+                    end_pos_idx=lm_pidx,
+                    portal_hops=0,
+                    use_fly=1,
+                    scroll_refill=refill,
+                    fly_move_saved=move_unocc,
+                    tiles=(lm,),
+                    regret_milli=0,
+                    pos_feasibility=feas_fly,
+                )
+            )
 
-    # 2. Local 0-OTM Drain Chains directly adjacent to Landmarks / Team Starts
-    if max_drain_len >= 1:
+        feas_fp = _fly_portal_feasibility(lm)
+        if feas_fp:
+            choices.append(
+                _MacroChoice(
+                    act_id=len(choices),
+                    team_id=0,
+                    kind="LANDMARK_CAPTURE",
+                    travel_mode="FLY_PORTAL_WALK",
+                    landmark_target=lm,
+                    end_pos_idx=lm_pidx,
+                    portal_hops=1,
+                    use_fly=1,
+                    scroll_refill=refill,
+                    fly_move_saved=0,
+                    tiles=(lm,),
+                    regret_milli=0,
+                    pos_feasibility=feas_fp,
+                )
+            )
+
+        for src_pidx in range(n_pos):
+            for b_path in bridges_to_lm.get((src_pidx, lm), ()):
+                seq = tuple(b_path) + (lm,)
+                choices.append(
+                    _MacroChoice(
+                        act_id=len(choices),
+                        team_id=0,
+                        kind="LANDMARK_CAPTURE",
+                        travel_mode="ADJACENT",
+                        landmark_target=lm,
+                        end_pos_idx=lm_pidx,
+                        portal_hops=0,
+                        use_fly=0,
+                        scroll_refill=refill,
+                        fly_move_saved=0,
+                        tiles=seq,
+                        regret_milli=_chain_regret_milli(b_path),
+                        pos_feasibility={src_pidx: (0, (), None)},
+                    )
+                )
+
+    # 2. Local 0-OTM Drain Templates from high-tier adjacent landmarks/starts
+    if max_drain_len >= 1 and drain_eligible:
+        pre_drain_all = _build_sorted_adj(mm, drain_eligible, "stacked")
         for pidx, src_u in enumerate(pos_tiles):
-            # Skip cluster entry virtual anchors here (handled below with full walk/fly entry)
             if any(src_u == ce[0] for ce in cluster_entries) and src_u not in landmark_set:
                 continue
-            adj_starts = [nb for nb in mm.G.neighbors(src_u) if nb in drain_eligible]
+            adj_starts = [
+                nb
+                for nb in mm.G.neighbors(src_u)
+                if nb in drain_eligible and (mm.d.tiles[nb].level or 0) >= 5
+            ]
             if not adj_starts:
                 continue
-            for k_len in range(1, min(max_drain_len, 14) + 1):
+            for k_len in range(1, min(max_drain_len, 10) + 1):
                 c_path = _find_best_simple_chain(
-                    mm, adj_starts, drain_eligible, k_len, mode="stacked", max_expansions=35 * 100
+                    mm,
+                    adj_starts,
+                    drain_eligible,
+                    k_len,
+                    precomputed=pre_drain_all,
+                    max_expansions=12 * 100,
                 )
                 if c_path is None:
                     break
-                # Check if chain lies inside a large L6/L5 cluster
                 c_large = next(
                     (cid for cid, cset in large_clusters.items() if set(c_path) <= cset),
                     None,
                 )
-                reg_m = _chain_regret_milli(c_path)
-                for tid in teams:
-                    choices.append(
-                        _MacroChoice(
-                            act_id=len(choices),
-                            team_id=tid,
-                            kind="DRAIN_CHAIN",
-                            travel_mode="ADJACENT",
-                            landmark_target=None,
-                            end_pos_idx=pidx,
-                            portal_hops=0,
-                            use_fly=0,
-                            scroll_refill=0,
-                            fly_move_saved=0,
-                            tiles=tuple(c_path),
-                            regret_milli=reg_m,
-                            pos_feasibility={pidx: (0, (), None)},
-                            is_large_cluster_id=c_large,
-                        )
+                choices.append(
+                    _MacroChoice(
+                        act_id=len(choices),
+                        team_id=0,
+                        kind="DRAIN_CHAIN",
+                        travel_mode="ADJACENT",
+                        landmark_target=None,
+                        end_pos_idx=pidx,
+                        portal_hops=0,
+                        use_fly=0,
+                        scroll_refill=0,
+                        fly_move_saved=0,
+                        tiles=tuple(c_path),
+                        regret_milli=_chain_regret_milli(c_path),
+                        pos_feasibility={pidx: (0, (), None)},
+                        is_large_cluster_id=c_large,
                     )
+                )
 
-        # 3. High-Value Cluster Drain Chains reachable via Walk or Flying Raijin
-        for e_tile, cid, comp_set in cluster_entries:
+        # 3. High-Value Cluster Drain Templates (top 3 entries, Walk0 + Fly)
+        pre_by_cid: dict[int, tuple[dict[int, list[int]], dict[int, float], float]] = {}
+        for e_tile, cid, comp_set in cluster_entries[:3]:
+            if cid not in pre_by_cid:
+                pre_by_cid[cid] = _build_sorted_adj(mm, comp_set, "stacked")
             e_pidx = pos_idx_of[e_tile]
             feas_w0 = _walk_feasibility_to_entry(e_tile, 0)
             feas_w1 = _walk_feasibility_to_entry(e_tile, 1)
@@ -1102,69 +1118,73 @@ def solve_buff_plan(
 
             for k_len in range(1, max_drain_len + 1):
                 c_path = _find_best_simple_chain(
-                    mm, [e_tile], comp_set, k_len, mode="stacked", max_expansions=35 * 100
+                    mm,
+                    [e_tile],
+                    comp_set,
+                    k_len,
+                    precomputed=pre_by_cid[cid],
+                    max_expansions=12 * 100,
                 )
                 if c_path is None:
                     break
                 reg_m = _chain_regret_milli(c_path)
-                for tid in teams:
-                    if feas_w0:
-                        choices.append(
-                            _MacroChoice(
-                                act_id=len(choices),
-                                team_id=tid,
-                                kind="DRAIN_CHAIN",
-                                travel_mode="OWN_WALK",
-                                landmark_target=None,
-                                end_pos_idx=e_pidx,
-                                portal_hops=0,
-                                use_fly=0,
-                                scroll_refill=0,
-                                fly_move_saved=0,
-                                tiles=tuple(c_path),
-                                regret_milli=reg_m,
-                                pos_feasibility=feas_w0,
-                                is_large_cluster_id=c_large,
-                            )
+                if feas_w0:
+                    choices.append(
+                        _MacroChoice(
+                            act_id=len(choices),
+                            team_id=0,
+                            kind="DRAIN_CHAIN",
+                            travel_mode="OWN_WALK",
+                            landmark_target=None,
+                            end_pos_idx=e_pidx,
+                            portal_hops=0,
+                            use_fly=0,
+                            scroll_refill=0,
+                            fly_move_saved=0,
+                            tiles=tuple(c_path),
+                            regret_milli=reg_m,
+                            pos_feasibility=feas_w0,
+                            is_large_cluster_id=c_large,
                         )
-                    if feas_w1:
-                        choices.append(
-                            _MacroChoice(
-                                act_id=len(choices),
-                                team_id=tid,
-                                kind="DRAIN_CHAIN",
-                                travel_mode="PORTAL_WALK",
-                                landmark_target=None,
-                                end_pos_idx=e_pidx,
-                                portal_hops=1,
-                                use_fly=0,
-                                scroll_refill=0,
-                                fly_move_saved=0,
-                                tiles=tuple(c_path),
-                                regret_milli=reg_m,
-                                pos_feasibility=feas_w1,
-                                is_large_cluster_id=c_large,
-                            )
+                    )
+                elif feas_w1:
+                    choices.append(
+                        _MacroChoice(
+                            act_id=len(choices),
+                            team_id=0,
+                            kind="DRAIN_CHAIN",
+                            travel_mode="PORTAL_WALK",
+                            landmark_target=None,
+                            end_pos_idx=e_pidx,
+                            portal_hops=1,
+                            use_fly=0,
+                            scroll_refill=0,
+                            fly_move_saved=0,
+                            tiles=tuple(c_path),
+                            regret_milli=reg_m,
+                            pos_feasibility=feas_w1,
+                            is_large_cluster_id=c_large,
                         )
-                    if feas_fly:
-                        choices.append(
-                            _MacroChoice(
-                                act_id=len(choices),
-                                team_id=tid,
-                                kind="DRAIN_CHAIN",
-                                travel_mode="FLY_DIRECT",
-                                landmark_target=None,
-                                end_pos_idx=e_pidx,
-                                portal_hops=0,
-                                use_fly=1,
-                                scroll_refill=0,
-                                fly_move_saved=move_unocc,
-                                tiles=tuple(c_path),
-                                regret_milli=reg_m,
-                                pos_feasibility=feas_fly,
-                                is_large_cluster_id=c_large,
-                            )
+                    )
+                if feas_fly:
+                    choices.append(
+                        _MacroChoice(
+                            act_id=len(choices),
+                            team_id=0,
+                            kind="DRAIN_CHAIN",
+                            travel_mode="FLY_DIRECT",
+                            landmark_target=None,
+                            end_pos_idx=e_pidx,
+                            portal_hops=0,
+                            use_fly=1,
+                            scroll_refill=0,
+                            fly_move_saved=move_unocc,
+                            tiles=tuple(c_path),
+                            regret_milli=reg_m,
+                            pos_feasibility=feas_fly,
+                            is_large_cluster_id=c_large,
                         )
+                    )
 
     # Determine reachable landmarks so unreachable ones don't make CP-SAT infeasible
     reachable_lms = {
@@ -1225,13 +1245,12 @@ def solve_buff_plan(
             scroll_tuples.append((aid, sc, sc_out, ch.fly_move_saved))
 
     init_active_teams = sum(1 for t in teams if t_buffs0[t][0] > 0 or t_buffs0[t][1] > 0)
-    extra_drains = min(6, len(wm_towers) + len(sup_towers) + init_active_teams + 1)
+    extra_drains = min(4, len(wm_towers) + len(sup_towers) + init_active_teams)
     n_steps = len(reachable_lms) + max(1, extra_drains)
 
-    # Build OR-Tools CP-SAT Model
+    # Build OR-Tools CP-SAT Model (team_id factored cleanly from action templates!)
     model = cp_model.CpModel()
     k_teams = len(teams)
-    team_to_k = {tid: i for i, tid in enumerate(teams)}
 
     pos_var = [
         [model.new_int_var(0, n_pos - 1, f"pos_{i}_{s}") for s in range(n_steps + 1)]
@@ -1265,11 +1284,6 @@ def solve_buff_plan(
     nop_vars: list[cp_model.IntVar] = []
     team_act_vars: list[list[cp_model.IntVar]] = []
 
-    acts_by_team: dict[int, list[int]] = defaultdict(list)
-    for ch in choices:
-        if ch.team_id >= 0:
-            acts_by_team[team_to_k[ch.team_id]].append(ch.act_id)
-
     for s in range(n_steps):
         zs = [model.new_bool_var(f"z_{s}_{a}") for a in range(n_acts)]
         model.add_exactly_one(zs)
@@ -1283,12 +1297,6 @@ def solve_buff_plan(
         t_is = [model.new_bool_var(f"tis_{s}_{i}") for i in range(k_teams)]
         team_act_vars.append(t_is)
         model.add(sum(t_is) + zs[0] == 1)
-        for i in range(k_teams):
-            t_aids = acts_by_team[i]
-            if t_aids:
-                model.add(sum(zs[a] for a in t_aids) == t_is[i])
-            else:
-                model.add(t_is[i] == 0)
 
         p_in = model.new_int_var(0, n_pos - 1, f"pin_{s}")
         p_out = model.new_int_var(0, n_pos - 1, f"pout_{s}")
@@ -1303,11 +1311,9 @@ def solve_buff_plan(
         model.add(s_in == 0).only_enforce_if(zs[0])
 
         for i in range(k_teams):
-            # Frame axioms for non-acting teams
             model.add(pos_var[i][s + 1] == pos_var[i][s]).only_enforce_if(~t_is[i])
             model.add(wm_var[i][s + 1] == wm_var[i][s]).only_enforce_if(~t_is[i])
             model.add(sup_var[i][s + 1] == sup_var[i][s]).only_enforce_if(~t_is[i])
-            # Active team state binding
             model.add(p_in == pos_var[i][s]).only_enforce_if(t_is[i])
             model.add(pos_var[i][s + 1] == p_out).only_enforce_if(t_is[i])
             model.add(w_in == wm_var[i][s]).only_enforce_if(t_is[i])
@@ -1415,7 +1421,7 @@ def solve_buff_plan(
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(time_limit)
-    solver.parameters.num_search_workers = 1
+    solver.parameters.num_search_workers = 4
     solver.parameters.random_seed = 0
     raw_status = solver.solve(model)
     status_name = solver.status_name(raw_status)
@@ -1461,8 +1467,8 @@ def solve_buff_plan(
         if aid == 0:
             continue
         ch = choices[aid]
-        tid = ch.team_id
-        ki = team_to_k[tid]
+        ki = next(i for i in range(k_teams) if solver.boolean_value(team_act_vars[s][i]))
+        tid = teams[ki]
         p_in_val = int(solver.value(pos_var[ki][s]))
         w_b = int(solver.value(wm_var[ki][s]))
         s_b = int(solver.value(sup_var[ki][s]))
@@ -2771,10 +2777,12 @@ def _assign_pieces_multi_vehicle_cpsat(
         p = pieces[r]
         return (p[-1], p[0]) if rev else (p[0], p[-1])
 
-    # Self-loops on unused oriented copies (visit iff ~orient_node[r][d]) and empty depots
+    # Single grand `AddCircuit`:
+    #   0 -> [T0 pieces] -> 1 -> [T1 pieces] -> ... -> (k_teams - 1) -> [T_{k-1} pieces] -> 0
     for ti in range(k_teams):
+        next_dep = (ti + 1) % k_teams
         lit_empty = model.new_bool_var(f"empty_dep_{ti}")
-        arcs.append((ti, ti, lit_empty))
+        arcs.append((ti, next_dep, lit_empty))
         for r in range(q_pieces):
             model.add_implication(assign_vt[r][ti], ~lit_empty)
 
@@ -2783,11 +2791,14 @@ def _assign_pieces_multi_vehicle_cpsat(
             vn = k_teams + 2 * r + d
             arcs.append((vn, vn, ~orient_node[r][d]))
 
-    # Depot -> first piece & last piece -> depot (open tour: return to depot is FREE!)
+    # Depot -> first piece & last piece -> next_depot (open tour: return is FREE!)
     for ti, tid in enumerate(teams):
+        next_dep = (ti + 1) % k_teams
         u_orig = team_pos[tid]
         for r in range(q_pieces):
             for d in (0, 1):
+                if len(pieces[r]) == 1 and d == 1:
+                    continue
                 vn = k_teams + 2 * r + d
                 st_u, _ = _vnode_ends(vn)
                 c_go = _otm_between(u_orig, st_u)
@@ -2798,13 +2809,12 @@ def _assign_pieces_multi_vehicle_cpsat(
                     model.add_implication(lit_go, orient_node[r][d])
                     if c_go > 0:
                         arc_costs.append(c_go * lit_go)
-                # Free return arc ending open walk at vn
-                lit_ret = model.new_bool_var(f"ret_{vn}_to_{ti}")
-                arcs.append((vn, ti, lit_ret))
+                lit_ret = model.new_bool_var(f"ret_{vn}_to_{next_dep}")
+                arcs.append((vn, next_dep, lit_ret))
                 model.add_implication(lit_ret, assign_vt[r][ti])
                 model.add_implication(lit_ret, orient_node[r][d])
 
-    # Piece -> Piece arcs (nearest `keep_nn` piece targets + top global backbones)
+    # Piece -> Piece arcs (nearest `keep_nn` piece targets)
     for r1 in range(q_pieces):
         for d1 in (0, 1):
             if len(pieces[r1]) == 1 and d1 == 1:
@@ -2837,12 +2847,12 @@ def _assign_pieces_multi_vehicle_cpsat(
                 if c12 > 0:
                     arc_costs.append(c12 * lit_12)
 
-    model.add_multiple_circuit(arcs)
+    model.add_circuit(arcs)
     model.minimize(sum(arc_costs) + sum(40 * sl for sl in ap_slacks))
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(time_limit)
-    solver.parameters.num_search_workers = 1
+    solver.parameters.num_search_workers = 4
     solver.parameters.random_seed = int(seed)
     status = solver.solve(model)
 
@@ -2856,17 +2866,18 @@ def _assign_pieces_multi_vehicle_cpsat(
                 next_of[u_a] = v_a
 
         for ti, tid in enumerate(teams):
+            next_dep = (ti + 1) % k_teams
             ordered_p: list[list[int]] = []
-            cur_vn = next_of.get(ti, ti)
+            cur_vn = next_of.get(ti, next_dep)
             seen_vn: set[int] = set()
-            while cur_vn != ti and cur_vn not in seen_vn:
+            while cur_vn != next_dep and cur_vn not in seen_vn:
                 seen_vn.add(cur_vn)
                 r = (cur_vn - k_teams) // 2
                 rev = (cur_vn - k_teams) % 2
                 seq = pieces[r][::-1] if rev else list(pieces[r])
                 ordered_p.append(seq)
                 team_subsets[tid].update(seq)
-                cur_vn = next_of.get(cur_vn, ti)
+                cur_vn = next_of.get(cur_vn, next_dep)
 
             walk_t = [team_pos[tid]]
             for seq in ordered_p:
@@ -3574,24 +3585,58 @@ def _build_zero_seed_post_camp_state(mm: MapModel) -> SimSession:
         u for u in mm.G.nodes if mm.d.tiles[u].type == T_BATTLE and mm.d.tiles[u].level == 6
     }
 
-    # Phase 1: Pave Theme-1 Bagua badges + Stage-1/2 Camps while strictly protecting strategic towers!
-    # For Lv1 (0-Buy), grab nearby Swift tower + early non-WM Training only if needed? Wait: keep ALL
-    # WM/Supply towers & mainland Bosses/Trainings protected for `solve_buff_plan`!
-    goals_phase1 = set(mm.badge_set) | set(mm.camps)
+    # Phase 1: Pave Theme-1 Bagua badges + Stage-1/2 Camps + Strategic Gates with persistent
+    # per-team target commitments (zero cross-map ping-pong!) while keeping all WM & Supply
+    # watchtowers, mainland Bosses, and Trainings 100% untouched for `solve_buff_plan`.
     max_pave_day = min(mm.season_days - 25, mm.s2_end + 10)
+    committed: dict[int, int] = {}
+    strategic_gates = {
+        u
+        for lm in protected
+        for u in mm.G.neighbors(lm)
+        if u not in protected
+    }
 
     while sim.s.day <= max_pave_day and not eng.season_over(sim.s):
         sim.claim_all_weekly()
         rem_badges = set(mm.badge_set) - sim.s.occupied_tiles
         rem_camps = set(mm.camps) - sim.s.occupied_tiles
-        active_goals = rem_badges if rem_badges else rem_camps
-        if not active_goals:
+        closed_lms = {
+            lm
+            for lm in protected
+            if lm not in sim.s.occupied_tiles
+            and not any(nb in sim.s.occupied_tiles for nb in mm.G.neighbors(lm))
+        }
+        rem_gates = {
+            nb for lm in closed_lms for nb in mm.G.neighbors(lm) if nb not in protected
+        }
+        # On Day 1 for Lv1 (0-Buy), prioritize nearest Swift tower first for +5 free AP burst
+        rem_swift_d1 = (
+            {wt for wt, _ in mm.swift_towers if wt not in sim.s.occupied_tiles}
+            if (mm.purchase_exp == 0 and sim.s.day == 1)
+            else set()
+        )
+        if rem_swift_d1:
+            active_goals = rem_swift_d1
+        elif rem_badges:
+            active_goals = rem_badges
+        elif rem_camps:
+            active_goals = rem_camps
+        elif rem_gates:
+            active_goals = rem_gates
+        else:
             break
 
-        # Assign each unlocked team to its nearest unclaimed goal via portal-aware Dijkstra
+        # Clean finished or invalid commitments
+        for t_clean in list(committed):
+            g_old = committed[t_clean]
+            if g_old in sim.s.occupied_tiles or g_old not in (
+                rem_swift_d1 | rem_badges | rem_camps | rem_gates
+            ):
+                committed.pop(t_clean, None)
+
         acted = False
         teams_now = sorted(sim.s.unlocked_team_ids, key=lambda t: -sim.team_ap_avail(t))
-        claimed_goal: set[int] = set()
         for tid in teams_now:
             if sim.team_ap_avail(tid) <= 0:
                 continue
@@ -3608,7 +3653,7 @@ def _build_zero_seed_post_camp_state(mm: MapModel) -> SimSession:
                 if u in mm.portals:
                     pb = mm.portals[u]
                     if pb not in protected or pb in active_goals:
-                        c_tp = 0.02 if (u in occ_now and pb in occ_now) else 32.0
+                        c_tp = 0.02 if (u in occ_now and pb in occ_now) else 28.0
                         if d_u + c_tp < dist.get(pb, 1e18):
                             dist[pb] = d_u + c_tp
                             par[pb] = u
@@ -3617,35 +3662,37 @@ def _build_zero_seed_post_camp_state(mm: MapModel) -> SimSession:
                     if v in protected and v not in active_goals:
                         continue
                     if v in occ_now:
-                        w = float(step_o)
+                        w = float(step_o) * 2.4
                     else:
                         tv = mm.d.tiles[v]
-                        if v in rem_badges:
+                        if v in rem_badges or tv.type == T_CAMP:
                             w = 4.0
-                        elif tv.type == T_CAMP:
-                            w = 3.0
-                        elif tv.type == T_TOWER and v in dict(mm.swift_towers) and sim.s.day <= 5:
-                            w = 6.0
+                        elif tv.type == T_TOWER and v in dict(mm.swift_towers) and sim.s.day <= 4:
+                            w = 5.0
                         elif tv.type == T_MERCHANT and sim.can_trade():
-                            w = 12.0
+                            w = 10.0
+                        elif v in strategic_gates:
+                            w = 18.0
                         elif v in l6_set:
-                            w = 55.0
+                            w = 60.0
                         else:
-                            w = 28.0 + 0.5 * float(mm.pre_tax[v] if not eng.has_bagua(sim.s) else 0)
+                            w = 24.0 + 0.4 * float(mm.pre_tax[v] if not eng.has_bagua(sim.s) else 0)
                     if d_u + w < dist.get(v, 1e18):
                         dist[v] = d_u + w
                         par[v] = u
                         heapq.heappush(pq, (d_u + w, v))
 
-            avail_g = [g for g in active_goals if g not in claimed_goal and g in dist]
-            if not avail_g:
-                avail_g = [g for g in active_goals if g in dist]
-            if not avail_g:
-                continue
-            g_pick = min(avail_g, key=lambda g: dist[g])
-            claimed_goal.add(g_pick)
+            g_pick = committed.get(tid)
+            if g_pick is None or g_pick not in dist:
+                held_by_others = {g for t_o, g in committed.items() if t_o != tid}
+                avail_g = [g for g in active_goals if g not in held_by_others and g in dist]
+                if not avail_g:
+                    avail_g = [g for g in active_goals if g in dist]
+                if not avail_g:
+                    continue
+                g_pick = min(avail_g, key=lambda g: dist[g])
+                committed[tid] = g_pick
 
-            # Trace back to the first unoccupied step or portal hop
             path_g: list[int] = []
             cur_x: int | None = g_pick
             while cur_x is not None:

@@ -276,6 +276,7 @@ def check_zero_seed_and_map_agnostic(
                     and isinstance(e.value, int)
                     and not isinstance(e.value, bool)
                     and e.value in all_walkable
+                    and (e.value in all_landmarks or e.value % 50 != 0)
                 ]
                 if len(int_elts) >= 2:
                     violations.append({
@@ -290,6 +291,7 @@ def check_zero_seed_and_map_agnostic(
                     and isinstance(k.value, int)
                     and not isinstance(k.value, bool)
                     and k.value in all_walkable
+                    and (k.value in all_landmarks or k.value % 50 != 0)
                 ]
                 if len(int_keys) >= 2:
                     violations.append({

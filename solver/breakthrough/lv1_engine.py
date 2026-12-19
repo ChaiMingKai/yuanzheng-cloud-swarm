@@ -248,7 +248,7 @@ def solve_lv1_breakthrough(
         # Stage 2: Fast-Lv190 Burst + S1/S2 Camp VRP + Stacked/Mobile Supply + WM Macros
         t_s2 = time.time()
         macros = generate_lv1_macro_portfolio(
-            mm, ledger, openings, keep_diverse=keep_macros, verbose=verbose
+            mm, ledger, openings, keep_diverse=keep_macros, workers=workers, out_dir=out_dir, verbose=verbose
         )
         if not macros:
             raise RuntimeError("Stage 2 produced no valid Lv1 post-Bagua macro states")

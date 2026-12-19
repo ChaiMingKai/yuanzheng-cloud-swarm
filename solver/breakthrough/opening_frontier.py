@@ -2122,64 +2122,70 @@ def _exec_prebagua_fast(
     while sim.day <= max_day:
         if sim.has_bagua or (stop_when_goals_done and all_done()):
             break
-        for _tick in range(140):
+        # Non-interleaved burst-per-team execution within each day:
+        # Ordering furthest-ahead / bottleneck teams first and letting each team spend
+        # its daily AP contiguously eliminates cross-team leapfrogging OTM!
+        for _round in range(4):
             if sim.has_bagua or (stop_when_goals_done and all_done()):
                 break
             occ = sim.occ
             for tid in team_ids:
                 while queues[tid] and queues[tid][0] in occ:
                     queues[tid].popleft()
+                    cached_paths.pop(tid, None)
             active = [tid for tid in team_ids if queues[tid] and sim.team_ap_avail(tid) > 0]
             if not active:
                 break
+            # Pioneer team with most remaining goals / furthest along goes FIRST and bursts its AP!
             active.sort(key=lambda t: (-len(queues[t]), -sim.team_ap_avail(t), -t))
-            progressed = False
+            any_round_prog = False
             for tid in active:
-                if sim.has_bagua:
-                    break
-                goal = queues[tid][0]
-                if goal in sim.occ:
-                    queues[tid].popleft()
-                    progressed = True
-                    continue
-                cur = sim.team_pos(tid)
-                cp = cached_paths.get(tid)
-                if cp is not None and cp[0] == goal and cp[1] and any(a == cur for a, _, _ in cp[1]):
-                    steps = cp[1]
-                else:
-                    _, steps = _fast_dijkstra_goals(
-                        fm, sim.occ, cur, {goal},
-                        avoid=avoid, fresh_weight=fw, occ_step_cost=occ_cost, allow_portals=True,
-                    )
-                    cached_paths[tid] = (goal, steps)
-                if not steps:
-                    continue
-                ok, exhausted = _fast_step_along(
-                    sim, tid, steps,
-                    allow_mid_camp=grab_adj_camps,
-                    camp_deadline=fm.s1_end,
-                )
-                if not ok:
-                    # Recompute path once on current occ in case another team changed frontiers!
-                    _, steps = _fast_dijkstra_goals(
-                        fm, sim.occ, sim.team_pos(tid), {goal},
-                        avoid=avoid, fresh_weight=fw, occ_step_cost=occ_cost, allow_portals=True,
-                    )
-                    cached_paths[tid] = (goal, steps)
-                    if steps:
-                        ok, exhausted = _fast_step_along(
-                            sim, tid, steps,
-                            allow_mid_camp=grab_adj_camps,
-                            camp_deadline=fm.s1_end,
+                for _burst in range(25):
+                    if sim.has_bagua or (stop_when_goals_done and all_done()):
+                        break
+                    while queues[tid] and queues[tid][0] in sim.occ:
+                        queues[tid].popleft()
+                        cached_paths.pop(tid, None)
+                    if not queues[tid]:
+                        break
+                    goal = queues[tid][0]
+                    cur = sim.team_pos(tid)
+                    cp = cached_paths.get(tid)
+                    if cp is not None and cp[0] == goal and cp[1] and any(a == cur for a, _, _ in cp[1]):
+                        steps = cp[1]
+                    else:
+                        _, steps = _fast_dijkstra_goals(
+                            fm, sim.occ, cur, {goal},
+                            avoid=avoid, fresh_weight=fw, occ_step_cost=occ_cost, allow_portals=True,
                         )
-                if ok:
-                    progressed = True
+                        cached_paths[tid] = (goal, steps)
+                    if not steps:
+                        break
+                    ok, exhausted = _fast_step_along(
+                        sim, tid, steps,
+                        allow_mid_camp=grab_adj_camps,
+                        camp_deadline=fm.s1_end,
+                    )
+                    if not ok and sim.food >= 200 and sim.team_ap_avail(tid) > 0:
+                        _, steps = _fast_dijkstra_goals(
+                            fm, sim.occ, sim.team_pos(tid), {goal},
+                            avoid=avoid, fresh_weight=fw, occ_step_cost=occ_cost, allow_portals=True,
+                        )
+                        cached_paths[tid] = (goal, steps)
+                        if steps:
+                            ok, exhausted = _fast_step_along(
+                                sim, tid, steps,
+                                allow_mid_camp=grab_adj_camps,
+                                camp_deadline=fm.s1_end,
+                            )
+                    if not ok:
+                        break
+                    any_round_prog = True
                     if exhausted or goal in sim.occ:
                         cached_paths.pop(tid, None)
                     if goal in sim.occ:
                         queues[tid].popleft()
-                    break
-            if not progressed:
+            if not any_round_prog:
                 break
         if sim.has_bagua or (stop_when_goals_done and all_done()):
             break
@@ -2188,6 +2194,94 @@ def _exec_prebagua_fast(
         sim.end_day()
 
     return sim.has_bagua or (stop_when_goals_done and all_done())
+
+
+def _polish_prebagua_trails_live(
+    fm: FastMap,
+    d1_sim: FastOpeningSim,
+    init_trails: dict[int, list[int]],
+    *,
+    tree_nodes: set[int],
+    avoid: set[int],
+    fresh_weight_base: Callable[[int], float],
+    otm_weight: float = 1.25,
+    max_day: int = 14,
+    iters: int = 24,
+) -> FastOpeningSim | None:
+    """Live-simulated local search (relocate/swap/2-opt) directly on Pre-Bagua badge trails.
+
+    Eliminates dead-end leaf backtracks (e.g. 150f out of a leaf boss) and cross-team
+    corridor overlap by scoring every neighbor directly on `FastOpeningSim`!
+    """
+    tids = tuple(sorted(init_trails.keys()))
+    K = len(tids)
+
+    def _eval(tr_map: dict[int, list[int]]) -> tuple[float, FastOpeningSim | None]:
+        s = d1_sim.clone()
+        ok = _exec_prebagua_fast(
+            fm, s, tr_map,
+            tree_nodes=tree_nodes, avoid=avoid,
+            fresh_weight_base=fresh_weight_base,
+            otm_weight=otm_weight, max_day=max_day,
+            grab_adj_camps=True, stop_when_goals_done=False,
+        )
+        if not ok or not s.has_bagua:
+            return -1e12, None
+        # Joint pre-Bagua food-equivalent quality: minimize tax + OTM + bagua_day + PreOcc excess, maximize S1 camps!
+        b_day = s.bagua_day or s.day
+        day_pen = 220.0 * max(0, b_day - 13) + 55.0 * b_day
+        occ_pen = 60.0 * max(0, s.pre_occ - 139)
+        otm_pen = 1.65 * float(s.total_otm) + 1.2 * max(0.0, float(s.total_otm) - 280.0)
+        sc = float(s.camp_food) - float(s.pre_tax) - otm_pen - day_pen - occ_pen
+        return sc, s
+
+    best_tr = {t: list(init_trails[t]) for t in tids}
+    best_sc, best_sim = _eval(best_tr)
+    if iters <= 0:
+        return best_sim
+
+    rng = random.Random(42 + len(d1_sim.occ) * 13)
+    for _ in range(iters):
+        cand = {t: list(best_tr[t]) for t in tids}
+        op = rng.randrange(3)
+        if op == 0:
+            # Relocate one badge between teams/positions
+            ne = [t for t in tids if cand[t]]
+            if not ne:
+                continue
+            src_t = rng.choice(ne)
+            idx = rng.randrange(len(cand[src_t]))
+            w = cand[src_t].pop(idx)
+            dst_t = rng.choice(tids)
+            pos = rng.randrange(len(cand[dst_t]) + 1)
+            cand[dst_t].insert(pos, w)
+        elif op == 1:
+            # Swap two badges
+            ne = [t for t in tids if cand[t]]
+            if len(ne) < 2:
+                continue
+            t1, t2 = rng.sample(ne, 2)
+            a = rng.randrange(len(cand[t1]))
+            b = rng.randrange(len(cand[t2]))
+            cand[t1][a], cand[t2][b] = cand[t2][b], cand[t1][a]
+        else:
+            # Reverse a team's trail or move a badge to the END (kills leaf backtracks!)
+            ne = [t for t in tids if len(cand[t]) >= 2]
+            if not ne:
+                continue
+            t1 = rng.choice(ne)
+            if rng.randrange(2) == 0:
+                cand[t1].reverse()
+            else:
+                idx = rng.randrange(len(cand[t1]) - 1)
+                w = cand[t1].pop(idx)
+                cand[t1].append(w)
+
+        sc, s_out = _eval(cand)
+        if s_out is not None and sc > best_sc + 1e-6:
+            best_sc, best_sim, best_tr = sc, s_out, cand
+
+    return best_sim
 
 
 def _build_rooted_steiner(
@@ -2259,11 +2353,13 @@ def _partition_and_exec_steiner_tree_fast(
     post-Bagua Stage-1 camps!
     """
     sim = d1_sim.clone()
+    occ0 = sim.occ
+    # Include occ0 in rooted tree so bypassed parallel Day-1 twigs are pruned cleanly!
+    unocc_terms = terminals - occ0
     parent, children, portal_edges = _build_rooted_steiner(
-        fm, st["tree_nodes"], st["portal_edges"], terminals,
+        fm, st["tree_nodes"] | occ0, st["portal_edges"], unocc_terms,
     )
     tree_set = set(parent.keys())
-    occ0 = sim.occ
 
     # Compute depth from occ0 inside the rooted tree
     depth_occ: dict[int, int] = {}
@@ -2566,9 +2662,16 @@ def _post_bagua_fw_fast(
     fm: FastMap,
     *,
     sup_res: set[int],
-    sup_pen: float = 180.0,
+    sup_pen: float = 240.0,
     prefer_high_exp: bool = False,
+    fresh_base: float = 14.0,
 ) -> Callable[[int], float]:
+    """Post-Bagua fresh tile weight with realistic cash-flow price (`fresh_base=14.0` > 8.0 OTM).
+
+    Pricing fresh tiles above 8.0 OTM prevents Dijkstra from paving wasteful 30-tile fresh
+    detours around already-occupied Bagua territory during the tight D12-D24 camp sprint,
+    allowing all 15 camps to finish by D20-D23 with minimal OTM and zero food starvation!
+    """
     lam = fm.marginal_ev
     tt = fm.tile_type
     pc = fm.post_cost
@@ -2577,15 +2680,15 @@ def _post_bagua_fw_fast(
     def w(u: int) -> float:
         t = tt[u]
         if t == 306:
-            return 0.2
+            return 1.0
         if t == 302:
-            return 0.30 if prefer_high_exp else 0.7
+            return 4.0 if prefer_high_exp else 6.0
         if t == 305:
-            return 16.0
+            return 18.0
         evl = max(0.0, pc[u] - te[u] / lam)
         sp = sup_pen if u in sup_res else 0.0
-        ec = -0.025 * te[u] if prefer_high_exp else 0.0
-        return max(0.25, 1.15 + evl + sp + ec)
+        ec = -0.05 * te[u] if prefer_high_exp else 0.0
+        return max(2.0, fresh_base + evl + sp + ec)
 
     return w
 
@@ -2803,6 +2906,7 @@ def _optimize_post_bagua_camps_ils(
     sup_res: set[int],
     s1_priority_w: float = 3.5,
     otm_mult: float = 1.0,
+    fresh_base: float = 7.0,
     prefer_high_exp: bool = False,
     fill_to_lv190: bool = False,
     ils_iters: int = 35,
@@ -2810,7 +2914,10 @@ def _optimize_post_bagua_camps_ils(
     """Solve Post-Bagua Camp Sprint via VRP + Live-Simulated Local Search (relocate/swap/2-opt)."""
     team_ids = sim_in.unlocked_ids()
     rem_camps = sorted(c for c in fm.mm.camps if c not in sim_in.occ)
-    fw = _post_bagua_fw_fast(fm, sup_res=sup_res, sup_pen=180.0, prefer_high_exp=prefer_high_exp)
+    fw = _post_bagua_fw_fast(
+        fm, sup_res=sup_res, sup_pen=240.0,
+        prefer_high_exp=prefer_high_exp, fresh_base=fresh_base,
+    )
     occ_step = 8.0 * otm_mult
 
     avoid_cur = set(avoid_hard) | (sup_res - set(rem_camps))
@@ -3014,7 +3121,7 @@ def _build_early_1wm_lv190_fast(
         phase_a_avoid = avoid_base | set(held_bosses) | {wt}
 
         d1_plans = _generate_lv190_day1_fast(fm, st, phase_a_avoid)
-        for d1_name, d1_sim in d1_plans[:5]:
+        for d1_name, d1_sim in d1_plans[:2]:
             tids = d1_sim.unlocked_ids()
             d_wt = mm.bfs_dist(wt_anchor, use_tp=True)
             wm_tid = min(tids, key=lambda t: (d_wt.get(d1_sim.team_pos(t), 999), t))
@@ -3084,7 +3191,7 @@ def _build_early_1wm_lv190_fast(
                 fin = _optimize_post_bagua_camps_ils(
                     fm, best_b_sim, cutoff_day=cutoff_day,
                     avoid_hard=post_avoid, sup_res=sup_res,
-                    s1_priority_w=3.5, otm_mult=1.0, ils_iters=25,
+                    s1_priority_w=4.0, otm_mult=1.35, fresh_base=6.5, ils_iters=18,
                 )
                 name = f"lv190_early_wm{wi}_{d1_name}_{'sc1' if allow_sc else 'sc0'}"
                 out.append((name, "early_1wm_island", fin))
@@ -3214,12 +3321,15 @@ def generate_lv190_openings(
         keep2 = {inter_sorted[0][0], inter_sorted[0][1], inter_sorted[1][0], inter_sorted[1][1]}
         topo_specs.append(("dualnear_taxev", all_inter_nodes - keep2, "tax_ev_sup"))
 
-    # Collect fast simulated candidates in-memory, then strictly verify top Pareto pool!
+    # Stage 1: Fast balanced scan across ALL topologies (cap per-topology time so EVERY topology runs!)
+    bagua_pool: list[tuple[float, str, FastOpeningSim, FastOpeningSim]] = []
     fast_pool: list[tuple[float, str, str, FastOpeningSim]] = []
     seen_bagua: set[tuple] = set()
+    per_topo_cap = max(5.5, (time_budget_s * 0.55) / max(1, len(topo_specs)))
 
-    for topo_name, excl_portals, w_mode in topo_specs:
-        if time.perf_counter() - t0 > time_budget_s * 0.65:
+    for topo_idx, (topo_name, excl_portals, w_mode) in enumerate(topo_specs):
+        t_topo = time.perf_counter()
+        if topo_idx >= 1 and (t_topo - t0 > time_budget_s * 0.58):
             break
         wfn = _build_node_weights(mm, mode=w_mode, sup_res=sup_res)
         st = solve_fast_steiner(
@@ -3232,9 +3342,7 @@ def generate_lv190_openings(
         if st is None:
             continue
 
-        # Identify near-tree Stage-1 camps (dist <= 3 from Steiner tree!) to test pre-Bagua inclusion!
         tn = st["tree_nodes"]
-        # Multi-source BFS from tn on mm.G (+ portals)
         dist_tn = {u: 0 for u in tn}
         q = deque(tn)
         while q:
@@ -3253,114 +3361,102 @@ def generate_lv190_openings(
         camp_subsets: list[tuple[str, list[int]]] = [("c0", [])]
         if near_camps:
             camp_subsets.append(("c1", near_camps[:1]))
-        if len(near_camps) >= 2:
-            camp_subsets.append(("c2", near_camps[:2]))
-        if len(near_camps) >= 3:
-            camp_subsets.append(("c3", near_camps[:3]))
 
         d1_plans = _generate_lv190_day1_fast(fm, st, pre_avoid | excl_portals)
 
-        for d1_name, d1_sim in d1_plans:
-            if time.perf_counter() - t0 > time_budget_s * 0.65:
+        def _eval_bagua_state(sim_b: FastOpeningSim, tag_name: str) -> None:
+            bsig = (
+                sim_b.day,
+                sim_b.pre_occ,
+                sim_b.total_otm,
+                sim_b.s1_camps,
+                tuple(sim_b.team_pos(t) for t in sim_b.unlocked_ids()),
+            )
+            if bsig in seen_bagua:
+                return
+            seen_bagua.add(bsig)
+            q_fin = _optimize_post_bagua_camps_ils(
+                fm, sim_b,
+                cutoff_day=cut,
+                avoid_hard=protected_hard,
+                sup_res=sup_res,
+                s1_priority_w=4.5,
+                otm_mult=1.35,
+                fresh_base=6.5,
+                ils_iters=0,
+            )
+            q_sc = _fast_score_estimate(fm, q_fin, is_lv1=False)
+            bagua_pool.append((q_sc, tag_name, sim_b, q_fin))
+            fast_pool.append((q_sc, tag_name, "deferred_harvest", q_fin))
+
+        for d1_idx, (d1_name, d1_sim) in enumerate(d1_plans):
+            if d1_idx >= 1 and (time.perf_counter() - t_topo > per_topo_cap):
                 break
             tids = d1_sim.unlocked_ids()
 
-            # Mode 1: Exact Zero-Leapfrog Tree-Exclusive Partition (guarantees exact Steiner PreOcc <= 140 & min PreOTM!)
-            # Tests BOTH all 3 teams active AND 2-active-pavers (leaving trailing team banked at 18 AP for post-Bagua camp blitz!)
-            team_subsets: list[tuple[str, tuple[int, ...]]] = [("3t", tids)]
-            if len(tids) == 3 and ("triple" in d1_name or "split_sw" in d1_name):
-                team_subsets.append(("2t_bank0", (1, 2)))
-            for ts_tag, act_tids in team_subsets:
-                for dw_te in (130.0, 55.0):
-                    sim_te = _partition_and_exec_steiner_tree_fast(
-                        fm, d1_sim, st,
-                        terminals=set(mm.badges),
-                        active_teams=act_tids,
-                        day_weight=dw_te,
-                        grab_adj_camps=True,
-                        max_day=14,
-                    )
-                    if sim_te is None or not sim_te.has_bagua or sim_te.day > 14:
-                        continue
-                    bsig = (
-                        sim_te.day,
-                        sim_te.pre_occ,
-                        sim_te.total_otm,
-                        sim_te.s1_camps,
-                        tuple(sim_te.team_pos(t) for t in tids),
-                    )
-                    if bsig in seen_bagua:
-                        continue
-                    seen_bagua.add(bsig)
-                    for s1_tag, s1_pw, om in [("s1max", 5.0, 1.0), ("bal", 2.2, 1.35)]:
-                        fin = _optimize_post_bagua_camps_ils(
-                            fm, sim_te,
-                            cutoff_day=cut,
-                            avoid_hard=protected_hard,
-                            sup_res=sup_res,
-                            s1_priority_w=s1_pw,
-                            otm_mult=om,
-                            ils_iters=35,
-                        )
-                        sc = _fast_score_estimate(fm, fin, is_lv1=False)
-                        cname = f"lv190_{topo_name}_{d1_name}_te_{ts_tag}_{int(dw_te)}_{s1_tag}"
-                        fast_pool.append((sc, cname, "deferred_harvest", fin))
-
-            # Mode 2: Live-Chord Multi-Team VRP with near-tree Stage-1 camp injection
-            for c_tag, extra_camps in camp_subsets[:3]:
-                for vrp_tag, dw, ow, clw in [
-                    ("fast", 150.0, 1.00, 10.0),
-                    ("lowotm", 75.0, 1.50, 15.0),
+            for c_tag, extra_camps in camp_subsets:
+                for vrp_tag, dw, ow, use_tn in [
+                    ("fast", 145.0, 1.25, True),
+                    ("lowotm", 85.0, 1.85, True),
+                    ("open", 115.0, 1.70, False),
                 ]:
-                    sim = d1_sim.clone()
+                    if not use_tn and c_tag != "c0":
+                        continue
                     wps = sorted(set(mm.badges) | set(extra_camps))
                     trails = _optimize_vrp_fast(
-                        fm, sim, tids, wps,
+                        fm, d1_sim, tids, wps,
                         avoid=pre_avoid | excl_portals,
                         fresh_weight=wfn,
                         occ_step_cost=10.0 * ow,
                         day_weight=dw,
-                        camp_lookahead_w=clw,
-                        tree_nodes=tn,
+                        camp_lookahead_w=12.0,
+                        tree_nodes=tn if use_tn else None,
                     )
-                    ok = _exec_prebagua_fast(
-                        fm, sim, trails,
-                        tree_nodes=tn,
+                    sim_p = _polish_prebagua_trails_live(
+                        fm, d1_sim, trails,
+                        tree_nodes=tn if use_tn else set(),
                         avoid=pre_avoid | excl_portals,
                         fresh_weight_base=wfn,
                         otm_weight=ow,
                         max_day=14,
-                        grab_adj_camps=True,
-                        stop_when_goals_done=False,
+                        iters=18 if c_tag == "c0" else 8,
                     )
-                    if not ok or not sim.has_bagua or sim.day > 14:
-                        continue
-                    bsig = (
-                        sim.day,
-                        sim.pre_occ,
-                        sim.total_otm,
-                        sim.s1_camps,
-                        tuple(sim.team_pos(t) for t in tids),
-                    )
-                    if bsig in seen_bagua:
-                        continue
-                    seen_bagua.add(bsig)
+                    if sim_p is not None and sim_p.has_bagua and sim_p.day <= 14:
+                        _eval_bagua_state(sim_p, f"lv190_{topo_name}_{d1_name}_{c_tag}_{vrp_tag}")
 
-                    for s1_tag, s1_pw, om in [("s1max", 4.5, 1.0), ("bal", 2.4, 1.35)]:
-                        fin = _optimize_post_bagua_camps_ils(
-                            fm, sim,
-                            cutoff_day=cut,
-                            avoid_hard=protected_hard,
-                            sup_res=sup_res,
-                            s1_priority_w=s1_pw,
-                            otm_mult=om,
-                            ils_iters=30,
-                        )
-                        sc = _fast_score_estimate(fm, fin, is_lv1=False)
-                        cname = f"lv190_{topo_name}_{d1_name}_{c_tag}_{vrp_tag}_{s1_tag}"
-                        fast_pool.append((sc, cname, "deferred_harvest", fin))
+    # Stage 2: Deep Goldilocks Camp ILS sweeping `fresh_base` in (4.5, 6.8, 10.5) on TOP 12 diverse Bagua states!
+    elite_bagua: dict[str, tuple[str, FastOpeningSim]] = {}
+    for key_fn, take in [
+        (lambda x: -x[0], 6),
+        (lambda x: (x[3].total_otm, -x[3].camp_food, -x[0]), 6),
+        (lambda x: (-x[3].camp_food, x[3].total_otm, -x[0]), 6),
+        (lambda x: (x[2].bagua_day or 99, x[2].pre_occ, x[2].total_otm), 5),
+    ]:
+        for item in sorted(bagua_pool, key=key_fn)[:take]:
+            elite_bagua[item[1]] = (item[1], item[2])
 
-    if include_early_wm and (time.perf_counter() - t0 < time_budget_s * 0.90):
+    for bname, bsim in list(elite_bagua.values())[:12]:
+        if time.perf_counter() - t0 > time_budget_s * 0.78:
+            break
+        for s1_tag, s1_pw, om, fb in [
+            ("fb5", 5.5, 1.45, 4.8),
+            ("fb7", 5.0, 1.35, 7.0),
+            ("fb10", 5.5, 1.25, 10.0),
+        ]:
+            fin = _optimize_post_bagua_camps_ils(
+                fm, bsim,
+                cutoff_day=cut,
+                avoid_hard=protected_hard,
+                sup_res=sup_res,
+                s1_priority_w=s1_pw,
+                otm_mult=om,
+                fresh_base=fb,
+                ils_iters=28,
+            )
+            sc = _fast_score_estimate(fm, fin, is_lv1=False)
+            fast_pool.append((sc, f"{bname}_{s1_tag}", "deferred_harvest", fin))
+
+    if include_early_wm and (time.perf_counter() - t0 < time_budget_s * 0.92):
         for cname, fam, fin in _build_early_1wm_lv190_fast(fm, cutoff_day=cut, sup_res=sup_res):
             sc = _fast_score_estimate(fm, fin, is_lv1=False)
             fast_pool.append((sc, cname, fam, fin))
@@ -3449,6 +3545,769 @@ def _pick_t2_anchor_fast(fm: FastMap, sim: FastOpeningSim, *, mode: str, fallbac
     return fallback
 
 
+def _run_lv1_pave_and_detonate_turbo(
+    fm: FastMap,
+    sim_in: FastOpeningSim,
+    *,
+    cutoff_day: int,
+    stack_supply: bool,
+    sup_res: set[int],
+    avoid_base: set[int],
+    pre_bagua_ready: bool = False,
+) -> tuple[FastOpeningSim, set[int]]:
+    """Map-agnostic Zero-Waste 'Pave-Then-Detonate' Buffed Super-Target Turbo for Lv1 0-Buy.
+
+    CRITICAL MECHANIC:
+      - `OWN_TERRITORY_MOVE` over already-occupied tiles and `FLYING_RAIJIN` scrolls consume
+        ZERO strategic buff charges!
+      - Therefore, instead of grabbing a War Merit tower first and wasting all 10 charges
+        walking through fresh road tiles, the Turbo team FIRST paves a connected path touching
+        one adjacent neighbor (`anchor`) of each mainland Super-Target (Lv6/Lv5 Bosses + 901
+        Trainings) while leaving the Super-Targets and WM tower untouched as leaves!
+      - The instant the anchors are occupied, the carrier captures the WM tower (optionally
+        stacking the nearest Supply tower first for additive -60% Boss cost!) and DETONATES
+        all exposed Super-Targets via 0-charge OTM / Flying Raijin Scrolls -> +5,600+ EXP
+        in 1-2 days, ZERO wasted WM charges, catapulting Lv1 to Lv190 by Day 18-22 ->
+        `rollover_food_projected >= 146,500-147,400+`!
+    """
+    mm = fm.mm
+    sim = sim_in.clone()
+    tids = sim.unlocked_ids()
+    if not mm.wm_towers or len(tids) < 2:
+        return sim, avoid_base
+
+    main_supers = [
+        u for u in (set(mm.trainings) | (set(mm.bosses) - set(mm.badge_bosses)))
+        if fm.comp_of[u] == fm.start_comp and u not in sim.occ
+    ]
+    main_wms = [
+        (w, cnt) for w, cnt in mm.wm_towers
+        if fm.comp_of[w] == fm.start_comp and w not in sim.occ
+    ]
+    if not main_supers or not main_wms:
+        return sim, avoid_base
+
+    # Pick highest-charge WM tower closest to the dense mainland super-cluster
+    def _wt_rank(wc: tuple[int, int]) -> tuple[int, int]:
+        w, cnt = wc
+        dw = mm.bfs_dist(w, use_tp=False)
+        near_sum = sum(sorted(dw.get(u, 99) for u in main_supers)[:5])
+        return (-cnt, near_sum)
+
+    wm_wt, wm_cnt = min(main_wms, key=_wt_rank)
+
+    # Select the dense cluster of super-targets near `wm_wt` (up to `min(len, wm_cnt - 1)` targets)
+    dwm = mm.bfs_dist(wm_wt, use_tp=False)
+    # Cluster super-targets within reasonable walking span of wm_wt (<= 38 steps from wm_wt)
+    # and sort by greedy nearest-neighbor starting from the farthest one -> ending at `wm_wt`!
+    cluster_supers = [u for u in main_supers if dwm.get(u, 999) <= 40]
+    if not cluster_supers:
+        cluster_supers = sorted(main_supers, key=lambda u: dwm.get(u, 999))[:4]
+    # Prioritize Lv6 Bosses (1000 EXP + Scroll!), Trainings (520 EXP, 0 AP!), Lv5 Bosses (500 EXP!)
+    cluster_supers.sort(key=lambda u: (-fm.tile_exp[u], dwm.get(u, 999), u))
+    cluster_supers = cluster_supers[: max(1, min(len(cluster_supers), wm_cnt - 1))]
+
+    # Optional Supply tower stacking if close to wm_wt (within <= 18 steps)
+    sup_wt: int | None = None
+    if stack_supply:
+        main_sups = [
+            (w, cnt) for w, cnt in mm.supply_towers
+            if fm.comp_of[w] == fm.start_comp and w not in sim.occ
+        ]
+        if main_sups:
+            cand_sup = min(main_sups, key=lambda wc: (dwm.get(wc[0], 999), -wc[1]))
+            if dwm.get(cand_sup[0], 999) <= 18:
+                sup_wt = cand_sup[0]
+
+    # Pick mainland team closest to the super-cluster as the Turbo Carrier
+    center_ref = cluster_supers[0]
+    d_ref = mm.bfs_dist(center_ref, use_tp=True)
+    carrier = min(
+        tids,
+        key=lambda t: (
+            0 if fm.comp_of[sim.team_pos(t)] == fm.start_comp else 1,
+            d_ref.get(sim.team_pos(t), 999),
+            t,
+        ),
+    )
+    camp_teams = [t for t in tids if t != carrier]
+
+    turbo_set = set(cluster_supers) | {wm_wt} | ({sup_wt} if sup_wt is not None else set())
+    other_avoid = avoid_base - turbo_set
+    # During Pave phase, keep ALL `turbo_set` strictly avoided (leaf-only!) so we NEVER step on them prematurely!
+    pave_avoid = avoid_base | turbo_set
+
+    # Pick one clean neighbor `anchor(u)` for each `u in cluster_supers` (closest to carrier / wm_wt, not in pave_avoid)
+    anchors: dict[int, int] = {}
+    d_car = mm.bfs_dist(sim.team_pos(carrier), use_tp=False)
+    for u in list(cluster_supers) + [wm_wt] + ([sup_wt] if sup_wt is not None else []):
+        nbs = [nb for nb in fm.adj[u] if nb not in pave_avoid]
+        if not nbs:
+            nbs = [nb for nb in fm.adj[u] if nb not in other_avoid]
+        if nbs:
+            anchors[u] = min(nbs, key=lambda nb: (dwm.get(nb, 999) + d_car.get(nb, 999), fm.post_cost[nb], nb))
+
+    # Order the pave-anchors so the carrier sweeps the super-anchors FIRST (collecting nearby northern camps en route!)
+    # and FINISHES directly at `anchors[sup_wt]` (if stacking) -> `anchors[wm_wt]`!
+    pave_seq: list[int] = []
+    rem_sup_pave = [u for u in cluster_supers if u in anchors]
+    cur_p = sim.team_pos(carrier)
+    while rem_sup_pave:
+        dc = mm.bfs_dist(cur_p, use_tp=False)
+        # Prefer visiting farthest-from-wm_wt supers FIRST so we finish right next to wm_wt!
+        nxt = min(rem_sup_pave, key=lambda u: (dc.get(anchors[u], 999) - 0.35 * dwm.get(anchors[u], 0), u))
+        pave_seq.append(anchors[nxt])
+        cur_p = anchors[nxt]
+        rem_sup_pave.remove(nxt)
+    if sup_wt is not None and sup_wt in anchors:
+        pave_seq.append(anchors[sup_wt])
+    if wm_wt in anchors:
+        pave_seq.append(anchors[wm_wt])
+
+    # Partition remaining camps across `camp_teams` (and grab any adjacent camps en route!)
+    rem_camps = sorted(c for c in mm.camps if c not in sim.occ)
+    c_queues: dict[int, deque[int]] = {t: deque() for t in tids}
+    c_pos = {t: sim.team_pos(t) for t in camp_teams}
+    uncl = list(rem_camps)
+    while uncl:
+        best_c = None
+        for c in uncl:
+            for t in camp_teams:
+                d = mm.bfs_dist(c_pos[t], use_tp=True).get(c, 999)
+                key = (d + 4 * len(c_queues[t]), d, t, c)
+                if best_c is None or key < best_c[0]:
+                    best_c = (key, t, c)
+        assert best_c is not None
+        _, bt, bc = best_c
+        c_queues[bt].append(bc)
+        c_pos[bt] = bc
+        uncl.remove(bc)
+
+    fw_pave = _post_bagua_fw_fast(fm, sup_res=set(), prefer_high_exp=True, fresh_base=7.5)
+    fw_camp = _post_bagua_fw_fast(fm, sup_res=sup_res, prefer_high_exp=True, fresh_base=7.5)
+
+    pave_q: deque[int] = deque(pave_seq)
+    detonated = False
+    detonate_q: deque[int] = deque()
+    cached: dict[int, tuple[int, list[tuple[int, int, bool]]]] = {}
+
+    def _build_detonate_order() -> list[int]:
+        """Order super-targets for zero-waste WM detonation (Scroll Bosses FIRST so Scrolls replenish!)."""
+        order: list[int] = []
+        if sup_wt is not None and sup_wt not in sim.occ:
+            order.append(sup_wt)
+        if wm_wt not in sim.occ:
+            order.append(wm_wt)
+        # Put Lv6 Scroll Bosses FIRST (each gives +1,400 EXP AND +1 Flying Raijin Scroll!),
+        # then 0-AP Trainings (+728 EXP!), then Lv5 Bosses (+700 EXP!)
+        supers_rem = [u for u in cluster_supers if u not in sim.occ]
+        supers_rem.sort(key=lambda u: (
+            0 if u in fm.tile_scroll_boss else (1 if fm.tile_type[u] == 901 else 2),
+            -fm.tile_exp[u],
+            mm.bfs_dist(wm_wt, use_tp=False).get(u, 999),
+        ))
+        order.extend(supers_rem)
+        return order
+
+    while sim.day <= cutoff_day:
+        for _round in range(5):
+            prog = False
+
+            # --- Phase 1: Carrier Paves Anchors ---
+            if not detonated:
+                while pave_q and pave_q[0] in sim.occ:
+                    pave_q.popleft()
+                    cached.pop(carrier, None)
+                if not pave_q:
+                    detonated = True
+                    detonate_q = deque(_build_detonate_order())
+                    cached.pop(carrier, None)
+                else:
+                    for _b in range(20):
+                        while pave_q and pave_q[0] in sim.occ:
+                            pave_q.popleft()
+                            cached.pop(carrier, None)
+                        if not pave_q:
+                            detonated = True
+                            detonate_q = deque(_build_detonate_order())
+                            cached.pop(carrier, None)
+                            prog = True
+                            break
+                        goal = pave_q[0]
+                        cur = sim.team_pos(carrier)
+                        cp = cached.get(carrier)
+                        if cp is not None and cp[0] == goal and cp[1] and any(a == cur for a, _, _ in cp[1]):
+                            steps = cp[1]
+                        else:
+                            _, steps = _fast_dijkstra_goals(
+                                fm, sim.occ, cur, {goal},
+                                avoid=pave_avoid, fresh_weight=fw_pave, occ_step_cost=9.5, allow_portals=True,
+                            )
+                            cached[carrier] = (goal, steps)
+                        if not steps:
+                            pave_q.popleft()
+                            continue
+                        ok, ex = _fast_step_along(sim, carrier, steps, allow_mid_camp=True, camp_deadline=fm.s2_end)
+                        if not ok:
+                            break
+                        prog = True
+                        if ex or goal in sim.occ:
+                            cached.pop(carrier, None)
+                        if goal in sim.occ:
+                            pave_q.popleft()
+
+            # --- Phase 2: ZERO-WASTE DETONATION (Pure OTM / Flying Raijin onto exposed supers!) ---
+            if detonated and detonate_q:
+                for _b in range(20):
+                    while detonate_q and detonate_q[0] in sim.occ:
+                        detonate_q.popleft()
+                    if not detonate_q:
+                        break
+                    goal = detonate_q[0]
+                    # Check if goal is directly adjacent to `sim.occ` (it WILL be after Phase 1!)
+                    # Use Flying Raijin scroll if legal and OTM >= 48f (saves food & OTM, and Lv6 Bosses refund +1 Scroll!)
+                    mv_c, _ = sim.occ_move_cost(sim.team_pos(carrier), goal)
+                    used_fly = False
+                    if sim.scrolls > 0 and goal in sim.flying_targets(carrier):
+                        # Spend scroll if OTM saved >= 40f (or >= 24f on a Scroll Boss that refunds +1 scroll!)
+                        base_mv = fm.mv_unocc_post if sim.has_bagua else fm.mv_unocc_pre
+                        otm_saved = mv_c - base_mv if mv_c < 10**8 else 999
+                        if otm_saved >= (24 if goal in fm.tile_scroll_boss else 48):
+                            if sim.move_and_resolve(carrier, goal, fly=True):
+                                detonate_q.popleft()
+                                prog = True
+                                used_fly = True
+                                continue
+                    if used_fly:
+                        continue
+                    # Otherwise pure occupied-territory walk straight onto `goal` (0 WM charges wasted!)
+                    if mv_c < 10**8 and sim.can_afford_now(carrier, goal):
+                        if sim.move_and_resolve(carrier, goal):
+                            detonate_q.popleft()
+                            prog = True
+                            continue
+                        break
+                    elif mv_c >= 10**8:
+                        # Fallback: if a neighbor wasn't connected on the same component, bridge cleanly
+                        av_d = other_avoid | (turbo_set - {goal} - sim.occ)
+                        _, steps = _fast_dijkstra_goals(
+                            fm, sim.occ, sim.team_pos(carrier), {goal},
+                            avoid=av_d, fresh_weight=fw_pave, occ_step_cost=8.0, allow_portals=True,
+                        )
+                        if not steps:
+                            detonate_q.popleft()
+                            continue
+                        ok, _ = _fast_step_along(sim, carrier, steps, allow_mid_camp=False)
+                        if not ok:
+                            break
+                        prog = True
+                        if goal in sim.occ:
+                            detonate_q.popleft()
+                    else:
+                        # Wait for food/AP rollover!
+                        break
+
+            # --- Camp Teams (plus Carrier after Detonation finishes!) sweep all remaining Camps! ---
+            camp_runners = list(camp_teams) + ([carrier] if (detonated and not detonate_q) else [])
+            for tid in camp_runners:
+                while c_queues[tid] and c_queues[tid][0] in sim.occ:
+                    c_queues[tid].popleft()
+                    cached.pop(tid, None)
+                if not c_queues[tid]:
+                    donors = [t for t in tids if len(c_queues[t]) >= 2]
+                    if donors:
+                        dt = mm.bfs_dist(sim.team_pos(tid), use_tp=True)
+                        best_s = min(
+                            ((dt.get(c_queues[dn][i], 999), dn, c_queues[dn][i])
+                             for dn in donors for i in range(1, len(c_queues[dn]))),
+                            default=None,
+                        )
+                        if best_s is not None:
+                            _, dn, cid_s = best_s
+                            c_queues[dn].remove(cid_s)
+                            c_queues[tid].append(cid_s)
+                            cached.pop(tid, None)
+                for _b in range(16):
+                    while c_queues[tid] and c_queues[tid][0] in sim.occ:
+                        c_queues[tid].popleft()
+                        cached.pop(tid, None)
+                    if not c_queues[tid]:
+                        break
+                    goal = c_queues[tid][0]
+                    cur = sim.team_pos(tid)
+                    cp = cached.get(tid)
+                    if cp is not None and cp[0] == goal and cp[1] and any(a == cur for a, _, _ in cp[1]):
+                        steps = cp[1]
+                    else:
+                        av_c = other_avoid | (turbo_set - sim.occ)
+                        _, steps = _fast_dijkstra_goals(
+                            fm, sim.occ, cur, {goal},
+                            avoid=av_c, fresh_weight=fw_camp, occ_step_cost=9.5, allow_portals=True,
+                        )
+                        cached[tid] = (goal, steps)
+                    if not steps:
+                        break
+                    ok, ex = _fast_step_along(sim, tid, steps, allow_mid_camp=True, camp_deadline=fm.s2_end)
+                    if not ok:
+                        break
+                    prog = True
+                    if ex or goal in sim.occ:
+                        cached.pop(tid, None)
+                    if goal in sim.occ:
+                        c_queues[tid].popleft()
+            if not prog:
+                break
+
+        # Spend remaining daily food on high-EXP tiles until Lv190 (ONLY once carrier isn't saving food for a 200f Boss!)
+        if sim.level < fm.max_daily_food_level and (detonated and not detonate_q):
+            _lv1_high_exp_fill_fast(fm, sim, avoid_cur=other_avoid | (turbo_set - sim.occ), sup_res=sup_res)
+
+        sim.end_day()
+
+    return sim, other_avoid
+
+
+def _run_lv1_early_super_rush_fast(
+    fm: FastMap,
+    *,
+    name: str,
+    family: str,
+    cutoff_day: int,
+    swift_plan: str,
+    stack_supply: bool,
+    take_tr0_early: bool,
+) -> tuple[str, str, FastOpeningSim] | None:
+    """LV1 BREAKTHROUGH ENGINE: Concurrent Early Bagua + Pave-Then-Detonate Super-Cluster Turbo!
+
+    100% map-agnostic:
+      1. Day 1-4: T0 takes Swift tower -> nearest portal -> spawns T1 on Day 4!
+      2. Day 4-10: Island team grabs nearest Camp + Lv3 Badge Bosses (+900 EXP -> Lv45/Lv60!);
+         Mainland team grabs nearest Camp + (optional nearest 901 Training +520 EXP!) + mainland badges!
+      3. As soon as T2 unlocks at Lv60 (~Day 8-10!), T2 immediately becomes the dedicated
+         Pave-Then-Detonate Super-Cluster Carrier (exposing all northern Lv6/Lv5 Bosses + Trainings
+         and detonating them with FULL War Merit + optional Supply on Days 12-16 -> Lv100 by D12-13,
+         Lv140 by D14-16, Lv190 by D17-20 -> `rollover_food >= 146,500-147,500+`!!),
+         WHILE T0 & T1 finish Bagua (~D14-16) and sweep ALL 14-15 Camps by Day 24!
+    """
+    mm = fm.mm
+    unlocks = _team_unlock_exp(mm)
+    t1_req = unlocks[1][2] if len(unlocks) > 1 else 1900
+    t2_req = unlocks[2][2] if len(unlocks) > 2 else 5900
+
+    near_swifts = sorted(
+        [(fm.d_start.get(w, 999), w, cnt) for w, cnt in mm.swift_towers
+         if fm.comp_of[w] == fm.start_comp and fm.d_start.get(w, 999) <= 10]
+    )
+    if not near_swifts or not mm.wm_towers:
+        return None
+    if swift_plan == "sw0":
+        sw_seq = [near_swifts[0][1]]
+    elif swift_plan == "sw1" and len(near_swifts) >= 2:
+        sw_seq = [near_swifts[1][1]]
+    elif swift_plan == "both_sw10" and len(near_swifts) >= 2:
+        sw_seq = [near_swifts[1][1], near_swifts[0][1]]
+    else:
+        return None
+
+    non_badge_bosses = set(mm.bosses) - set(mm.badge_bosses)
+    supply_wt_set = {w for w, _ in mm.supply_towers}
+    wm_wt_set = {w for w, _ in mm.wm_towers}
+    sup_res = set(mm.supply_reserved_tiles) - set(mm.badges) - set(mm.camps)
+
+    # Identify mainland super-cluster & best WM tower
+    main_supers = [
+        u for u in (set(mm.trainings) | non_badge_bosses)
+        if fm.comp_of[u] == fm.start_comp
+    ]
+    main_wms = [(w, cnt) for w, cnt in mm.wm_towers if fm.comp_of[w] == fm.start_comp]
+    if not main_supers or not main_wms:
+        return None
+
+    wm_wt, wm_cnt = min(
+        main_wms,
+        key=lambda wc: (-wc[1], sum(sorted(mm.bfs_dist(wc[0], use_tp=False).get(u, 99) for u in main_supers)[:5])),
+    )
+    # Focus on the top 4 highest-EXP super-targets (e.g. 2 Lv6 Scroll Bosses + 2 Trainings = +4,256 EXP with WM!)
+    # so pre-Bagua food isn't starved before Bagua completes on Day 14-17!
+    dwm = mm.bfs_dist(wm_wt, use_tp=False)
+    cluster_supers = sorted(
+        [u for u in main_supers if dwm.get(u, 999) <= 38],
+        key=lambda u: (-fm.tile_exp[u], dwm.get(u, 999), u),
+    )[: max(1, min(4, wm_cnt - 1))]
+
+    # Nearest Training to start (for optional early +520 EXP burst on Day 7!)
+    start_trs = sorted([t for t in mm.trainings if fm.comp_of[t] == fm.start_comp], key=lambda u: fm.d_start.get(u, 999))
+    early_tr0 = start_trs[0] if (take_tr0_early and start_trs) else None
+    if early_tr0 is not None and early_tr0 in cluster_supers:
+        cluster_supers.remove(early_tr0)
+
+    sup_wt: int | None = None
+    if stack_supply and mm.supply_towers:
+        main_sups = [(w, cnt) for w, cnt in mm.supply_towers if fm.comp_of[w] == fm.start_comp]
+        if main_sups:
+            cand_s = min(main_sups, key=lambda wc: (dwm.get(wc[0], 999), -wc[1]))
+            if dwm.get(cand_s[0], 999) <= 18:
+                sup_wt = cand_s[0]
+
+    turbo_set = set(cluster_supers) | {wm_wt} | ({sup_wt} if sup_wt is not None else set())
+    early_m = {u for u in mm.merchants if fm.d_start.get(u, 999) <= 4}
+    base_avoid = (
+        (non_badge_bosses | set(mm.trainings) | wm_wt_set | supply_wt_set)
+        - ({early_tr0} if early_tr0 is not None else set())
+    )
+    pave_avoid = base_avoid | turbo_set | early_m
+
+    # Primary portal closest to last Swift tower
+    last_sw = sw_seq[-1]
+    d_lsw = mm.bfs_dist(last_sw, use_tp=False)
+    inter_start = [(a, b) if fm.comp_of[a] == fm.start_comp else (b, a) for a, b in mm.inter_portals]
+    primary_pa, primary_pb = min(inter_start, key=lambda ab: d_lsw.get(ab[0], 999))
+    rem_comp = fm.comp_of[primary_pb]
+
+    # Pre-Bagua fresh weight
+    lam = fm.marginal_ev
+    tt = fm.tile_type
+    pc = fm.post_cost
+    te = fm.tile_exp
+    pt = fm.pre_tax
+
+    def lv1_fw(v: int) -> float:
+        if v == fm.start_tile:
+            return 0.0
+        t = tt[v]
+        if t == 306:
+            return 0.25
+        if t == 302:
+            return 6.0
+        if t == 303:
+            return 20.0
+        if t == 305:
+            return 10.0
+        evl = max(0.0, pc[v] - te[v] / lam)
+        sp = 20.0 if v in sup_res else 0.0
+        return max(1.0, float(pt[v]) + 0.85 * evl + sp - 0.14 * te[v])
+
+    st = solve_fast_steiner(
+        mm, mm.badges, [],
+        avoid=pave_avoid, weight_tag=f"lv1_esr_{int(take_tr0_early)}",
+        node_weight_fn=lv1_fw, allow_portals=True, corridor_slack=3,
+    )
+    tree_nodes = st["tree_nodes"] if st is not None else set()
+
+    def guided_fw(v: int) -> float:
+        return lv1_fw(v) * (0.58 if v in tree_nodes else 1.0)
+
+    # Island sequence: near camp + Lv3 bosses FIRST!
+    d_pb = mm.bfs_dist(primary_pb, use_tp=False)
+    rem_badges_island = [b for b in mm.badges if fm.comp_of[b] == rem_comp]
+    rem_badges_main = [b for b in mm.badges if fm.comp_of[b] == fm.start_comp]
+    isl_camps = sorted([c for c in mm.camps if fm.comp_of[c] == rem_comp], key=lambda c: d_pb.get(c, 999))
+    island_seq: list[int] = []
+    if isl_camps and d_pb.get(isl_camps[0], 999) <= 12:
+        island_seq.append(isl_camps[0])
+    cur_i = island_seq[-1] if island_seq else primary_pb
+    left_ib = list(rem_badges_island)
+    while left_ib:
+        d_ci = mm.bfs_dist(cur_i, use_tp=False)
+        nxt = min(left_ib, key=lambda b: (0 if b in mm.badge_bosses else 1, d_ci.get(b, 999), b))
+        island_seq.append(nxt)
+        cur_i = nxt
+        left_ib.remove(nxt)
+
+    sim = FastOpeningSim(fm)
+    t_queues: dict[int, deque[int]] = {0: deque(sw_seq + [primary_pa] + island_seq)}
+    t1_assigned = False
+    t2_assigned = False
+    t2_detonating = False
+    t2_detonate_q: deque[int] = deque()
+    t2_done_turbo = False
+    p_cache: dict[int, tuple[int, list[tuple[int, int, bool]]]] = {}
+
+    # Anchors for cluster_supers + sup_wt + wm_wt
+    anchors: dict[int, int] = {}
+    for u in list(cluster_supers) + [wm_wt] + ([sup_wt] if sup_wt is not None else []):
+        nbs = [nb for nb in fm.adj[u] if nb not in pave_avoid]
+        if nbs:
+            anchors[u] = min(nbs, key=lambda nb: (dwm.get(nb, 999), fm.post_cost[nb], nb))
+
+    def _assign_team(new_tid: int) -> None:
+        nonlocal t2_detonating, t2_detonate_q
+        occ = sim.occ
+        pos = sim.team_pos(new_tid)
+        if new_tid == 1:
+            # T1 spawns on mainland before portal -> grabs near camp + (optional early_tr0) + mainland badges!
+            dpos = mm.bfs_dist(pos, use_tp=False)
+            seq: list[int] = []
+            near_mc = sorted([c for c in mm.camps if fm.comp_of[c] == fm.start_comp and c not in occ], key=lambda c: dpos.get(c, 999))
+            if near_mc and dpos.get(near_mc[0], 999) <= 18:
+                seq.append(near_mc[0])
+            if early_tr0 is not None and early_tr0 not in occ:
+                seq.append(early_tr0)
+            cur = seq[-1] if seq else pos
+            left_mb = [b for b in rem_badges_main if b not in occ]
+            while left_mb:
+                dc = mm.bfs_dist(cur, use_tp=False)
+                nxt = min(left_mb, key=lambda b: (dc.get(b, 999), b))
+                seq.append(nxt)
+                cur = nxt
+                left_mb.remove(nxt)
+            t_queues[1] = deque(seq)
+        elif new_tid == 2:
+            # T2 spawns on mainland at Lv60 (~Day 8-9!) -> IMMEDIATELY becomes the Super-Cluster Pave-Then-Detonate Carrier!
+            # Order: pave anchors of all `cluster_supers` (farthest from wm_wt first!) -> anchor(sup_wt) -> anchor(wm_wt)!
+            pave_seq: list[int] = []
+            rem_sp = [u for u in cluster_supers if u in anchors and u not in occ]
+            cur_p = pos
+            while rem_sp:
+                dc = mm.bfs_dist(cur_p, use_tp=False)
+                nxt = min(rem_sp, key=lambda u: (dc.get(anchors[u], 999) - 0.35 * dwm.get(anchors[u], 0), u))
+                pave_seq.append(anchors[nxt])
+                cur_p = anchors[nxt]
+                rem_sp.remove(nxt)
+            if sup_wt is not None and sup_wt in anchors and sup_wt not in occ:
+                pave_seq.append(anchors[sup_wt])
+            if wm_wt in anchors and wm_wt not in occ:
+                pave_seq.append(anchors[wm_wt])
+            t_queues[2] = deque(pave_seq)
+
+    def _step_sp(tid: int, target: int, *, is_tp: bool = False, portal_a: int | None = None) -> bool:
+        n_t = len(sim.unlocked_ids())
+        if is_tp and portal_a is not None:
+            if n_t == 1 and sim.exp < t1_req <= sim.exp + sum(sim.weekly_pool):
+                _claim_weekly_to_thresh_fast(sim, target_exp=t1_req, anchor_tid=tid)
+            return sim.fixed_teleport(tid, portal_a)
+        if n_t == 2 and sim.exp < t2_req and sim.exp + sum(sim.weekly_pool) >= t2_req:
+            anchor = _pick_t2_anchor_fast(fm, sim, mode="mainland", fallback=tid)
+            _claim_weekly_to_thresh_fast(sim, target_exp=t2_req, anchor_tid=anchor)
+        if not sim.can_afford_now(tid, target):
+            return False
+        return sim.move_and_resolve(tid, target)
+
+    # Run Days 1..cutoff_day! (Seamless transition through Bagua + Super-Cluster Detonation + All 15 Camps!)
+    camp_assigned_post = False
+    while sim.day <= cutoff_day:
+        if sim.weekly_pool:
+            n_t = len(sim.unlocked_ids())
+            next_thr = t1_req if n_t == 1 else (t2_req if n_t == 2 else 10**9)
+            while sim.weekly_pool:
+                sm = min(sim.weekly_pool)
+                if sim.exp + sm < next_thr:
+                    sim.claim_weekly_item(sm)
+                else:
+                    break
+
+        for _round in range(5):
+            if 1 in sim.unlocked_ids() and not t1_assigned:
+                t1_assigned = True
+                _assign_team(1)
+                p_cache.clear()
+            if 2 in sim.unlocked_ids() and not t2_assigned:
+                t2_assigned = True
+                _assign_team(2)
+                p_cache.clear()
+
+            # Once Bagua completes, assign all remaining camps to T0, T1 (and T2 once turbo finishes!)
+            if sim.has_bagua and not camp_assigned_post:
+                camp_assigned_post = True
+                rem_c = sorted(c for c in mm.camps if c not in sim.occ)
+                workers = [t for t in sim.unlocked_ids() if t != 2 or t2_done_turbo]
+                c_pos = {t: sim.team_pos(t) for t in workers}
+                for t in workers:
+                    t_queues[t] = deque()
+                while rem_c:
+                    best_c = min(
+                        ((mm.bfs_dist(c_pos[t], use_tp=True).get(c, 999) + 4 * len(t_queues[t]), t, c)
+                         for c in rem_c for t in workers),
+                        key=lambda x: x[0],
+                    )
+                    _, bt, bc = best_c
+                    t_queues[bt].append(bc)
+                    c_pos[bt] = bc
+                    rem_c.remove(bc)
+                p_cache.clear()
+
+            any_prog = False
+
+            # PRIORITY 1: T2 Detonation (once T2 finishes paving super anchors!)
+            if t2_assigned and not t2_done_turbo:
+                while t_queues[2] and t_queues[2][0] in sim.occ:
+                    t_queues[2].popleft()
+                    p_cache.pop(2, None)
+                if not t_queues[2] and not t2_detonating:
+                    t2_detonating = True
+                    order: list[int] = []
+                    if sup_wt is not None and sup_wt not in sim.occ:
+                        order.append(sup_wt)
+                    if wm_wt not in sim.occ:
+                        order.append(wm_wt)
+                    s_rem = sorted(
+                        [u for u in cluster_supers if u not in sim.occ],
+                        key=lambda u: (0 if u in fm.tile_scroll_boss else (1 if fm.tile_type[u] == 901 else 2), -fm.tile_exp[u], dwm.get(u, 999)),
+                    )
+                    order.extend(s_rem)
+                    t2_detonate_q = deque(order)
+
+                if t2_detonating:
+                    for _b in range(20):
+                        while t2_detonate_q and t2_detonate_q[0] in sim.occ:
+                            t2_detonate_q.popleft()
+                        if not t2_detonate_q:
+                            t2_done_turbo = True
+                            any_prog = True
+                            break
+                        goal = t2_detonate_q[0]
+                        mv_c, _ = sim.occ_move_cost(sim.team_pos(2), goal)
+                        if sim.scrolls > 0 and goal in sim.flying_targets(2):
+                            base_mv = fm.mv_unocc_post if sim.has_bagua else fm.mv_unocc_pre
+                            otm_sv = mv_c - base_mv if mv_c < 10**8 else 999
+                            if otm_sv >= (24 if goal in fm.tile_scroll_boss else 48):
+                                if sim.move_and_resolve(2, goal, fly=True):
+                                    t2_detonate_q.popleft()
+                                    any_prog = True
+                                    continue
+                        if mv_c < 10**8 and sim.can_afford_now(2, goal):
+                            if sim.move_and_resolve(2, goal):
+                                t2_detonate_q.popleft()
+                                any_prog = True
+                                continue
+                            break
+                        elif mv_c >= 10**8:
+                            av_d = (base_avoid - turbo_set) | (turbo_set - {goal} - sim.occ)
+                            _, stp = _fast_dijkstra_goals(
+                                fm, sim.occ, sim.team_pos(2), {goal},
+                                avoid=av_d, fresh_weight=guided_fw, occ_step_cost=8.0, allow_portals=True,
+                            )
+                            if not stp:
+                                t2_detonate_q.popleft()
+                                continue
+                            ok, _ = _fast_step_along(sim, 2, stp, allow_mid_camp=False)
+                            if not ok:
+                                break
+                            any_prog = True
+                            if goal in sim.occ:
+                                t2_detonate_q.popleft()
+                        else:
+                            break
+
+            # PRIORITY 2: Active teams advance their queues.
+            # Before Bagua, let T0 & T1 (Bagua teams!) eat daily food FIRST so Bagua completes by D14-D17,
+            # while T2 uses surplus food (and bursts immediately once Bagua activates or while detonating!)
+            tids_now = list(sim.unlocked_ids())
+            if sim.has_bagua:
+                run_order = ([2] if (2 in tids_now and not t2_detonating) else []) + [t for t in tids_now if t != 2] + ([2] if (2 in tids_now and t2_done_turbo) else [])
+            else:
+                run_order = [t for t in tids_now if t != 2] + ([2] if (2 in tids_now and not t2_detonating) else [])
+            fw_now = _post_bagua_fw_fast(fm, sup_res=sup_res, prefer_high_exp=True, fresh_base=7.5) if sim.has_bagua else guided_fw
+            av_now = (base_avoid | (turbo_set - sim.occ)) if sim.has_bagua else pave_avoid
+
+            for tid in run_order:
+                # Work-stealing post-Bagua!
+                if sim.has_bagua and not t_queues.get(tid):
+                    donors = [t for t in tids_now if len(t_queues.get(t, ())) >= 2 and (t != 2 or t2_done_turbo)]
+                    if donors:
+                        dt = mm.bfs_dist(sim.team_pos(tid), use_tp=True)
+                        bs = min(
+                            ((dt.get(t_queues[dn][i], 999), dn, t_queues[dn][i])
+                             for dn in donors for i in range(1, len(t_queues[dn]))),
+                            default=None,
+                        )
+                        if bs is not None:
+                            _, dn, cid_s = bs
+                            t_queues[dn].remove(cid_s)
+                            t_queues.setdefault(tid, deque()).append(cid_s)
+                            p_cache.pop(tid, None)
+
+                for _b in range(20):
+                    if (1 in sim.unlocked_ids() and not t1_assigned) or (2 in sim.unlocked_ids() and not t2_assigned):
+                        any_prog = True
+                        break
+                    q_t = t_queues.get(tid)
+                    if not q_t:
+                        break
+                    while q_t and q_t[0] in sim.occ:
+                        q_t.popleft()
+                        p_cache.pop(tid, None)
+                    if not q_t:
+                        break
+                    goal = q_t[0]
+                    cur = sim.team_pos(tid)
+                    if goal == primary_pa and cur == primary_pa:
+                        if _step_sp(tid, primary_pb, is_tp=True, portal_a=primary_pa):
+                            q_t.popleft()
+                            p_cache.pop(tid, None)
+                            any_prog = True
+                            continue
+                        break
+                    cp = p_cache.get(tid)
+                    if cp is not None and cp[0] == goal and cp[1] and any(a == cur for a, _, _ in cp[1]):
+                        steps = cp[1]
+                    else:
+                        _, steps = _fast_dijkstra_goals(
+                            fm, sim.occ, cur, {goal},
+                            avoid=av_now, fresh_weight=fw_now, occ_step_cost=9.5,
+                            allow_portals=(goal != primary_pa),
+                        )
+                        p_cache[tid] = (goal, steps)
+                    if not steps:
+                        q_t.popleft()
+                        continue
+                    idx_s = 0
+                    for si, (a_s, _, _) in enumerate(steps):
+                        if a_s == cur:
+                            idx_s = si
+                            break
+                    while idx_s < len(steps) and not steps[idx_s][2] and steps[idx_s][1] in sim.occ:
+                        idx_s += 1
+                    if idx_s >= len(steps):
+                        q_t.popleft()
+                        p_cache.pop(tid, None)
+                        any_prog = True
+                        continue
+                    a, b, is_tp = steps[idx_s]
+                    if is_tp:
+                        ok = _step_sp(tid, b, is_tp=True, portal_a=a)
+                    elif b == primary_pa and tt[b] == 305:
+                        ok = _step_sp(tid, primary_pb, is_tp=True, portal_a=primary_pa)
+                        if ok:
+                            q_t.popleft()
+                            p_cache.pop(tid, None)
+                    elif idx_s + 1 < len(steps) and steps[idx_s + 1][2] and steps[idx_s + 1][0] == b:
+                        ok = _step_sp(tid, steps[idx_s + 1][1], is_tp=True, portal_a=b)
+                    else:
+                        grabbed_c = False
+                        for nb in fm.adj[cur]:
+                            if nb in sim.occ or nb == b or nb in av_now:
+                                continue
+                            if nb in fm.camp_set and sim.day <= fm.s2_end and sim.can_afford_now(tid, nb):
+                                if _step_sp(tid, nb):
+                                    grabbed_c = True
+                                    p_cache.pop(tid, None)
+                                    break
+                        ok = True if grabbed_c else _step_sp(tid, b)
+                    if not ok:
+                        break
+                    any_prog = True
+                    if goal in sim.occ and q_t and q_t[0] == goal:
+                        q_t.popleft()
+                        p_cache.pop(tid, None)
+            if not any_prog:
+                break
+
+        # Spend spare food on high-EXP tiles once Bagua & Turbo Detonation are done and level < 190
+        if sim.has_bagua and t2_done_turbo and sim.level < fm.max_daily_food_level:
+            _lv1_high_exp_fill_fast(fm, sim, avoid_cur=(base_avoid | (turbo_set - sim.occ)), sup_res=sup_res)
+
+        if sim.weekly_pool and len(sim.unlocked_ids()) == 2:
+            if sim.exp < t2_req <= sim.exp + sum(sim.weekly_pool):
+                anchor = _pick_t2_anchor_fast(fm, sim, mode="mainland", fallback=sim.current_team_id)
+                sim.select_team(anchor)
+        sim.end_day()
+
+    if not sim.has_bagua:
+        return None
+    return name, family, sim
+
+
 def _run_lv1_single_fast(
     fm: FastMap,
     *,
@@ -3462,8 +4321,9 @@ def _run_lv1_single_fast(
     early_wm_tr: bool,
     boss_first_island: bool,
     second_wing_t1: bool = False,
+    post_bagua_turbo: str = "none",  # "none" | "wm_only" | "wm_plus_sup"
     s1_priority_w: float = 3.5,
-) -> tuple[str, str, FastOpeningSim] | None:
+) -> tuple[str, str, FastOpeningSim, FastOpeningSim, set[int], set[int]] | None:
     mm = fm.mm
     unlocks = _team_unlock_exp(mm)
     t1_req = unlocks[1][2] if len(unlocks) > 1 else 1900
@@ -3566,7 +4426,7 @@ def _run_lv1_single_fast(
     tree_nodes = st["tree_nodes"] if st is not None else set()
 
     def guided_fw(v: int) -> float:
-        return lv1_fw(v) * (0.78 if v in tree_nodes else 1.0)
+        return lv1_fw(v) * (0.55 if v in tree_nodes else 1.0)
 
     rem_badges_island = [b for b in mm.badges if fm.comp_of[b] == rem_comp]
     rem_badges_main = [b for b in mm.badges if fm.comp_of[b] == fm.start_comp]
@@ -3731,10 +4591,11 @@ def _run_lv1_single_fast(
                 _claim_weekly_to_thresh_fast(sim, target_exp=t1_req, anchor_tid=tid)
         return ok
 
-    # Pre-Bagua Loop (Days 1..18)
+    # Pre-Bagua Loop (Days 1..18) with path caching & burst-per-team execution (eliminates leapfrogging!)
     max_pre_d = min(cutoff_day - 2, 18)
+    lv1_path_cache: dict[int, tuple[int, list[tuple[int, int, bool]]]] = {}
+
     while sim.day <= max_pre_d and not sim.has_bagua:
-        # Claim weekly items that stay below next unlock threshold so patrol upgrades immediately!
         if sim.weekly_pool:
             n_t = len(sim.unlocked_ids())
             next_thr = t1_req if n_t == 1 else (t2_req if n_t == 2 else 10**9)
@@ -3745,15 +4606,17 @@ def _run_lv1_single_fast(
                 else:
                     break
 
-        for _tick in range(140):
+        for _round in range(4):
             if sim.has_bagua:
                 break
             if 1 in sim.unlocked_ids() and not t1_assigned:
                 t1_assigned = True
                 _assign_new_team(1)
+                lv1_path_cache.clear()
             if 2 in sim.unlocked_ids() and not t2_assigned:
                 t2_assigned = True
                 _assign_new_team(2)
+                lv1_path_cache.clear()
 
             occ = sim.occ
             tids = sim.unlocked_ids()
@@ -3762,6 +4625,7 @@ def _run_lv1_single_fast(
                     t_queues[tid] = deque()
                 while t_queues[tid] and t_queues[tid][0] in occ:
                     t_queues[tid].popleft()
+                    lv1_path_cache.pop(tid, None)
 
             uncl_b = [b for b in mm.badges if b not in occ]
             if not uncl_b:
@@ -3771,6 +4635,7 @@ def _run_lv1_single_fast(
                     busy = max(tids, key=lambda t: len(t_queues[t]))
                     if len(t_queues[busy]) >= 2:
                         t_queues[tid].append(t_queues[busy].pop())
+                        lv1_path_cache.pop(tid, None)
 
             active = [
                 t for t in tids
@@ -3785,74 +4650,91 @@ def _run_lv1_single_fast(
                 return (turbo, -len(t_queues[t]), -sim.team_ap_avail(t), t)
 
             active.sort(key=_pk)
-            progressed = False
+            any_prog = False
             for tid in active:
-                if sim.has_bagua:
-                    break
-                goal = t_queues[tid][0]
-                cur = sim.team_pos(tid)
-                if goal == primary_pa:
-                    if cur == primary_pa:
+                for _burst in range(25):
+                    if sim.has_bagua:
+                        break
+                    # Break immediately if a brand-new team just unlocked so it can join THIS day!
+                    if (1 in sim.unlocked_ids() and not t1_assigned) or (2 in sim.unlocked_ids() and not t2_assigned):
+                        any_prog = True
+                        break
+                    while t_queues[tid] and t_queues[tid][0] in sim.occ:
+                        t_queues[tid].popleft()
+                        lv1_path_cache.pop(tid, None)
+                    if not t_queues[tid]:
+                        break
+                    goal = t_queues[tid][0]
+                    cur = sim.team_pos(tid)
+                    if goal == primary_pa and cur == primary_pa:
                         if _step_spawn(tid, primary_pb, is_tp=True, portal_a=primary_pa):
                             t_queues[tid].popleft()
-                            progressed = True
-                            break
-                        continue
-                    _, steps = _fast_dijkstra_goals(
-                        fm, occ, cur, {primary_pa},
-                        avoid=pre_avoid, fresh_weight=guided_fw, occ_step_cost=10.5, allow_portals=False,
-                    )
-                else:
-                    _, steps = _fast_dijkstra_goals(
-                        fm, occ, cur, {goal},
-                        avoid=pre_avoid, fresh_weight=guided_fw, occ_step_cost=10.5, allow_portals=True,
-                    )
-                if not steps:
-                    continue
-
-                idx_s = 0
-                while idx_s < len(steps) and not steps[idx_s][2] and steps[idx_s][1] in occ:
-                    idx_s += 1
-                if idx_s >= len(steps):
-                    t_queues[tid].popleft()
-                    progressed = True
-                    break
-
-                a, b, is_tp = steps[idx_s]
-                if is_tp:
-                    ok = _step_spawn(tid, b, is_tp=True, portal_a=a)
-                elif b == primary_pa and tt[b] == 305:
-                    ok = _step_spawn(tid, primary_pb, is_tp=True, portal_a=primary_pa)
-                    if ok:
-                        t_queues[tid].popleft()
-                elif idx_s + 1 < len(steps) and steps[idx_s + 1][2] and steps[idx_s + 1][0] == b:
-                    ok = _step_spawn(tid, steps[idx_s + 1][1], is_tp=True, portal_a=b)
-                else:
-                    # Opportunistically grab adjacent Stage-1 camp (0 AP, +1 AP, +300f) OR adjacent Merchant (50f, +30 EXP)!
-                    grabbed_side = False
-                    for nb in fm.adj[cur]:
-                        if nb in occ or nb == b or nb in pre_avoid:
+                            lv1_path_cache.pop(tid, None)
+                            any_prog = True
                             continue
-                        if nb in fm.camp_set and sim.day <= fm.s1_end and sim.can_afford_now(tid, nb):
-                            if _step_spawn(tid, nb):
-                                grabbed_side = True
-                                break
-                    if grabbed_side:
-                        ok = True
+                        break
+
+                    cp = lv1_path_cache.get(tid)
+                    if cp is not None and cp[0] == goal and cp[1] and any(a == cur for a, _, _ in cp[1]):
+                        steps = cp[1]
                     else:
-                        ok = _step_spawn(tid, b)
-                if ok:
-                    progressed = True
+                        _, steps = _fast_dijkstra_goals(
+                            fm, sim.occ, cur, {goal},
+                            avoid=pre_avoid, fresh_weight=guided_fw, occ_step_cost=10.5,
+                            allow_portals=(goal != primary_pa),
+                        )
+                        lv1_path_cache[tid] = (goal, steps)
+                    if not steps:
+                        break
+
+                    # Find starting index in cached path
+                    idx_s = 0
+                    for si, (a_s, _, _) in enumerate(steps):
+                        if a_s == cur:
+                            idx_s = si
+                            break
+                    while idx_s < len(steps) and not steps[idx_s][2] and steps[idx_s][1] in sim.occ:
+                        idx_s += 1
+                    if idx_s >= len(steps):
+                        t_queues[tid].popleft()
+                        lv1_path_cache.pop(tid, None)
+                        any_prog = True
+                        continue
+
+                    a, b, is_tp = steps[idx_s]
+                    if is_tp:
+                        ok = _step_spawn(tid, b, is_tp=True, portal_a=a)
+                    elif b == primary_pa and tt[b] == 305:
+                        ok = _step_spawn(tid, primary_pb, is_tp=True, portal_a=primary_pa)
+                        if ok:
+                            t_queues[tid].popleft()
+                            lv1_path_cache.pop(tid, None)
+                    elif idx_s + 1 < len(steps) and steps[idx_s + 1][2] and steps[idx_s + 1][0] == b:
+                        ok = _step_spawn(tid, steps[idx_s + 1][1], is_tp=True, portal_a=b)
+                    else:
+                        grabbed_side = False
+                        for nb in fm.adj[cur]:
+                            if nb in sim.occ or nb == b or nb in pre_avoid:
+                                continue
+                            if nb in fm.camp_set and sim.day <= fm.s1_end and sim.can_afford_now(tid, nb):
+                                if _step_spawn(tid, nb):
+                                    grabbed_side = True
+                                    lv1_path_cache.pop(tid, None)
+                                    break
+                        ok = True if grabbed_side else _step_spawn(tid, b)
+
+                    if not ok:
+                        break
+                    any_prog = True
                     if goal in sim.occ and t_queues[tid] and t_queues[tid][0] == goal:
                         t_queues[tid].popleft()
-                    break
-            if not progressed:
+                        lv1_path_cache.pop(tid, None)
+            if not any_prog:
                 break
 
         if sim.has_bagua:
             break
 
-        # Before END_DAY: select strategic anchor if weekly claim triggers T2!
         if sim.weekly_pool and len(sim.unlocked_ids()) == 2:
             if sim.exp < t2_req <= sim.exp + sum(sim.weekly_pool):
                 anchor = _pick_t2_anchor_fast(fm, sim, mode=t2_anchor_mode, fallback=sim.current_team_id)
@@ -3862,8 +4744,6 @@ def _run_lv1_single_fast(
     if not sim.has_bagua:
         return None
 
-    # After Bagua: if any chosen early Training wasn't captured yet and is reachable within <= 14 steps,
-    # grab it right after Bagua (40f, 0 AP, +520 EXP!) before/during the camp sprint!
     post_avoid = (
         non_badge_bosses
         | (set(mm.trainings) - (sim.occ & set(mm.trainings)))
@@ -3898,6 +4778,17 @@ def _run_lv1_single_fast(
         | supply_wt_set
     )
 
+    if post_bagua_turbo != "none":
+        fin, pav = _run_lv1_pave_and_detonate_turbo(
+            fm, sim,
+            cutoff_day=cutoff_day,
+            stack_supply=(post_bagua_turbo == "wm_plus_sup"),
+            sup_res=sup_res,
+            avoid_base=post_avoid,
+        )
+        return name, family, fin, sim, pav, sup_res
+
+    # Return `(name, family, quick_fin, post_bagua_sim, post_avoid, sup_res)` so Stage-1 uses fast 0-ILS and Stage-2 runs deep ILS!
     fin = _optimize_post_bagua_camps_ils(
         fm, sim,
         cutoff_day=cutoff_day,
@@ -3907,9 +4798,9 @@ def _run_lv1_single_fast(
         otm_mult=1.15,
         prefer_high_exp=True,
         fill_to_lv190=True,
-        ils_iters=30,
+        ils_iters=0,
     )
-    return name, family, fin
+    return name, family, fin, sim, post_avoid, sup_res
 
 
 def generate_lv1_openings(
@@ -3982,28 +4873,111 @@ def generate_lv1_openings(
                             early_tr_count=1, early_wm_tr=True, boss_first_island=bf,
                         ))
 
-    fast_pool: list[tuple[float, str, str, FastOpeningSim]] = []
+    # Family 4: Post-Bagua Buffed Boss + Training Turbo (Lv1 Rollover Food Breakthrough!)
+    # Keeps pre-Bagua tight (<=145 occ, Bagua D14-D16) then stacks WM (+Supply) on mainland
+    # Lv6/Lv5 Bosses + 901 Trainings on Days 15-22 -> ZERO forgone WM, Lv190 by D20-D23 -> RollProj 146,300-147,300+!
+    if include_early_wm:
+        for turbo_m in ("wm_plus_sup", "wm_only"):
+            for sw_p in ("sw0", "sw1", "both_sw01", "both_sw10"):
+                for t1_m in ("post_portal", "pre_portal", "immediate"):
+                    if sw_p.startswith("both_") and t1_m != "immediate":
+                        continue
+                    for bf in (True, False):
+                        configs.append(dict(
+                            name=f"lv1_turbo_{turbo_m}_{sw_p}_{t1_m}_{'bf' if bf else 'std'}",
+                            family="lv1_buffed_boss_tr_turbo",
+                            swift_plan=sw_p, t1_spawn_mode=t1_m, t2_anchor_mode="mainland",
+                            early_tr_count=0, early_wm_tr=False, boss_first_island=bf,
+                            post_bagua_turbo=turbo_m,
+                        ))
+                        # Also test 1 early Training + post-Bagua buffed boss turbo!
+                        if include_early_tr and bf and t1_m in ("pre_portal", "immediate"):
+                            configs.append(dict(
+                                name=f"lv1_turbo1tr_{turbo_m}_{sw_p}_{t1_m}",
+                                family="lv1_buffed_boss_tr_turbo",
+                                swift_plan=sw_p, t1_spawn_mode=t1_m, t2_anchor_mode="mainland",
+                                early_tr_count=1, early_wm_tr=False, boss_first_island=True,
+                                post_bagua_turbo=turbo_m,
+                            ))
+
+    # Interleave configs across families so EVERY family gets evaluated fairly within time_budget_s!
+    by_fam: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for cfg in configs:
-        if time.perf_counter() - t0 > time_budget_s * 0.78:
+        by_fam[cfg["family"]].append(cfg)
+    interleaved: list[dict[str, Any]] = []
+    fam_lists = list(by_fam.values())
+    max_len = max((len(x) for x in fam_lists), default=0)
+    for i in range(max_len):
+        for fl in fam_lists:
+            if i < len(fl):
+                interleaved.append(fl[i])
+
+    fast_pool: list[tuple[float, str, str, FastOpeningSim]] = []
+    elite_raw: list[tuple[float, str, str, FastOpeningSim, set[int], set[int]]] = []
+
+    # Priority 0: Concurrent Early Pave-Then-Detonate Super-Cluster Turbo (Lv1 Rollover Food Breakthrough!)
+    if include_early_wm:
+        for sw_p in ("sw0", "sw1", "both_sw10"):
+            for st_sup in (True, False):
+                for tr0 in (True, False):
+                    if time.perf_counter() - t0 > time_budget_s * 0.30:
+                        break
+                    cname = f"lv1_esr_{sw_p}_{'supwm' if st_sup else 'wm'}_{'tr0' if tr0 else 'notr0'}"
+                    res_esr = _run_lv1_early_super_rush_fast(
+                        fm, name=cname, family="lv1_concurrent_super_turbo",
+                        cutoff_day=cut, swift_plan=sw_p, stack_supply=st_sup, take_tr0_early=tr0,
+                    )
+                    if res_esr is not None:
+                        _, fam_e, fsim_e = res_esr
+                        sc_e = _fast_score_estimate(fm, fsim_e, is_lv1=True)
+                        fast_pool.append((sc_e, cname, fam_e, fsim_e))
+
+    for cfg in interleaved:
+        if time.perf_counter() - t0 > time_budget_s * 0.68:
             break
         res = _run_lv1_single_fast(fm, cutoff_day=cut, **cfg)
         if res is None:
             continue
-        cname, fam, fsim = res
+        cname, fam, fsim, bsim, pav, sres = res
         sc = _fast_score_estimate(fm, fsim, is_lv1=True)
         fast_pool.append((sc, cname, fam, fsim))
+        if cfg.get("post_bagua_turbo", "none") == "none":
+            elite_raw.append((sc, cname, fam, bsim, pav, sres))
+
+    # Stage 2: Deep Camp + Lv190 ILS on top 2 per non-turbo family!
+    to_polish: list[tuple[float, str, str, FastOpeningSim, set[int], set[int]]] = []
+    for fam in ("lv1_pure_deferred", "lv1_early_1tr", "lv1_early_1wm_tr", "lv1_early_2tr"):
+        sub = sorted([x for x in elite_raw if x[2] == fam], key=lambda x: -x[0])
+        to_polish.extend(sub[:2])
+    for _, cname, fam, bsim, pav, sres in to_polish:
+        if time.perf_counter() - t0 > time_budget_s * 0.85:
+            break
+        fin2 = _optimize_post_bagua_camps_ils(
+            fm, bsim,
+            cutoff_day=cut,
+            avoid_hard=pav,
+            sup_res=sres,
+            s1_priority_w=3.5,
+            otm_mult=1.25,
+            fresh_base=7.0,
+            prefer_high_exp=True,
+            fill_to_lv190=True,
+            ils_iters=25,
+        )
+        sc2 = _fast_score_estimate(fm, fin2, is_lv1=True)
+        fast_pool.append((sc2, f"{cname}_ils", fam, fin2))
 
     # Select top diverse candidates from each family for strict RulesEngine verification!
     to_verify: dict[str, tuple[str, str, FastOpeningSim]] = {}
-    for fam in ("lv1_pure_deferred", "lv1_early_1tr", "lv1_early_1wm_tr", "lv1_early_2tr"):
+    for fam in ("lv1_concurrent_super_turbo", "lv1_buffed_boss_tr_turbo", "lv1_pure_deferred", "lv1_early_1tr", "lv1_early_1wm_tr", "lv1_early_2tr"):
         sub = [x for x in fast_pool if x[2] == fam]
         if not sub:
             continue
         for key_fn, take in [
-            (lambda x: -x[0], 4),
-            (lambda x: (-x[3].exp, x[3].total_otm), 3),
+            (lambda x: -x[0], 3),
+            (lambda x: (-x[3].exp, x[3].total_otm), 2),
             (lambda x: (-x[3].camp_food, x[3].total_otm), 2),
-            (lambda x: (x[3].total_otm, -x[0]), 2),
+            (lambda x: (x[3].total_otm, -x[0]), 1),
         ]:
             for item in sorted(sub, key=key_fn)[:take]:
                 to_verify[item[1]] = (item[1], item[2], item[3])
