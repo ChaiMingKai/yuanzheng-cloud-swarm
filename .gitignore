@@ -4,6 +4,7 @@ __pycache__/
 out/
 winners/
 downloaded_shards/
+resume_bundle/
 .venv/
 venv/
 .env

@@ -3,5 +3,4 @@ scipy>=1.11
 networkx>=3.2
 ortools>=9.11
 protobuf>=4.25
-numba>=0.60
 pytest>=8.0

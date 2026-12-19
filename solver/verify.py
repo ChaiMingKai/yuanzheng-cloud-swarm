@@ -1,175 +1,96 @@
-"""Independent replay, movement attribution, and ledger audit for solver exports."""
-import argparse
-from collections import Counter
-from contextlib import redirect_stdout, redirect_stderr
-from io import StringIO
-import hashlib
-import json
+"""Strict dual-verifier for Expedition routes under the sealed RulesEngine."""
+from __future__ import annotations
 from pathlib import Path
+from typing import Any
+from rules_engine import Action, ActionKind, MovementFamily, RulesEngine, WeeklyRewardPlan, load_data, verify_universal_route
+from rules_engine.season_adapter import apply_buy_level, detect_route_weekly_plan, detect_s25_route_start_grid, make_season_engine, parse_txt_route_actions
+from solver.model import ScenarioSpec, TILE_CAMP, make_solver_engine, scenario_snapshot
 
-from rules_engine import Action, ActionKind, MovementFamily
-from rules_engine.season_adapter import apply_buy_level, parse_txt_route_actions
-from solver.sweep.global_milp import (
-    MapModel,
-    StrictZeroSeedGuard,
-    audit_route_against_ledger,
-    compute_dual_ledger,
-    SimSession,
-    coverage,
-    mandatory_coverage,
-    mandatory_coverage_ok,
-    ornament_coverage,
-    output_directory,
-    verify_solver_route,
-    _json,
-)
-from solver.diagnostics import format_diagnostics_table, run_leak_diagnostics
-from solver.macro.wm_planner import solve_wm_scroll_dp
+_DUAL_KEYS = ("pure_exp", "purchase_exp", "food_left", "occupied_count", "closed_days",
+              "bagua_day", "camp_food", "final_level", "trial_loadout_verified", "total_otm_food", "war_merit_bonus")
 
-
-def profile(mm, lines):
-    engine = mm.eng
-    state = engine.initial_state()
-    bins = Counter()
-    days = Counter()
-    trips = []
-    camps = []
-    weekly = Counter()
-    merit_spent = Counter()
-    merit_earned = Counter()
-    supply_spent = Counter()
-    supply_saved = Counter()
-    for act in parse_txt_route_actions(lines):
-        k = act["kind"]
-        t, u = act.get("team_id"), act.get("target_tile_id")
-        if k == "BUY_LEVEL":
-            state = apply_buy_level(engine, state, t, act["amount"])
+def _index_day_headers(raw_lines: list[str]) -> tuple[dict[int, list[tuple[int, int]]], int | None]:
+    day_by_idx, idx, last_occ, first_mv = {}, 0, None, None
+    for line_no, raw in enumerate(raw_lines, 1):
+        s = raw.lstrip("\ufeff").strip()
+        if not s: continue
+        if s.startswith("Day"): day_by_idx.setdefault(idx, []).append((line_no, int(s.removeprefix("Day").split()[0].rstrip(":")))); last_occ = None; continue
+        if s.startswith("#"):
+            if "[BUY_LEVEL" in s or "[Warrant Purchase]" in s: idx += 1; last_occ = None
             continue
-        family = MovementFamily[act["family"]] if act.get("family") else None
-        a = Action(ActionKind[k], team_id=t, target_tile_id=u, amount=act.get("amount"), family=family)
-        res = engine.apply(state, a, allow_gaps=False)
-        capture = k in ("OCCUPY","TRAIN","TRADE")
-        if capture or (k=="TELEPORT" and engine.policy.fixed_teleport.strategic_buff_counts_consumed):
-            tile = mm.d.tiles[u]
-            category = ("fixed_portal" if k=="TELEPORT" else
-                        f"L{tile.level}" if tile.type==201 else f"type_{tile.type}")
-            if state.team(t).buff_remaining("战勋"):
-                merit_spent[category] += 1
-                if capture and res.breakdown:
-                    merit_earned[category] += res.breakdown.war_merit_bonus_exp
-            if state.team(t).buff_remaining("兵粮"):
-                supply_spent[category] += 1
-                if capture:
-                    supply_saved[category] += mm.supply_save[u]
-        if k=="CLAIM_WEEKLY":
-            if act["amount"]!=100:
-                raise ValueError("Champion contains a weekly claim outside the 5x100 plan")
-            weekly[engine.calendar.cycle_of(state.day)] += 1
-        if k == "MOVE":
-            cost = res.food_spent - (engine.move_food_cost(state,u) if u not in state.occupied_tiles else 0)
-            if cost:
-                team = state.team(t)
-                phase = "pre_bagua" if not engine.has_bagua(state) else "post_bagua"
-                buff = "wm" if team.buff("战勋") else "supply" if team.buff("兵粮") else "ordinary"
-                period = "early" if state.day<=mm.s2_end else "late"
-                key = "/".join((period,phase,buff))
-                bins[key] += cost
-                days[state.day] += cost
-                trips.append(dict(food=cost,day=state.day,team=t,source=team.tile_id,
-                                  target=u,tile_type=mm.d.tiles[u].type,phase=key))
-        if k == "OCCUPY" and u in mm.camps:
-            camps.append([state.day, res.state.food-state.food+res.food_spent])
-        state = res.state
-    replayed=SimSession(mm)
-    replayed.s=state
-    return dict(otm_food=sum(bins.values()), by_phase=dict(bins), by_day=dict(sorted(days.items())),
-                expensive_legs=sorted(trips,key=lambda i:-i["food"])[:25], camps=camps,
-                merit_charges=dict(merit_spent),merit_exp=dict(merit_earned),
-                supply_charges=dict(supply_spent),supply_food=dict(supply_saved),
-                weekly_claims=dict(weekly),coverage=coverage(replayed),
-                mandatory_coverage=mandatory_coverage(replayed),
-                mandatory_coverage_ok=mandatory_coverage_ok(replayed),
-                ornaments=ornament_coverage(replayed))
+        parts = s.split(); cmd = parts[0]
+        if cmd in ("PATROL", "END_DAY", "CLAIM_WEEKLY", "SELECT_TEAM"): last_occ = None
+        else:
+            tid, target = int(parts[1].removeprefix("T")), int(parts[2])
+            if cmd == "MOVE" and first_mv is None: first_mv = target
+            if cmd == "TELEPORT" and last_occ and last_occ[0] == tid and last_occ[1] != target: idx -= 1; last_occ = None
+            else: last_occ = (tid, target) if cmd == "OCCUPY" else None
+        idx += 1
+    return day_by_idx, first_mv
 
+def _check_days(day_by_idx: dict[int, list[tuple[int, int]]], idx: int, cur_day: int) -> None:
+    for line_no, day_num in day_by_idx.get(idx, ()):
+        if cur_day != day_num: raise ValueError(f"Line {line_no}: expected Day {cur_day}, got Day{day_num}")
 
-def check(season, *, out_dir=None, purchase_exp=None, **overrides):
-    directory = Path(out_dir) if out_dir else output_directory(season)
-    with StrictZeroSeedGuard(directory):
-        index = json.loads((directory / "champion.json").read_text(encoding="utf-8"))
-        entry = index.get("route") or index["optimistic"]
-        scenario = entry["scenario"]
-        setup = dict(start_grid_override=scenario["start_tile"], starting_food=scenario["initial_food"],
-                     playable_days=scenario["days"],
-                     tower_buff_override={int(u): grant[0] for u, grant in scenario["towers"].items()})
-        setup.update({k: v for k, v in overrides.items() if v is not None})
-        if purchase_exp is None:
-            purchase_exp = scenario["purchase_exp"]
-        mm = MapModel(season, purchase_exp, **setup)
-        if json.loads(mm.fingerprint) != scenario:
-            raise ValueError("Champion was generated for a different scenario")
-        ledger = compute_dual_ledger(season, purchase_exp, **setup)
-        name = entry["file"]
-        if Path(name).name != name:
-            raise ValueError("Champion filename must be local to its output directory")
-        p = directory / name
-        report = verify_solver_route(p, season_id=season, purchase_exp=purchase_exp, **setup, verbose=False)
-        assert report["closed_days"] == mm.playable_days
-        audit = audit_route_against_ledger(p, season, purchase_exp, ledger, **setup)
-        lines=p.read_text(encoding="utf-8-sig").splitlines()
-        if index.get("action_sha256"):
-            assert hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()==index["action_sha256"]
-        movement = profile(mm, lines)
-        assert movement["otm_food"] == report["total_otm_food"]
-        assert sum(movement["merit_exp"].values()) == report["war_merit_bonus"]
-        assert sum(movement["supply_food"].values()) == audit["gaps"]["supply"]["actual_food"]
-        for key in ("pure_exp","food_left","total_otm_food","camp_food","war_merit_bonus"):
-            assert report[key]==entry[key],key
-        assert all(n==5 for n in movement["weekly_claims"].values())
-        assert 100*sum(movement["weekly_claims"].values())==ledger["weekly_exp"]
-        from solver.diagnostics import LiveSeasonConfig
-        live = LiveSeasonConfig.from_dict(dict(
-            season_id=season, start_grid=mm.start_tile, starting_food=mm.s0.food,
-            playable_days=mm.playable_days, calendar_window_days=mm.calendar_window_days,
-            watchtower_overrides=mm.tower_buff_override))
-        leak_diagnostics = run_leak_diagnostics(
-            p, season, purchase_exp=purchase_exp, live_config=live, wm_dp_fn=solve_wm_scroll_dp
-        )
-        result = {
-            "route": dict(file=name, replay=report, audit=audit),
-            "movement": movement,
-            "leak_diagnostics": leak_diagnostics,
-        }
-        _json(directory / "verification.json", result)
-        print(season, report["pure_exp"], report["food_left"], movement["by_phase"], movement["camps"], flush=True)
-        print("Top movement costs", [(x["day"], x["food"], x["tile_type"], x["phase"]) for x in movement["expensive_legs"][:9]], flush=True)
-        print(format_diagnostics_table(leak_diagnostics), flush=True)
+def verify_solver_route(
+    route_path: str | Path, *, season_id: int | None = None, purchase_exp: int = 0, playable_days: int | None = None,
+    start_grid_override: int | None = None, starting_food: int | None = None, tower_buff_override: dict[int, str] | None = None,
+    weekly_plan: WeeklyRewardPlan | None = None, engine: RulesEngine | None = None, verbose: bool = True,
+) -> dict[str, Any]:
+    """Strictly replay and verify a `.txt` route step-by-step on `RulesEngine`."""
+    sid = int(load_data().season["season_id"]) if season_id is None else int(season_id)
+    raw_lines = Path(route_path).read_text(encoding="utf-8-sig").splitlines()
+    wplan = weekly_plan if weekly_plan is not None else detect_route_weekly_plan(raw_lines)
+    day_by_idx, first_mv = _index_day_headers(raw_lines); parsed = parse_txt_route_actions(raw_lines)
+    eng = engine or make_solver_engine(sid, playable_days=playable_days, start_grid_override=start_grid_override,
+                                       starting_food=starting_food, tower_buff_override=tower_buff_override, weekly_plan=wplan)
+    if engine is None and start_grid_override is None and first_mv is not None:
+        s0_tile = eng.initial_state().team(0).tile_id
+        if first_mv not in eng.data.neighbors_of(s0_tile):
+            cand = detect_s25_route_start_grid(raw_lines)
+            if cand != s0_tile and cand in eng.data.tiles and first_mv in eng.data.neighbors_of(cand):
+                eng = make_solver_engine(sid, playable_days=playable_days, start_grid_override=cand,
+                                         starting_food=starting_food, tower_buff_override=tower_buff_override, weekly_plan=wplan)
+    data, s, total_otm, bought, wm_bonus, camp_food, bagua_day = eng.data, eng.initial_state(), 0, 0, 0, 0, None
+    for idx, act in enumerate(parsed):
+        _check_days(day_by_idx, idx, s.day); cmd, tid, target = act["kind"], act["team_id"], act["target_tile_id"]
+        if cmd == "BUY_LEVEL": s = apply_buy_level(eng, s, tid, act["amount"]); bought += act["amount"]
+        elif cmd == "SELECT_TEAM":
+            if s.current_team_id != tid: s = eng.apply(s, Action(ActionKind.SELECT_TEAM, team_id=tid), allow_gaps=False).state
+        elif cmd in ("CLAIM_WEEKLY", "PATROL", "END_DAY"): s = eng.apply(s, Action(ActionKind[cmd], amount=act["amount"]), allow_gaps=False).state
+        elif cmd in ("MOVE", "TELEPORT", "SCROLL_TELEPORT", "OCCUPY", "TRADE", "TRAIN"):
+            if s.current_team_id != tid: s = eng.apply(s, Action(ActionKind.SELECT_TEAM, team_id=tid), allow_gaps=False).state
+            fam, had_bagua = (MovementFamily[act["family"]] if act["family"] else None), eng.has_bagua(s)
+            r = eng.apply(s, Action(ActionKind[cmd], team_id=tid, target_tile_id=target, family=fam), allow_gaps=False)
+            if cmd == "MOVE": total_otm += r.food_spent if target in s.occupied_tiles else max(0, r.food_spent - eng.move_food_cost(s, target))
+            elif cmd == "OCCUPY" and data.tiles[target].type == TILE_CAMP: camp_food += r.state.food - s.food + r.food_spent
+            if r.breakdown and r.breakdown.war_merit_bonus_exp: wm_bonus += r.breakdown.war_merit_bonus_exp
+            s = r.state
+            if cmd == "OCCUPY" and not had_bagua and eng.has_bagua(s): bagua_day = s.day
+        else: raise ValueError(f"Unknown command at action {idx}: {cmd}")
+    _check_days(day_by_idx, len(parsed), s.day); closed_days = s.day - 1
+    if not eng.season_over(s) or closed_days != eng.season_days: raise ValueError(f"Expected {eng.season_days} closed days, got {closed_days}")
+    if bought != purchase_exp or s.purchased_exp != purchase_exp: raise ValueError(f"Expected purchased_exp={purchase_exp}, got {s.purchased_exp}")
+    summary = {"season_id": int(data.season["season_id"]), "map_id": int(data.map["map_id"]), "purchase_exp": s.purchased_exp,
+               "pure_exp": s.pure_exp, "final_level": s.level, "food_left": s.food, "occupied_count": len(s.occupied_tiles),
+               "total_otm_food": total_otm, "bagua_day": bagua_day, "war_merit_bonus": wm_bonus, "camp_food": camp_food,
+               "weekly_claimed_total": s.weekly_claimed_total, "trial_loadout_verified": bool(eng.track_trial_buffs),
+               "closed_days": closed_days, "playable_days": eng.season_days, "weekly_policy": eng.weekly_plan.policy, "scenario": scenario_snapshot(eng, s.purchased_exp)}
+    if verbose: print(f"S{summary['season_id']} verified: PureEXP={summary['pure_exp']}, Food={s.food}, Days={closed_days}/{eng.season_days}, OTM={total_otm}")
+    return summary
 
-
-def guarded_seal(seasons):
-    import pytest
-    transcript=StringIO()
-    with StrictZeroSeedGuard(output_directory(seasons[0])),redirect_stdout(transcript),redirect_stderr(transcript):
-        status=pytest.main(["-q","-p","no:cacheprovider","--capture=sys","--tb=line","tests/test_rules_engine_seal.py"])
-    lines=transcript.getvalue().splitlines()
-    blocked=any("StrictZeroSeedGuard" in line or "Blocked read" in line for line in lines)
-    report={"pytest_exit_code":int(status),"summary":lines[-1] if lines else "",
-            "historical_fixture_read_blocked":blocked}
-    for season in seasons:
-        _json(output_directory(season)/"seal_test.json",report)
-    print(report,flush=True)
-    return int(status)
-
-
-if __name__=="__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("seasons",nargs="+",type=int)
-    parser.add_argument("--seal",action="store_true",help="run the unchanged seal tests behind the route-read guard")
-    from solver.core.scenario import add_options, options
-    add_options(parser)
-    parser.add_argument("--purchase-exp", type=int)
-    parser.add_argument("--out-dir", type=Path)
-    args=parser.parse_args()
-    if args.seal:
-        raise SystemExit(guarded_seal(args.seasons))
-    for season in args.seasons:
-        check(season, out_dir=args.out_dir, purchase_exp=args.purchase_exp, **options(args))
+def double_verify_route_file(route_path: str | Path, scenario: ScenarioSpec, *, verbose: bool = False) -> dict[str, Any]:
+    """Verify a route via `verify_solver_route` and `verify_universal_route` when compatible."""
+    summary = verify_solver_route(route_path, season_id=scenario.season_id, purchase_exp=scenario.purchase_exp, playable_days=scenario.playable_days,
+                                  start_grid_override=scenario.start_grid_override, starting_food=scenario.starting_food,
+                                  tower_buff_override=scenario.tower_buff_override, weekly_plan=scenario.weekly_plan, engine=scenario.engine_override, verbose=verbose)
+    if not summary["trial_loadout_verified"]: raise ValueError("Route failed strict trial loadout verification")
+    if scenario.engine_override is not None: return summary
+    std_eng = make_season_engine(scenario.season_id, start_grid_override=scenario.start_grid_override, tower_buff_override=scenario.tower_buff_override,
+                                 weekly_plan=detect_route_weekly_plan(Path(route_path).read_text(encoding="utf-8-sig").splitlines()))
+    if std_eng.season_days == summary["playable_days"] and std_eng.initial_state().food == summary["scenario"]["initial_food"]:
+        univ = verify_universal_route(route_path, season_id=scenario.season_id, purchase_exp=scenario.purchase_exp, start_grid_override=scenario.start_grid_override,
+                                      tower_buff_override=scenario.tower_buff_override, verify_trial_loadout=True, allow_legacy_split_otm=False, verbose=verbose)
+        for key in _DUAL_KEYS:
+            if univ.get(key) != summary.get(key): raise ValueError(f"Dual-verifier mismatch on {key}: {summary.get(key)!r} != {univ.get(key)!r}")
+    return summary

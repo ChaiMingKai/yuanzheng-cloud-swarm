@@ -1,0 +1,272 @@
+"""Cross-period anytime Large Neighborhood Search (LNS) route optimizer.
+
+Orchestrates initial master portfolio generation, six macro cross-period
+destroy-and-repair operator families, multi-scale sliding/bottleneck coupled
+window solves, simulated annealing acceptance, and endgame residue polishing.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+import math
+import random
+import time
+
+from solver.bounds import admissible_upper_bound
+from solver.budget import SearchBudget
+from solver.fast_sim import FastSim, replay_route_lines
+from solver.master_plan import generate_initial_portfolio
+from solver.model import PERCENT_BASE, RouteCandidate, SeasonModel
+from solver.subproblem import (
+    MacroDirective,
+    extract_route_resolutions,
+    polish_endgame_residue,
+    solve_coupled_window,
+)
+
+
+def _verify_on_fast_sim(model: SeasonModel, cand: RouteCandidate, tag: str | None = None) -> RouteCandidate | None:
+    """Strictly replay `cand.lines` on `FastSim` and close through `season_days`."""
+    try:
+        sim = replay_route_lines(model, cand.lines)
+    except ValueError:
+        return None
+    if not sim.season_over:
+        if sim.day == 1 and sim.purchased_exp < model.purchase_exp:
+            if not sim.buy_level(0, model.purchase_exp - sim.purchased_exp):
+                return None
+        while not sim.season_over:
+            if (sim.day >= model.season_days) or ((sim.day + 1) in model.weekly_refresh_days):
+                for amt in list(sim.weekly_pool):
+                    sim.claim_weekly(amt)
+            if sim.daily_patrol_flags > 0:
+                sim.patrol()
+            sim.end_day()
+    return sim.to_candidate(tag=tag or cand.tag) if sim.purchased_exp == model.purchase_exp else None
+
+
+def _fallback_seed_route(model: SeasonModel) -> RouteCandidate:
+    sim = FastSim(model)
+    if model.purchase_exp > 0:
+        sim.buy_level(0, model.purchase_exp)
+    sim.close_season()
+    return sim.to_candidate(tag="fallback")
+
+
+def _global_admissible_ub(model: SeasonModel, budget: SearchBudget) -> int:
+    sim_raw = FastSim(model)
+    ub = admissible_upper_bound(sim_raw, budget)
+    if model.purchase_exp > 0:
+        sim_buy = FastSim(model)
+        if sim_buy.buy_level(0, model.purchase_exp):
+            ub = max(ub, admissible_upper_bound(sim_buy, budget))
+    return ub
+
+
+def _clamp_subproblem_budget(budget: SearchBudget, remaining_sec: float, *, allow_double: bool = False) -> SearchBudget:
+    floor_sec = 1.0 / float(PERCENT_BASE)
+    eff_total = max(floor_sec, remaining_sec)
+    cap_s = budget.subproblem_seconds * (2.0 if allow_double else 1.0)
+    return replace(budget, total_seconds=eff_total, subproblem_seconds=max(floor_sec, min(cap_s, eff_total)))
+
+
+def _find_bottleneck_days(model: SeasonModel, cand: RouteCandidate) -> list[int]:
+    s_days = model.season_days
+    q_day = max(2, (s_days // 2) // 2)
+    pivots: set[int] = {1, q_day, max(2, s_days // 2)}
+    if cand.bagua_day is not None:
+        pivots.add(max(1, cand.bagua_day - 2))
+        pivots.add(cand.bagua_day)
+    for st in model.camp_stages:
+        pivots.add(max(1, st.day_start))
+        pivots.add(max(1, st.day_end))
+    for r_d in model.weekly_refresh_days:
+        pivots.add(max(1, r_d - 1))
+    wt_set, camp_set = frozenset(model.watchtower_indices), frozenset(model.camp_indices)
+    last_act_d = 0
+    for dy, _, idx, _ in extract_route_resolutions(model, cand.lines):
+        if dy > last_act_d:
+            last_act_d = dy
+        if idx in wt_set or idx in camp_set:
+            pivots.add(max(1, dy - 1))
+            pivots.add(dy)
+    if 0 < last_act_d < s_days:
+        pivots.add(last_act_d + 1)
+    return sorted(d for d in pivots if 1 <= d <= s_days)
+
+
+def propose_lns_windows(
+    model: SeasonModel, current: RouteCandidate, budget: SearchBudget, iteration: int, rng: random.Random,
+) -> list[tuple[int, int, set[int], MacroDirective, str]]:
+    """Construct up to `budget.macro_candidates_per_iter` multi-scale LNS proposals."""
+    macro_props: list[tuple[int, int, set[int], MacroDirective, str]] = []
+    local_props: list[tuple[int, int, set[int], MacroDirective, str]] = []
+    s_days = model.season_days
+    all_portals = frozenset(range(len(model.portal_pairs)))
+    portal_eps = {ep for pair in model.portal_pairs for ep in pair}
+    high_val = {*model.boss_indices, *model.training_indices, *model.watchtower_indices, *model.camp_indices, *model.merchant_indices}
+    pivots = _find_bottleneck_days(model, current)
+
+    if model.bagua_indices:
+        macro_props.append((1, s_days, {*high_val, *model.bagua_indices}, MacroDirective(protect_wm_strict=True, protect_supply_strict=True), "macro_wm_protected_bagua"))
+        macro_props.append((1, s_days, set(high_val), MacroDirective(forbid_bagua=True, protect_wm_strict=True, prize_jitter=float(iteration % 2)), "macro_skip_bagua"))
+        late_days = sorted({max(2, s_days - 2), max(2, s_days - 1), *(min(s_days, st.day_end + 1) for st in model.camp_stages)})
+        min_bg_d = late_days[(iteration + rng.randrange(len(late_days))) % len(late_days)]
+        macro_props.append((1, s_days, {*high_val, *model.bagua_indices}, MacroDirective(min_bagua_day=min_bg_d, protect_wm_strict=True), f"macro_late_bagua_d{min_bg_d}"))
+
+    if model.purchase_exp == 0 and (model.konoha_indices or model.merchant_indices):
+        macro_props.append((1, s_days, {*model.konoha_indices, *model.merchant_indices, *model.training_indices, *portal_eps}, MacroDirective(defer_weekly_for_spawn=True, prioritize_konoha=True, priority_portal_groups=all_portals), "macro_lv1_weekly_konoha_merch"))
+
+    if model.portal_pairs:
+        macro_props.append((1, s_days, {*portal_eps, *high_val}, MacroDirective(priority_portal_groups=all_portals), "macro_portals_open"))
+        n_p = len(model.portal_pairs)
+        drop_g = (iteration + rng.randrange(n_p)) % n_p
+        macro_props.append((1, s_days, {*portal_eps, *high_val}, MacroDirective(blocked_portal_groups=frozenset({drop_g}), priority_portal_groups=all_portals - {drop_g}), f"macro_portal_drop_{drop_g}"))
+
+    scroll_bosses = {idx for idx in model.boss_indices if model.grants_scroll[idx]}
+    if scroll_bosses or model.trial_indices:
+        macro_props.append((1, s_days, {*scroll_bosses, *model.trial_indices, *model.watchtower_indices, *portal_eps}, MacroDirective(force_scroll_before_boss=True, balance_trials_across_teams=True, protect_supply_strict=True), "macro_scroll_refill_trial_split"))
+
+    if model.watchtower_indices or model.camp_indices:
+        first_stage_end = model.camp_stages[0].day_end if model.camp_stages else s_days
+        camp_caps = tuple((c_i, first_stage_end) for c_i in model.camp_indices)
+        stack_team = iteration % max(1, model.max_teams)
+        stack_hints = tuple((wt, stack_team) for wt in model.watchtower_indices)
+        macro_props.append((1, s_days, {*model.camp_indices, *model.watchtower_indices, *model.boss_indices, *model.training_indices}, MacroDirective(tower_team_hint=stack_hints, camp_max_day=camp_caps, protect_supply_strict=True, protect_wm_strict=True), "macro_camp_rescue_triple_stack"))
+        if model.watchtower_indices and pivots:
+            defer_pivots = [d for d in pivots if d >= 2] or [max(2, s_days // 2)]
+            defer_d = defer_pivots[iteration % len(defer_pivots)]
+            wt_defer = tuple((wt, defer_d) for wt in model.watchtower_indices)
+            macro_props.append((1, s_days, {*model.watchtower_indices, *model.boss_indices, *model.training_indices, *model.trial_indices}, MacroDirective(tower_min_day=wt_defer, protect_supply_strict=True, balance_trials_across_teams=True), f"macro_tower_defer_d{defer_d}"))
+
+    junctions = {u for u in range(model.num_tiles) if len(model.adj_indices[u]) >= 2 and any(nb in high_val for nb in model.adj_indices[u])}
+    relay_team = (iteration + 1) % max(1, model.max_teams)
+    wt_relay = tuple((wt, relay_team) for wt in model.watchtower_indices)
+    macro_props.append((1, s_days, {*junctions, *portal_eps, *model.boss_indices, *model.watchtower_indices, *model.camp_indices}, MacroDirective(priority_portal_groups=all_portals, tower_team_hint=wt_relay, protect_wm_strict=True), f"macro_bridge_relay_t{relay_team}"))
+
+    if model.purchase_exp > 0 and (model.konoha_indices or model.merchant_indices):
+        macro_props.append((1, s_days, {*model.konoha_indices, *model.merchant_indices, *model.training_indices, *portal_eps}, MacroDirective(defer_weekly_for_spawn=True, prioritize_konoha=True, priority_portal_groups=all_portals), "macro_lv1_weekly_konoha_merch"))
+
+    # Multi-scale local spatio-temporal windows (always strictly `< s_days` when `s_days > 1`, independent of `subproblem_max_days`)
+    if s_days > 1:
+        span_short = min(s_days - 1, max(1, s_days // max(2, budget.bound_relaxation_passes)))
+        span_mid = min(s_days - 1, max(1, min(budget.subproblem_max_days, max(2, s_days // 2))))
+        res_days = [dy for dy, _, _, _ in extract_route_resolutions(model, current.lines)]
+        stall_d = (max(res_days) + 1) if res_days and max(res_days) < s_days else max(1, s_days - span_short + 1)
+        local_props.append((stall_d, s_days, set(high_val), MacroDirective(protect_supply_strict=True), f"local_tail_{stall_d}_{s_days}"))
+        for sp_idx, span in enumerate(sorted({span_short, span_mid})):
+            stride = max(1, span // 2)
+            starts = sorted({*range(1, max(2, s_days - span + 2), stride), max(1, s_days - span + 1), *(max(1, min(s_days - span + 1, p_d - stride // 2)) for p_d in pivots)})
+            w_start = starts[(iteration + sp_idx + rng.randrange(len(starts))) % len(starts)]
+            w_end = min(s_days, w_start + span - 1)
+            local_props.append((w_start, w_end, set(high_val), MacroDirective(protect_supply_strict=True, prize_jitter=float(sp_idx)), f"local_win_{w_start}_{w_end}"))
+
+    k_cap = max(1, budget.macro_candidates_per_iter)
+    if macro_props:
+        rot = iteration % len(macro_props)
+        macro_props = macro_props[rot:] + macro_props[:rot]
+    if k_cap == 1 and local_props:
+        return local_props[:k_cap]
+    keep_local = min(len(local_props), max(1, k_cap // max(2, budget.bound_relaxation_passes))) if local_props else 0
+    keep_macro = max(0, k_cap - keep_local)
+    sel_local, sel_macro = local_props[:keep_local], macro_props[:keep_macro]
+    merged: list[tuple[int, int, set[int], MacroDirective, str]] = []
+    for i_m in range(max(len(sel_local), len(sel_macro))):
+        if i_m < len(sel_local):
+            merged.append(sel_local[i_m])
+        if i_m < len(sel_macro):
+            merged.append(sel_macro[i_m])
+    return merged[:k_cap]
+
+
+def _accept_candidate(incumbent: RouteCandidate, cand: RouteCandidate, temperature: float, rng: random.Random) -> bool:
+    if cand.rank_key >= incumbent.rank_key:
+        return True
+    if temperature <= 0.0:
+        return False
+    delta = float(cand.pure_exp - incumbent.pure_exp)
+    return True if delta >= 0.0 else (rng.random() < math.exp(max(-float(PERCENT_BASE), delta / temperature)))
+
+
+def run_anytime_search(
+    model: SeasonModel,
+    budget: SearchBudget,
+    *,
+    initial_routes: list[RouteCandidate] | None = None,
+    shard_index: int = 0,
+    shard_count: int = 1,
+    seed: int = 0,
+) -> list[RouteCandidate]:
+    """Run zero-seed or checkpoint-resumed anytime LNS returning sorted verified routes."""
+    t_start = time.perf_counter()
+    deadline = t_start + budget.total_seconds
+    eff_seed = (seed * PERCENT_BASE) + shard_index * (1 + shard_count)
+    rng = random.Random(eff_seed)
+    global_ub = _global_admissible_ub(model, budget)
+    portfolio: dict[tuple[str, ...], RouteCandidate] = {}
+
+    def _record(cand: RouteCandidate | None, tag: str | None = None) -> RouteCandidate | None:
+        if cand is None or (verified := _verify_on_fast_sim(model, cand, tag=tag)) is None:
+            return None
+        key = tuple(verified.lines)
+        if key not in portfolio or verified.rank_key > portfolio[key].rank_key:
+            portfolio[key] = verified
+        return verified
+
+    had_seed = False
+    if initial_routes:
+        for r_cand in initial_routes:
+            if _record(r_cand, tag=r_cand.tag) is not None:
+                had_seed = True
+
+    if not had_seed:
+        if (rem_after_ckpt := deadline - time.perf_counter()) > 1.0 / float(PERCENT_BASE):
+            init_share = rem_after_ckpt / float(max(2, budget.bound_relaxation_passes // 2 + 1))
+            init_sec = max(1.0 / float(PERCENT_BASE), min(init_share, budget.master_milp_seconds * 2.0))
+            m_budget = replace(budget.with_overrides(total_seconds=init_sec), master_milp_seconds=min(init_sec * 0.5, budget.master_milp_seconds))
+            for p_cand in generate_initial_portfolio(model, m_budget, shard_index=shard_index, shard_count=shard_count, seed=eff_seed):
+                _record(p_cand)
+        if not portfolio:
+            _record(_fallback_seed_route(model))
+
+    best = current = max(portfolio.values(), key=lambda c: c.rank_key)
+
+    if not had_seed and best.pure_exp < global_ub and (rem_init := deadline - time.perf_counter()) > 1.0 / float(PERCENT_BASE):
+        sub_b = _clamp_subproblem_budget(budget, min(rem_init * 0.5, budget.subproblem_seconds))
+        if (v0 := _record(solve_coupled_window(FastSim(model), current, sub_b, day_start=1, day_end=model.season_days, seed=eff_seed), tag="coupled_init")) is not None and v0.rank_key > best.rank_key:
+            best = current = v0
+
+    pol_reserve = min(budget.subproblem_seconds * 0.5, budget.total_seconds / float(max(2, budget.bound_relaxation_passes)))
+    lns_deadline = deadline - pol_reserve
+    max_iters = budget.lns_max_iterations
+    min_prop_s = max(1.0 / float(PERCENT_BASE), budget.subproblem_seconds * 0.5 * 0.5)
+    for it in range(max_iters):
+        if best.pure_exp >= global_ub or (lns_deadline - time.perf_counter()) <= min_prop_s:
+            break
+        progress = min(1.0, max((time.perf_counter() - t_start) / budget.total_seconds, float(it) / float(max(1, max_iters))))
+        temp = budget.accept_temperature_init * max(0.0, 1.0 - progress)
+        proposals = propose_lns_windows(model, current, budget, it + shard_index, rng)
+        for p_idx, (d_s, d_e, focus, directive, p_tag) in enumerate(proposals):
+            if best.pure_exp >= global_ub or (rem_now := lns_deadline - time.perf_counter()) <= min_prop_s:
+                break
+            is_macro = d_s == 1 and d_e >= model.season_days
+            sub_b = _clamp_subproblem_budget(budget, rem_now * 0.5, allow_double=is_macro)
+            prefix_sim = FastSim(model) if d_s == 1 else replay_route_lines(model, current.lines, stop_before_day=d_s)
+            cand = solve_coupled_window(prefix_sim, current, sub_b, day_start=d_s, day_end=d_e, focus_indices=focus, seed=eff_seed + it * PERCENT_BASE + p_idx, directive=directive)
+            if (verified := _record(cand, tag=p_tag)) is None:
+                continue
+            if verified.rank_key > best.rank_key:
+                best = current = verified
+            elif _accept_candidate(current, verified, temp, rng):
+                current = verified
+        if it % 2 == 1 and current.rank_key < best.rank_key:
+            current = best
+
+    if best.pure_exp < global_ub:
+        rem_tail = max(1.0 / float(PERCENT_BASE), deadline - time.perf_counter())
+        if (polished := _record(polish_endgame_residue(model, best, _clamp_subproblem_budget(budget, rem_tail), seed=eff_seed), tag="polish_final")) is not None and polished.rank_key > best.rank_key:
+            best = polished
+
+    return sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:max(2, budget.master_portfolio_size)]
+
+
+__all__ = ["propose_lns_windows", "run_anytime_search"]
