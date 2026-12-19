@@ -17,6 +17,7 @@ for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXP
     os.environ.setdefault(_k, "1")
 
 from rules_engine.season_adapter import verify_universal_route
+from solver.verify import verify_solver_route
 from solver.breakthrough.lv1_sweep import (
     route_objective_key,
     run_cpsat_circuit_sweep_job,
@@ -25,6 +26,40 @@ from solver.breakthrough.lv1_sweep import (
 from solver.core.model import MapModel, SimSession
 from solver.macro.dispatch import replay_prefix
 from solver.sweep.otm_tail import optimize_tail
+
+
+def dual_verify(
+    rpath: Path,
+    *,
+    season_id: int,
+    purchase_exp: int,
+    starting_food: int,
+    playable_days: int,
+    start_grid: int,
+) -> tuple[bool, dict, str | None]:
+    try:
+        uv = verify_universal_route(
+            rpath,
+            season_id=season_id,
+            purchase_exp=purchase_exp,
+            start_grid_override=start_grid,
+            verify_trial_loadout=True,
+            verbose=False,
+        )
+        sv = verify_solver_route(
+            rpath,
+            season_id=season_id,
+            purchase_exp=purchase_exp,
+            starting_food=starting_food,
+            playable_days=playable_days,
+            start_grid_override=start_grid,
+            verbose=False,
+        )
+        if uv["pure_exp"] != sv["pure_exp"] or uv["food_left"] != sv["food_left"]:
+            return False, uv, f"mismatch uv=({uv['pure_exp']},{uv['food_left']}) sv=({sv['pure_exp']},{sv['food_left']})"
+        return True, uv, None
+    except Exception as exc:
+        return False, {}, f"{type(exc).__name__}: {exc}"
 
 
 def verify_and_save(
@@ -42,32 +77,31 @@ def verify_and_save(
     out_dir.mkdir(parents=True, exist_ok=True)
     exp = int(sim.pure_exp())
     food = int(sim.s.food)
-    lvl_tag = "Lv190" if purchase_exp >= 19000 else f"Lv1"
+    lvl_tag = "Lv190" if purchase_exp >= 19000 else "Lv1"
     rpath = out_dir / f"S{season_id}_{lvl_tag}_{exp}_{food}f_{tag}.txt"
     rpath.write_text("\n".join(sim.lines) + "\n", encoding="utf-8")
 
-    vr = verify_universal_route(
+    ok, uv, err = dual_verify(
         rpath,
         season_id=season_id,
         purchase_exp=purchase_exp,
         starting_food=starting_food,
         playable_days=playable_days,
-        start_grid_override=start_grid,
-        verify_trial_loadout=True,
+        start_grid=start_grid,
     )
     return {
         "tag": tag,
         "season_id": season_id,
         "purchase_exp": purchase_exp,
-        "verified": bool(vr.ok),
-        "pure_exp": int(vr.best_rank_exp if vr.ok else exp),
-        "food_left": int(vr.final_food if vr.ok else food),
-        "occupied": len(sim.s.occupied_tiles),
-        "otm_food": int(sim.total_otm),
-        "camp_food": int(sim.camp_food_gained),
-        "wm_gained": int(sim.wm_gained),
+        "verified": ok,
+        "pure_exp": int(uv["pure_exp"]) if ok else exp,
+        "food_left": int(uv["food_left"]) if ok else food,
+        "occupied": int(uv["occupied_count"]) if ok else len(sim.s.occupied_tiles),
+        "otm_food": int(uv["total_otm_food"]) if ok else int(sim.total_otm),
+        "camp_food": int(uv["camp_food"]) if ok else int(sim.camp_food_gained),
+        "wm_gained": int(uv["war_merit_bonus"]) if ok else int(sim.wm_gained),
         "file": str(rpath),
-        "error": None if vr.ok else "; ".join(vr.errors[:3]),
+        "error": err,
     }
 
 
@@ -197,30 +231,28 @@ def run_global_lns(args: argparse.Namespace) -> list[dict]:
     elapsed = round(time.perf_counter() - t0, 1)
     if not out_txt.exists():
         return [{"tag": args.tag, "verified": False, "error": "global_sweep_lns wrote no output", "elapsed_s": elapsed}]
-    vr = verify_universal_route(
+    ok, uv, err = dual_verify(
         out_txt,
         season_id=args.season,
         purchase_exp=args.purchase_exp,
         starting_food=args.starting_food,
         playable_days=args.playable_days,
-        start_grid_override=args.start_grid,
-        verify_trial_loadout=True,
+        start_grid=args.start_grid,
     )
-    # Rename with score if verified
     final_path = out_txt
-    if vr.ok:
-        final_path = args.out_dir / f"S{args.season}_{lvl_tag}_{vr.best_rank_exp}_{vr.final_food}f_{args.tag}_s{args.seed}.txt"
+    if ok:
+        final_path = args.out_dir / f"S{args.season}_{lvl_tag}_{uv['pure_exp']}_{uv['food_left']}f_{args.tag}_s{args.seed}.txt"
         out_txt.replace(final_path)
     rec = {
         "tag": f"{args.tag}_global_lns_s{args.seed}",
         "season_id": args.season,
         "purchase_exp": args.purchase_exp,
-        "verified": bool(vr.ok),
-        "pure_exp": int(vr.best_rank_exp) if vr.ok else 0,
-        "food_left": int(vr.final_food) if vr.ok else 0,
+        "verified": ok,
+        "pure_exp": int(uv["pure_exp"]) if ok else 0,
+        "food_left": int(uv["food_left"]) if ok else 0,
         "file": str(final_path),
         "elapsed_s": elapsed,
-        "error": None if vr.ok else "; ".join(vr.errors[:3]),
+        "error": err,
     }
     print(f"[s25_sweep] {rec['tag']} -> verified={rec['verified']} EXP={rec['pure_exp']} food={rec['food_left']} ({elapsed}s)", flush=True)
     return [rec]

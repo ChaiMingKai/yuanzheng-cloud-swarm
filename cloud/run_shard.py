@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from rules_engine.season_adapter import verify_universal_route
+from solver.verify import verify_solver_route
 
 
 def build_cmd(task: dict[str, Any], out_dir: Path) -> list[str]:
@@ -130,26 +131,37 @@ def run_single_task(task: dict[str, Any], shard_out: Path, cp_workers: int) -> d
         if "openings" in txt.parts:
             continue
         try:
-            vr = verify_universal_route(
+            uv = verify_universal_route(
+                txt,
+                season_id=season_id,
+                purchase_exp=purchase_exp,
+                start_grid_override=start_grid,
+                verify_trial_loadout=True,
+                verbose=False,
+            )
+            sv = verify_solver_route(
                 txt,
                 season_id=season_id,
                 purchase_exp=purchase_exp,
                 starting_food=starting_food,
                 playable_days=playable_days,
                 start_grid_override=start_grid,
-                verify_trial_loadout=True,
+                verbose=False,
             )
-            if vr.ok:
+            if uv["pure_exp"] == sv["pure_exp"] and uv["food_left"] == sv["food_left"]:
                 verified_routes.append({
                     "season": season_id,
                     "purchase_exp": purchase_exp,
-                    "pure_exp": int(vr.best_rank_exp),
-                    "food_left": int(vr.final_food),
+                    "pure_exp": int(uv["pure_exp"]),
+                    "food_left": int(uv["food_left"]),
+                    "otm_food": int(uv.get("total_otm_food", 0)),
                     "file": str(txt.relative_to(shard_out)).replace("\\", "/"),
                     "tag": tag,
                 })
-        except Exception:
-            pass
+            else:
+                print(f"[shard] WARN verify mismatch on {txt.name}: uv={uv['pure_exp']} sv={sv['pure_exp']}", flush=True)
+        except Exception as exc:
+            print(f"[shard] SKIP unverified {txt.name}: {type(exc).__name__}: {exc}", flush=True)
 
     verified_routes.sort(key=lambda r: (r["pure_exp"], -r["food_left"]), reverse=True)
     # Keep only the top 3 verified routes per sub-task to keep artifacts tiny & clean
