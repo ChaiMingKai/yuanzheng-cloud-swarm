@@ -718,13 +718,19 @@ class FastState:
                 break
         return tot
     def projected_remaining_food(self) -> int:
-        """Conservative projected remaining food (current food + future daily rollovers with weekly EXP)."""
+        """Capture-aware projected remaining food (current food + future daily rollovers with weekly + capture EXP)."""
         fm = self.fm
         exp = self.exp + sum(self.weekly_pool)
         total = self.food
+        max_df_lv = fm.max_daily_food_level
+        lam = fm.lam
         for d in range(self.day, fm.season_days):
             lv = min(exp // fm.exp_per_level + 1, fm.max_cfg_level)
-            total += fm.daily_food_by_level[lv]
+            df = fm.daily_food_by_level[lv]
+            total += df
+            if lv < max_df_lv:
+                # Account for steady capture EXP (~df * lam per day) so Lv1 tier-crossing days are accurate!
+                exp += int(df * lam)
             if fm.cycle_by_day[d + 1] != fm.cycle_by_day[d]:
                 exp += fm.weekly_total
         return total
@@ -1977,6 +1983,193 @@ def collect_timed_camps(
     return st
 
 
+def sweep_protected_midgame(
+    state: FastState,
+    *,
+    protected: set[int],
+    target_day: int = 58,
+    max_new_tiles: int = 520,
+    landmark_targets: list[int] | None = None,
+) -> FastState:
+    """Contiguous near-zero-OTM 3-team midgame sweep BEFORE Late Stacked Buff Detonation.
+
+    Expands all unlocked unbuffed teams contiguously across high-EV mainland tiles
+    (L6 outside reserved drain core, L5, L4, 302 Merchants, 306 Camps, 303 Tablets,
+    valid 203 Trials, and selective L3 bridges) while strictly protecting `protected`
+    (all unclaimed WM/Supply towers, Bosses, Trainings, and reserved contiguous L6 drain core).
+
+    Because all teams peel contiguous layers with Warnsdorff boundary-hugging priority,
+    every protected landmark naturally becomes a 1-step frontier neighbor of ONE solid
+    owned mainland component with near-zero OTM and zero corridor fragmentation!
+    """
+    st = state.clone()
+    fm = st.fm
+    lam = fm.lam
+    start_occ = st.occ_count
+    lm_set = set(landmark_targets or ())
+
+    # Precompute BFS distance to any landmark so teams gently bias toward surrounding landmarks
+    lm_dist: list[int] = [999] * fm.n
+    if lm_set:
+        q_lm = deque(sorted(lm_set))
+        for u in q_lm:
+            lm_dist[u] = 0
+        while q_lm:
+            u = q_lm.popleft()
+            du = lm_dist[u] + 1
+            for nb in fm.adj[u]:
+                if fm.comp_of[nb] == fm.start_comp and du < lm_dist[nb]:
+                    lm_dist[nb] = du
+                    q_lm.append(nb)
+
+    def _fresh_deg(u: int) -> int:
+        return sum(
+            1 for w in fm.adj[u]
+            if not st.occupied[w] and w not in protected and fm.tile_type[w] != 305
+        )
+
+    def _is_legal_mid_tile(t: int, u: int, *, min_ev: float) -> bool:
+        if st.occupied[u] or u in protected:
+            return False
+        tp = fm.tile_type[u]
+        if tp == 305:
+            return False
+        if tp == 203 and not st.can_take_trial(t, u):
+            return False
+        if tp == 302 and not st.can_trade_now():
+            return False
+        if tp in (306, 302):
+            return True
+        if tp == 303:
+            return True
+        if tp == 203:
+            return fm.ev_ratio[u] >= lam - 1e-6
+        return fm.ev_ratio[u] >= min_ev
+
+    def _tile_score(u: int) -> tuple[int, float, int, int]:
+        tp = fm.tile_type[u]
+        # Priority bucket: Camps (stage-sensitive!) > Merchants > High-tier L5/L6 > L4/Tablet/Trial > L3
+        if tp == 306:
+            prio = 5
+        elif tp == 302:
+            prio = 4
+        elif tp == 201 and fm.tile_level[u] >= 5:
+            prio = 3
+        elif (tp == 201 and fm.tile_level[u] == 4) or tp in (203, 303):
+            prio = 2
+        else:
+            prio = 1
+        # Warnsdorff: lower remaining fresh degree peels edges/corners cleanly without pockets!
+        fdeg = _fresh_deg(u)
+        # Gentle bias toward tiles adjacent to / near protected landmarks
+        near_lm = 1 if any(nb in lm_set and not st.occupied[nb] for nb in fm.adj[u]) else 0
+        return (prio, fm.ev_ratio[u] + 0.015 * near_lm, -fdeg, -lm_dist[u])
+
+    while not st.season_over and st.day < target_day and (st.occ_count - start_occ) < max_new_tiles:
+        # Check if all mainland landmarks are already adjacent to ONE unified owned mainland AND we swept enough
+        if lm_set and (st.occ_count - start_occ) >= max(220, max_new_tiles // 2):
+            unbuf = [t for t in st.unlocked_teams() if st.wm[t] == 0 and st.sup[t] == 0 and fm.comp_of[st.pos[t]] == fm.start_comp]
+            if unbuf:
+                main_occ = set(st.owned_bfs_all(st.pos[unbuf[0]]).keys())
+                all_teams_in = all(st.pos[t] in main_occ for t in unbuf)
+                all_lm_touch = all(
+                    st.occupied[u] or any(nb in main_occ for nb in fm.adj[u])
+                    for u in lm_set
+                    if fm.comp_of[u] == fm.start_comp
+                )
+                if all_teams_in and all_lm_touch and st.day >= max(42, target_day - 6):
+                    break
+
+        teams = [
+            t for t in st.unlocked_teams()
+            if st.wm[t] == 0 and st.sup[t] == 0
+        ]
+        if not teams:
+            break
+
+        # Spend today's AP across all teams with strict 0-OTM preference first!
+        any_today = True
+        while any_today and not st.season_over and (st.occ_count - start_occ) < max_new_tiles:
+            any_today = False
+            for t in teams:
+                if st.team_ap_avail(t) < 2 or st.food < 160:
+                    continue
+                pos = st.pos[t]
+                # 1) Direct 0-OTM adjacent high-EV capture (L4+/302/303/306/valid 203)
+                cands = [nb for nb in fm.adj[pos] if _is_legal_mid_tile(t, nb, min_ev=lam + 0.001)]
+                if not cands:
+                    # 2) Direct 0-OTM adjacent L3 capture (0.3309 marginal!)
+                    cands = [nb for nb in fm.adj[pos] if _is_legal_mid_tile(t, nb, min_ev=lam - 0.002)]
+                if cands:
+                    nxt = max(cands, key=_tile_score)
+                    if st.move_and_capture(t, nxt, wait=False):
+                        any_today = True
+                        continue
+                # 3) 1-step 0-OTM fresh bridge (L2) ONLY if it unlocks an adjacent L4+/302/306/landmark!
+                bridge_cands = []
+                for nb in fm.adj[pos]:
+                    if st.occupied[nb] or nb in protected or fm.tile_type[nb] != 201 or fm.tile_level[nb] < 2:
+                        continue
+                    if any(
+                        _is_legal_mid_tile(t, nb2, min_ev=lam + 0.001) or (nb2 in lm_set and not st.occupied[nb2])
+                        for nb2 in fm.adj[nb]
+                    ):
+                        bridge_cands.append(nb)
+                if bridge_cands:
+                    nxt_b = max(bridge_cands, key=lambda x: (fm.ev_ratio[x], -lm_dist[x]))
+                    if st.move_and_capture(t, nxt_b, wait=False):
+                        any_today = True
+                        continue
+                # 4) Strictly low-OTM owned-BFS hop (<= 3 steps!) to nearest high-EV frontier
+                od = st.owned_bfs_all(pos)
+                best_hop: tuple[float, int] | None = None
+                for u_o, d_o in od.items():
+                    if d_o > 3 or not st.occupied[u_o]:
+                        continue
+                    for nb in fm.adj[u_o]:
+                        if not _is_legal_mid_tile(t, nb, min_ev=lam + 0.001):
+                            continue
+                        near_b = 1.5 if lm_dist[nb] <= 3 else 0.0
+                        sc_h = (fm.ev_ratio[nb] * 100.0 + (20.0 if fm.tile_type[nb] in (302, 306) else 0.0) + near_b) - d_o * 12.0
+                        if best_hop is None or sc_h > best_hop[0]:
+                            best_hop = (sc_h, nb)
+                if best_hop is not None:
+                    if st.move_and_capture(t, best_hop[1], wait=False):
+                        any_today = True
+                        continue
+                # 5) If team is stranded on island C1 with no high-EV tiles left, portal back to mainland C0!
+                if fm.comp_of[pos] != fm.start_comp:
+                    best_p: tuple[int, int] | None = None
+                    for u_o, d_o in od.items():
+                        pb = fm.portal_partner[u_o]
+                        if pb >= 0 and fm.comp_of[pb] == fm.start_comp:
+                            if best_p is None or d_o < best_p[0]:
+                                best_p = (d_o, u_o)
+                    if best_p is not None and st.fixed_teleport(t, best_p[1], wait=False):
+                        any_today = True
+                        continue
+                # 6) Only allow a medium hop (<= 7 steps) if team is hitting the 18-AP ceiling!
+                if st.ap[t] >= 16:
+                    best_far: tuple[float, int] | None = None
+                    for u_o, d_o in od.items():
+                        if d_o > 7 or not st.occupied[u_o]:
+                            continue
+                        for nb in fm.adj[u_o]:
+                            if not _is_legal_mid_tile(t, nb, min_ev=lam + 0.001):
+                                continue
+                            sc_f = (fm.ev_ratio[nb] * 100.0 + (25.0 if fm.tile_type[nb] in (302, 306) else 0.0)) - d_o * 9.0
+                            if best_far is None or sc_f > best_far[0]:
+                                best_far = (sc_f, nb)
+                    if best_far is not None and st.move_and_capture(t, best_far[1], wait=False):
+                        any_today = True
+
+        if st.day >= fm.season_days:
+            break
+        st.end_day()
+
+    return st
+
+
 # =============================================================================
 # 3. EXACT STACKED STRATEGIC BUFF-CHAIN PLANNER (`StackedBuffChainPlanner`)
 # =============================================================================
@@ -1999,6 +2192,105 @@ class StackedBuffChainPlanner:
     def __init__(self, fm: FastMap) -> None:
         self.fm = fm
 
+    def _unify_mainland_components(
+        self,
+        st: FastState,
+        protected: set[int],
+    ) -> FastState:
+        """Bridge disconnected owned sub-islands on mainland C0 into ONE hex-connected component.
+
+        Crucial whenever portal returns or multi-team openings leave mainland teams on
+        two separate owned islands within `start_comp` (which otherwise breaks single-anchor
+        owned-BFS and Flying Raijin connectivity).
+        """
+        fm = st.fm
+        for _bridge_round in range(6):
+            unbuffed = [
+                t for t in st.unlocked_teams()
+                if st.wm[t] == 0 and st.sup[t] == 0 and fm.comp_of[st.pos[t]] == fm.start_comp
+            ]
+            if len(unbuffed) < 2:
+                # Also check if single mainland team is disconnected from start_idx
+                if len(unbuffed) == 1 and st.occupied[fm.start_idx]:
+                    t0 = unbuffed[0]
+                    occ0 = set(st.owned_bfs_all(st.pos[t0]).keys())
+                    if fm.start_idx in occ0:
+                        break
+                    comp_a = occ0
+                    comp_b = set(st.owned_bfs_all(fm.start_idx).keys())
+                    t_mover = t0
+                else:
+                    break
+            else:
+                # Group mainland teams by their hex-connected owned component
+                comp_by_t: dict[int, set[int]] = {}
+                for t in unbuffed:
+                    comp_by_t[t] = set(st.owned_bfs_all(st.pos[t]).keys())
+                # Pick the team in the largest component as anchor; find any team NOT in it
+                anchor_t = max(unbuffed, key=lambda t: len(comp_by_t[t]))
+                comp_b = comp_by_t[anchor_t]
+                others = [t for t in unbuffed if st.pos[t] not in comp_b]
+                if not others:
+                    break
+                t_mover = others[0]
+                comp_a = comp_by_t[t_mover]
+
+            # Find closest pair `(u_a in comp_a, u_b in comp_b)` in physical mainland distance
+            best_pair: tuple[int, int, int] | None = None
+            # Sample boundary nodes of comp_a and comp_b for speed
+            front_a = [u for u in comp_a if any(not st.occupied[nb] and fm.comp_of[nb] == fm.start_comp for nb in fm.adj[u])] or list(comp_a)
+            front_b = [u for u in comp_b if any(not st.occupied[nb] and fm.comp_of[nb] == fm.start_comp for nb in fm.adj[u])] or list(comp_b)
+            for ua in front_a[:60]:
+                for ub in front_b[:60]:
+                    d = int(fm.dist_phys[ua, ub])
+                    if best_pair is None or d < best_pair[0]:
+                        best_pair = (d, ua, ub)
+            if best_pair is None or best_pair[0] >= INF_DIST:
+                break
+            _, ua_best, ub_best = best_pair
+            # Route from t_mover's position (or ua_best) to ub_best strictly on mainland (no portal!)
+            path = _shortest_corridor_nodes(
+                fm, st, st.pos[t_mover], ub_best,
+                avoid=protected - {ub_best},
+                allow_portal=False,
+                pre_bagua=not st.has_bagua,
+            )
+            if not path or len(path) < 2:
+                # Retry allowing crossing non-tower protected L6 tiles if completely blocked
+                soft_avoid = {
+                    u for u in protected
+                    if fm.tile_type[u] in (202, 304, 305, 901)
+                }
+                path = _shortest_corridor_nodes(
+                    fm, st, st.pos[t_mover], ub_best,
+                    avoid=soft_avoid - {ub_best},
+                    allow_portal=False,
+                    pre_bagua=not st.has_bagua,
+                )
+            if not path or len(path) < 2:
+                break
+            day_lim = st.day + 20
+            progressed = False
+            for u in path[1:]:
+                if st.occupied[u]:
+                    if u in comp_b:
+                        break
+                    continue
+                if st.day > day_lim or st.season_over:
+                    break
+                if self._move_and_capture_with_idle_work(
+                    st, t_mover, u, allow_portal=False, protected=protected
+                ):
+                    progressed = True
+                    # Check if we just touched comp_b!
+                    if any(nb in comp_b for nb in fm.adj[u]):
+                        break
+                else:
+                    break
+            if not progressed:
+                break
+        return st
+
     def _pave_mainland_frontiers(
         self,
         state: FastState,
@@ -2006,9 +2298,9 @@ class StackedBuffChainPlanner:
         protected: set[int],
     ) -> FastState:
         """Use ALL unbuffed mainland teams IN PARALLEL to pave high-EV corridors touching every target."""
-        st = state.clone()
+        st = self._unify_mainland_components(state.clone(), protected)
         fm = st.fm
-        for _wave in range(len(targets) + 4):
+        for _wave in range(len(targets) + 8):
             unbuffed = [
                 t for t in st.unlocked_teams()
                 if st.wm[t] == 0 and st.sup[t] == 0 and fm.comp_of[st.pos[t]] == fm.start_comp
@@ -2018,11 +2310,19 @@ class StackedBuffChainPlanner:
             if not unbuffed:
                 break
 
-            anchor = next(
-                (st.pos[t] for t in unbuffed if fm.comp_of[st.pos[t]] == fm.start_comp and st.occupied[st.pos[t]]),
-                fm.start_idx,
-            )
-            main_occ = set(st.owned_bfs_all(anchor).keys())
+            # Always anchor on the LARGEST mainland owned component containing an unbuffed mainland team
+            main_teams = [t for t in unbuffed if fm.comp_of[st.pos[t]] == fm.start_comp and st.occupied[st.pos[t]]]
+            if main_teams:
+                comp_sizes = {t: set(st.owned_bfs_all(st.pos[t]).keys()) for t in main_teams}
+                anchor_t = max(main_teams, key=lambda t: len(comp_sizes[t]))
+                main_occ = comp_sizes[anchor_t]
+                # Only assign mainland teams that belong to `main_occ` (or non-mainland teams via portal)
+                active_pavers = [t for t in unbuffed if st.pos[t] in main_occ or fm.comp_of[st.pos[t]] != fm.start_comp]
+                if not active_pavers:
+                    active_pavers = [anchor_t]
+            else:
+                main_occ = set(st.owned_bfs_all(fm.start_idx).keys()) if st.occupied[fm.start_idx] else set()
+                active_pavers = unbuffed
 
             uncovered = [
                 u for u in targets
@@ -2033,11 +2333,11 @@ class StackedBuffChainPlanner:
             if not uncovered:
                 break
 
-            # Assign distinct nearest uncovered targets to ALL unbuffed teams in parallel
+            # Assign distinct nearest uncovered targets to ALL active_pavers in parallel
             assigned_u: set[int] = set()
             team_paths: dict[int, list[int]] = {}
             pairs = []
-            for t in unbuffed:
+            for t in active_pavers:
                 for u in uncovered:
                     d_tu = int(fm.dist_tp[st.pos[t], u])
                     pairs.append((d_tu, t, u))
@@ -2051,9 +2351,29 @@ class StackedBuffChainPlanner:
                     allow_portal=(fm.comp_of[st.pos[t]] != fm.start_comp),
                     pre_bagua=not st.has_bagua,
                 )
-                if p and len(p) >= 2:
-                    team_paths[t] = p
-                    assigned_u.add(u)
+                if p and len(p) >= 3:
+                    # Must have at least 1 unoccupied intermediate tile to actually pave!
+                    if any(not st.occupied[x] for x in p[1:-1]):
+                        team_paths[t] = p
+                        assigned_u.add(u)
+            if not team_paths:
+                # Fallback: relax reserved-L6 avoidance if a target was walled in by protected L6s
+                hard_avoid = {
+                    x for x in protected
+                    if fm.tile_type[x] in (202, 304, 305, 901)
+                }
+                for _, t, u in pairs:
+                    if t in team_paths or u in assigned_u:
+                        continue
+                    p = _shortest_corridor_nodes(
+                        fm, st, st.pos[t], u,
+                        avoid=hard_avoid - {u},
+                        allow_portal=(fm.comp_of[st.pos[t]] != fm.start_comp),
+                        pre_bagua=not st.has_bagua,
+                    )
+                    if p and len(p) >= 3 and any(not st.occupied[x] for x in p[1:-1]):
+                        team_paths[t] = p
+                        assigned_u.add(u)
             if not team_paths:
                 break
 
@@ -2061,7 +2381,8 @@ class StackedBuffChainPlanner:
             ptrs = {t: 1 for t in team_paths}
             ends = {t: len(p) - 1 for t, p in team_paths.items()}
             hit_any = False
-            day_lim = st.day + 12
+            any_progress_wave = False
+            day_lim = st.day + 22
             while not hit_any and not st.season_over and st.day <= day_lim:
                 while True:
                     stepped = False
@@ -2073,7 +2394,8 @@ class StackedBuffChainPlanner:
                                 break
                             ptrs[t] += 1
                         if ptrs[t] >= end_k:
-                            hit_any = True
+                            if any_progress_wave:
+                                hit_any = True
                             continue
                         i = ptrs[t]
                         u = path[i]
@@ -2082,18 +2404,21 @@ class StackedBuffChainPlanner:
                             if st.fixed_teleport(t, prev, wait=False):
                                 ptrs[t] += 1
                                 stepped = True
+                                any_progress_wave = True
                             continue
                         if fm.tile_type[u] == 305:
                             if i + 1 < len(path) and fm.portal_partner[u] == path[i + 1]:
                                 if st.fixed_teleport(t, u, wait=False):
                                     ptrs[t] += 2
                                     stepped = True
+                                    any_progress_wave = True
                             else:
                                 hit_any = True
                             continue
                         if st.move_and_capture(t, u, wait=False, allow_portal=True):
                             ptrs[t] += 1
                             stepped = True
+                            any_progress_wave = True
                             if ptrs[t] >= end_k:
                                 hit_any = True
                     if not stepped or hit_any:
@@ -2116,6 +2441,8 @@ class StackedBuffChainPlanner:
                             if not st.move_and_capture(t_idle, nxt_i, wait=False):
                                 break
                 st.end_day()
+            if not any_progress_wave:
+                break
         return st
 
     def _find_contiguous_drain(
@@ -2753,8 +3080,19 @@ class StackedBuffChainPlanner:
         state: FastState,
         *,
         pave_frontiers: bool = True,
+        float_extra_supply: bool = False,
+        early_single_wm_rocket: bool = False,
     ) -> tuple[FastState, dict[str, Any]]:
-        """Solve & execute the optimal multi-team Stacked Strategic Buff Chain on `state`."""
+        """Solve & execute the optimal multi-team Stacked Strategic Buff Chain on `state`.
+
+        Options:
+          - `float_extra_supply`: Keep pure-L6 extra Supply towers unclaimed so downstream
+            `alternating.sweep` / `floating_supply.repair` + `terminal_exchange` can weave
+            them into the sweep with zero extra OTM!
+          - `early_single_wm_rocket`: For Lv1 0-Buy right after Bagua, fire ONLY 1 carrier
+            (either 1 WM tower or 1 stacked Supply+WM pair) on high-EXP Bosses/Trainings
+            to rocket past Lv190 early while preserving the remaining towers for late harvest!
+        """
         fm = self.fm
         t0 = time.perf_counter()
 
@@ -2768,21 +3106,36 @@ class StackedBuffChainPlanner:
         if not (rem_sup or rem_wm or active_buffs):
             return state.clone(), {"skipped": True, "reason": "no_unclaimed_buff_towers"}
 
-        # Protected set during frontier paving (reserve 44 contiguous L6 tiles so all Supply & WM drains hit L6!)
-        res_l6 = _reserved_l6_drain_tiles(fm, state, reserve_count=44)
+        # Protected set during frontier paving (reserve 32 contiguous L6 tiles so all Supply & WM drains hit L6!)
+        res_l6 = _reserved_l6_drain_tiles(fm, state, reserve_count=32)
         protected = set(rem_sup) | set(rem_wm) | set(rem_boss) | set(rem_train) | res_l6
 
         # 1. Pave mainland connected frontier touching all mainland towers, bosses, trainings, and L6 core
         base = state.clone()
         if pave_frontiers:
-            mainland_targets = [
-                u for u in (rem_sup + rem_wm + rem_boss + rem_train)
-                if fm.comp_of[u] == fm.start_comp
-            ]
-            # Also ensure reserved L6 core is touched!
-            if res_l6:
-                mainland_targets.append(next(iter(sorted(res_l6))))
+            if early_single_wm_rocket:
+                # For Lv1 Rollover Rocket: ONLY pave to the CLOSEST 1 WM tower + its nearest 3 high-EXP bosses/trainings!
+                # Do NOT waste 14 days paving to all 11 mainland landmarks before smashing Lv190!
+                unbuf_m = [t for t in base.unlocked_teams() if fm.comp_of[base.pos[t]] == fm.start_comp]
+                main_wm_c = [u for u in rem_wm if fm.comp_of[u] == fm.start_comp]
+                main_bt_c = [u for u in (rem_boss + rem_train) if fm.comp_of[u] == fm.start_comp]
+                if main_wm_c and unbuf_m:
+                    best_w = min(main_wm_c, key=lambda w: min(int(fm.dist_phys[base.pos[t], w]) for t in unbuf_m))
+                    near_bt = sorted(main_bt_c, key=lambda u: (int(fm.dist_phys[best_w, u]), -fm.base_exp[u]))[:4]
+                    mainland_targets = [best_w] + near_bt
+                else:
+                    mainland_targets = [u for u in (rem_wm + rem_boss + rem_train) if fm.comp_of[u] == fm.start_comp][:4]
+            else:
+                mainland_targets = [
+                    u for u in (rem_sup + rem_wm + rem_boss + rem_train)
+                    if fm.comp_of[u] == fm.start_comp
+                ]
+                if res_l6:
+                    mainland_targets.append(next(iter(sorted(res_l6))))
             base = self._pave_mainland_frontiers(base, mainland_targets, protected)
+        else:
+            # Even if pave_frontiers=False (e.g. after sweep_protected_midgame), ensure mainland is unified!
+            base = self._unify_mainland_components(base, protected)
 
         # Refresh remaining items after paving
         rem_sup = [i for i, _ in fm.supply_tower_idxs if not base.occupied[i]]
@@ -2828,20 +3181,35 @@ class StackedBuffChainPlanner:
         #    Each template is a list of carrier jobs: (tower_list, super_targets_list)
         templates: list[tuple[str, list[tuple[list[int], list[int]]]]] = []
 
-        if len(main_sup) >= 1 and len(main_wm) >= 1:
+        if early_single_wm_rocket and main_wm:
+            # Lv1 Post-Bagua Rollover Rocket: fire ONLY 1 carrier to smash straight past Lv190
+            # while leaving the remaining WM + Supply tower(s) untouched for Late Stacked Harvest!
+            all_supers = sorted(main_boss + main_train, key=lambda u: (-fm.base_exp[u] - fm.wm_bonus[u], int(fm.dist_phys[main_wm[0], u])))
+            for w1 in main_wm:
+                # Option R1: 1 unstacked WM tower hitting top 4-6 bosses+trainings (preserves BOTH Supply towers!)
+                cap_w = fm.tower_count[w1]
+                supers_w = sorted(
+                    main_boss + main_train,
+                    key=lambda u: (-fm.base_exp[u] - fm.wm_bonus[u], int(fm.dist_phys[w1, u])),
+                )[: min(cap_w, 5)]
+                if supers_w:
+                    templates.append((f"rocket_1wm({w1})", [([w1], supers_w)]))
+                # Option R2: 1 stacked (s1 -> w1) carrier hitting all mainland bosses (rockets Lv190 + saves 360f+ Supply!)
+                for s1 in main_sup:
+                    boss_cap = min(fm.tower_count[s1] - 1, cap_w)
+                    bosses_s = sorted(main_boss, key=lambda b: (-fm.wm_bonus[b], int(fm.dist_phys[w1, b])))[:boss_cap]
+                    if bosses_s:
+                        templates.append((f"rocket_stk({s1}->{w1})", [([s1, w1], bosses_s)]))
+        elif len(main_sup) >= 1 and len(main_wm) >= 1:
             # Template Family A: Single Stacked Carrier (s1 -> w1) takes ALL mainland Bosses (gets +80f Supply & +WM on EVERY Boss!)
             #   while second WM tower w2 (sup == 0!) takes ALL mainland Trainings (+208 WM, 0 Supply wasted!)
-            #   and second Supply tower s2 drains purely on contiguous L6s (60f/charge!)
+            #   and second Supply tower s2 either drains purely on contiguous L6s OR floats for alternating/floating_supply!
             for s1 in main_sup:
                 other_sups = [s for s in main_sup if s != s1]
                 for w1 in main_wm:
                     other_wms = [w for w in main_wm if w != w1]
-                    # Check charge capacity of stacked carrier (s1 -> w1):
-                    # s1 pays 1 charge on w1, leaving k_s1 - 1 supply charges & k_w1 wm charges
                     sup_after = fm.tower_count[s1] - 1
                     wm_after = fm.tower_count[w1]
-                    # Sub-template A1: Stacked carrier hits ALL mainland bosses (up to min(sup_after, wm_after));
-                    #   if other_wms exists, other_wms hits all trainings!
                     boss_cap = min(sup_after, wm_after)
                     bosses_for_stk = sorted(main_boss, key=lambda b: (-fm.wm_bonus[b], int(fm.dist_phys[w1, b])))[:boss_cap]
                     rem_b = [b for b in main_boss if b not in bosses_for_stk]
@@ -2851,33 +3219,25 @@ class StackedBuffChainPlanner:
                         for w_ex in other_wms[1:]:
                             jobs.append(([w_ex], []))
                     else:
-                        # Single WM tower: stacked carrier hits bosses first (while sup>0), then trainings after sup==0 if wm_after > sup_after
                         extra_tr = main_train[: max(0, wm_after - len(bosses_for_stk))]
                         jobs[0] = ([s1, w1], bosses_for_stk + extra_tr)
-                    for s_ex in other_sups:
-                        jobs.append(([s_ex], []))
-                    templates.append((f"stacked_1({s1}->{w1})", jobs))
+                    if not float_extra_supply:
+                        for s_ex in other_sups:
+                            jobs.append(([s_ex], []))
+                    templates.append((f"stacked_1({s1}->{w1}){'_flt' if float_extra_supply else ''}", jobs))
 
-                    # Sub-template A2: If wm_after > sup_after and some training is super close to w1,
-                    #   split trainings between stacked carrier (AFTER sup drains) and w2!
                     if other_wms and len(main_train) >= 2:
-                        # Assign nearest training to w2, rest or split by proximity to w1 vs w2
-                        tr_w1 = [tr for tr in main_train if int(fm.dist_phys[w1, tr]) + 3 < int(fm.dist_phys[other_wms[0], tr])]
-                        tr_w2 = [tr for tr in main_train if tr not in tr_w1]
-                        if tr_w1 and len(bosses_for_stk) + len(tr_w1) <= wm_after and len(bosses_for_stk) <= sup_after:
-                            # Wait: only if sup_after == len(bosses_for_stk) so sup hits 0 before tr_w1!
-                            # Otherwise hitting tr_w1 while sup>0 wastes Supply!
-                            pass
-                        # Alternative split: split bosses by proximity if 2 WM towers, stacked takes nearest scroll bosses + L5 bosses!
                         if len(main_boss) >= 3:
                             for split_k in range(2, len(main_boss)):
                                 b_a = bosses_for_stk[:split_k]
                                 b_b = [b for b in main_boss if b not in b_a]
-                                jobs2 = [([s1, w1], b_a), ([other_wms[0]], b_b + main_train)] + [([sx], []) for sx in other_sups]
+                                jobs2 = [([s1, w1], b_a), ([other_wms[0]], b_b + main_train)]
+                                if not float_extra_supply:
+                                    jobs2.extend([([sx], []) for sx in other_sups])
                                 templates.append((f"stacked_split{split_k}({s1}->{w1})", jobs2))
 
             # Template Family B: Double Stacked Carriers (s1->w1 AND s2->w2) if >=2 of each
-            if len(main_sup) >= 2 and len(main_wm) >= 2:
+            if len(main_sup) >= 2 and len(main_wm) >= 2 and not float_extra_supply:
                 s_a, s_b = main_sup[0], main_sup[1]
                 for w_a, w_b in ((main_wm[0], main_wm[1]), (main_wm[1], main_wm[0])):
                     b_a = [b for b in main_boss if int(fm.dist_phys[w_a, b]) <= int(fm.dist_phys[w_b, b])]
@@ -2888,29 +3248,28 @@ class StackedBuffChainPlanner:
                             [([s_a, w_a], b_a), ([s_b, w_b], b_b)],
                         ))
 
-        # Template Family C: Unstacked Baseline (WM towers take Bosses+Trainings, Supply towers drain L6s)
-        if main_wm or main_sup:
+        # Template Family C: Unstacked Baseline (WM towers take Bosses+Trainings, Supply towers drain L6s or float)
+        if not early_single_wm_rocket and (main_wm or main_sup):
+            sup_jobs = [] if float_extra_supply else [([sx], []) for sx in main_sup]
             jobs_u: list[tuple[list[int], list[int]]] = []
             if len(main_wm) == 2:
                 w0, w1 = main_wm[0], main_wm[1]
-                # Partition super targets between w0 and w1 by proximity (respecting capacities)
                 all_sup_t = main_boss + main_train
                 for mask in range(1 << len(all_sup_t)):
                     g0 = [all_sup_t[i] for i in range(len(all_sup_t)) if (mask >> i) & 1]
                     g1 = [all_sup_t[i] for i in range(len(all_sup_t)) if not ((mask >> i) & 1)]
                     if len(g0) <= fm.tower_count[w0] and len(g1) <= fm.tower_count[w1]:
-                        # Keep only balanced / proximity-coherent partitions (filter by distance sum)
                         d_sum = sum(int(fm.dist_phys[w0, u]) for u in g0) + sum(int(fm.dist_phys[w1, u]) for u in g1)
-                        jobs_u.append((d_sum, [([w0], g0), ([w1], g1)] + [([sx], []) for sx in main_sup]))  # type: ignore[arg-type]
+                        jobs_u.append((d_sum, [([w0], g0), ([w1], g1)] + sup_jobs))  # type: ignore[arg-type]
                 jobs_u.sort(key=lambda x: x[0])  # type: ignore[index]
                 for idx_u, (_, jb) in enumerate(jobs_u[:4]):  # type: ignore[misc]
-                    templates.append((f"unstacked_{idx_u}", jb))
+                    templates.append((f"unstacked_{idx_u}{'_flt' if float_extra_supply else ''}", jb))
             elif len(main_wm) == 1:
                 w0 = main_wm[0]
                 all_sup_t = sorted(main_boss + main_train, key=lambda u: -fm.wm_bonus[u])[: fm.tower_count[w0]]
-                templates.append(("unstacked_1wm", [([w0], all_sup_t)] + [([sx], []) for sx in main_sup]))
-            else:
-                templates.append(("supply_only", [([sx], []) for sx in main_sup]))
+                templates.append(("unstacked_1wm", [([w0], all_sup_t)] + sup_jobs))
+            elif sup_jobs:
+                templates.append(("supply_only", sup_jobs))
 
         # 4. Evaluate EVERY template via exact per-carrier sequencing + live FastState execution!
         #    Order jobs so any job containing scroll-granting Lv6 bosses runs FIRST (replenishing scrolls for later jobs!)
@@ -3018,7 +3377,7 @@ class StackedBuffChainPlanner:
 
                 rem_tr_left = [u for u in main_train if not cur_st.occupied[u]]
                 rem_b_left = [u for u in main_boss if not cur_st.occupied[u]]
-                miss_pen = sum(fm.wm_bonus[u] for u in rem_tr_left + rem_b_left)
+                miss_pen = 0 if early_single_wm_rocket else sum(fm.wm_bonus[u] for u in rem_tr_left + rem_b_left)
                 sc_val = _state_score(cur_st) - float(miss_pen)
                 if sc_val > best_obj:
                     best_obj = sc_val

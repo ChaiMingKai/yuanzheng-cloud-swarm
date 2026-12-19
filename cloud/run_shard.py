@@ -88,8 +88,11 @@ def build_cmd(task: dict[str, Any], out_dir: Path) -> list[str]:
             cmd.extend(["--input", str(ROOT / task["input"])])
         for key, flag in [
             ("engine", "--engine"),
+            ("style", "--style"),
+            ("iterations", "--iterations"),
             ("polish_s", "--polish-s"),
             ("circuit_s", "--circuit-s"),
+            ("artillery_s", "--artillery-s"),
             ("time_budget", "--time-budget"),
             ("toll", "--toll"),
             ("truncate_day", "--truncate-day"),
