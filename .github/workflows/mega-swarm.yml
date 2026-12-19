@@ -1,23 +1,24 @@
-name: v5 Zero-Seed Cloud Swarm
+name: S25 80-vCPU Mega-Swarm
 
 on:
   workflow_dispatch:
     inputs:
       preset:
-        description: "Blind-search cloud preset"
+        description: "Cloud swarm matrix preset (s25_mega_20 = 10x Lv1 + 10x Lv190 on 80 vCPUs)"
         required: true
-        default: "wave1_blitz_20"
+        default: "s25_mega_20"
         type: choice
         options:
+          - s25_mega_20
+          - s25_lv1_20
+          - s25_lv190_20
+          - custom_json
           - smoke_test
           - wave1_blitz_20
           - all_seasons_20
           - s26_lv1_20
-          - s25_lv1_20
-          - s25_lv190_20
           - s24_20
           - s23_20
-          - custom_json
       budget:
         description: "SearchBudget preset passed to `python -m solver solve --budget`"
         required: true
@@ -37,22 +38,27 @@ on:
           - "1"
           - "4"
       scale:
-        description: "Optional SearchBudget scale multiplier (e.g. 1.0, 2.0); empty = preset default"
+        description: "Optional SearchBudget scale override (empty = per-shard manifest or preset default)"
         required: false
         default: ""
         type: string
       seconds:
-        description: "Optional wall-clock timeout override in seconds; empty = preset default (420 for wave1_blitz_20, 1800 for cloud)"
+        description: "Wall-clock timeout override in seconds (e.g. 1350; empty = manifest or preset default)"
         required: false
-        default: ""
+        default: "1350"
         type: string
       seed_base:
-        description: "Deterministic base RNG seed across shards"
+        description: "Deterministic base RNG seed offset across shards"
         required: false
         default: "0"
         type: string
+      wave_id:
+        description: "Wave identifier tag for artifacts and scoreboard"
+        required: false
+        default: "wave_1"
+        type: string
       resume_run_id:
-        description: "Optional prior run ID whose `v5-swarm-winners-*` artifact seeds `--resume-checkpoint` (empty = 100% blind zero-seed)"
+        description: "Optional prior run ID whose winners artifact seeds `--resume-checkpoint`"
         required: false
         default: ""
         type: string
@@ -65,6 +71,10 @@ on:
 permissions:
   contents: read
   actions: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
   plan:
@@ -89,9 +99,10 @@ jobs:
             --scale="${{ inputs.scale }}" \
             --seconds="${{ inputs.seconds }}" \
             --seed-base="${{ inputs.seed_base }}" \
+            --wave-id="${{ inputs.wave_id }}" \
             --custom-matrix="$CUSTOM_MATRIX")
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-          echo "Planned shards:"
+          echo "Planned shards (${{ inputs.wave_id }}):"
           echo "$MATRIX" | python -m json.tool
 
   swarm:
@@ -113,7 +124,7 @@ jobs:
           cache-dependency-path: requirements.txt
       - name: Install solver dependencies
         run: pip install -q -r requirements.txt
-      - name: Download Wave-1 winners checkpoint (if resume_run_id set)
+      - name: Download prior winners checkpoint (if resume_run_id set)
         if: ${{ inputs.resume_run_id != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -121,7 +132,7 @@ jobs:
         run: |
           mkdir -p resume_bundle
           gh run download "$RESUME_RUN_ID" -R "$GITHUB_REPOSITORY" -p "v5-swarm-winners-*" -D resume_bundle || true
-      - name: Run v5 solver shard ${{ matrix.name }}
+      - name: Run solver shard ${{ matrix.name }}
         env:
           JOB_JSON: ${{ toJson(matrix) }}
           SOLVER_CP_WORKERS: ${{ matrix.cp_workers }}
@@ -137,9 +148,10 @@ jobs:
             CKPT=$(find resume_bundle -path "*/${{ matrix.group }}/champion.json" -print -quit)
             if [ -n "$CKPT" ]; then
               RESUME_ARGS="--resume-checkpoint $CKPT"
-              echo "Relaying from checkpoint: $CKPT"
+              echo "Relaying from prior run checkpoint: $CKPT"
             fi
           fi
+          echo "Launching shard ${{ matrix.name }} (workers=${SOLVER_CP_WORKERS}): python -B -u -m solver solve ${{ matrix.cli_args }} $RESUME_ARGS"
           python -B -u -m solver solve ${{ matrix.cli_args }} $RESUME_ARGS --out-dir "out/${{ matrix.name }}"
       - name: Upload shard artifact
         if: always()
@@ -169,17 +181,17 @@ jobs:
         with:
           path: downloaded_shards
           pattern: shard-*
-      - name: Merge shards via `python -m solver merge` + `double_verify_route_file`
+      - name: Merge and double-verify all 20 shards
         env:
           SOLVER_CP_WORKERS: "4"
           OMP_NUM_THREADS: "1"
           OPENBLAS_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: |
-          python -B -u cloud/aggregate.py --shards-dir downloaded_shards --out-dir winners
-      - name: Upload combined winners artifact
+          python -B -u cloud/aggregate.py --shards-dir downloaded_shards --out-dir winners --wave-id "${{ inputs.wave_id }}"
+      - name: Upload combined winners and elite pool artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v5-swarm-winners-${{ inputs.preset }}-${{ inputs.budget }}
+          name: v5-swarm-winners-${{ inputs.wave_id }}
           path: winners
           retention-days: 30

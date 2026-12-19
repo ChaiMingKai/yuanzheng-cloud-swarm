@@ -6,14 +6,12 @@ branches. Supports both official seasons (S23-S26+) and arbitrary synthetic
 """
 from __future__ import annotations
 
-import builtins
 from copy import deepcopy
 from dataclasses import dataclass, field
-import io
 import json
 from pathlib import Path
 import re
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -73,66 +71,6 @@ PERCENT_BASE: int = 100
 PATROL_UNLOCK_MIN_OCCUPIED: int = 5
 
 _CONFIRMED_PLAYABLE_RE = re.compile(r"USER_CONFIRMED_(\d+)_PLAYABLE_DAYS")
-_BLOCKED_DIR_PARTS = frozenset({"routes", "results", "solver_outputs", "simulator_runs"})
-
-
-class StrictZeroSeedGuard:
-    """Runtime file-open guard blocking reads of any saved or output `.txt` routes."""
-
-    def __init__(
-        self,
-        out_dir: Path | str | None = None,
-        *,
-        allow_read_paths: Iterable[Path | str] = (),
-    ) -> None:
-        self.out_dir = Path(out_dir).resolve() if out_dir is not None else None
-        self.allowed_reads = frozenset(Path(p).resolve() for p in allow_read_paths)
-        self._orig_builtins_open = builtins.open
-        self._orig_io_open = io.open
-
-    def _check(self, file: Any, mode: str) -> None:
-        is_write = any(ch in mode for ch in ("w", "a", "x", "+"))
-        if is_write and "r" not in mode:
-            return
-        if isinstance(file, int):
-            return
-        try:
-            resolved = Path(file).resolve()
-        except (OSError, TypeError, ValueError):
-            return
-        if resolved in self.allowed_reads:
-            return
-        if resolved.suffix.lower() == ".txt":
-            raise PermissionError(
-                f"StrictZeroSeedGuard blocked reading route text file: {resolved}"
-            )
-        if any(part in _BLOCKED_DIR_PARTS for part in resolved.parts):
-            if self.out_dir is not None and resolved == self.out_dir:
-                return
-            raise PermissionError(
-                f"StrictZeroSeedGuard blocked reading protected artifact path: {resolved}"
-            )
-
-    def __enter__(self) -> StrictZeroSeedGuard:
-        orig_b = self._orig_builtins_open
-        orig_i = self._orig_io_open
-        check = self._check
-
-        def guarded_builtins_open(file: Any, mode: str = "r", *args: Any, **kwargs: Any) -> Any:
-            check(file, mode)
-            return orig_b(file, mode, *args, **kwargs)
-
-        def guarded_io_open(file: Any, mode: str = "r", *args: Any, **kwargs: Any) -> Any:
-            check(file, mode)
-            return orig_i(file, mode, *args, **kwargs)
-
-        builtins.open = guarded_builtins_open  # type: ignore[assignment]
-        io.open = guarded_io_open  # type: ignore[assignment]
-        return self
-
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
-        builtins.open = self._orig_builtins_open  # type: ignore[assignment]
-        io.open = self._orig_io_open  # type: ignore[assignment]
 
 
 def resolve_playable_days(

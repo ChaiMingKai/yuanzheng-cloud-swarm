@@ -1,6 +1,12 @@
-numpy>=1.26
-scipy>=1.11
-networkx>=3.2
-ortools>=9.11
-protobuf>=4.25
+# Core simulator and rules engine dependencies
+pillow>=10.0
+numpy>=1.24
+protobuf>=4.21
+
+# Solver optimization backends (HiGHS + CP-SAT)
+scipy>=1.9
+ortools>=9.8; python_version < "3.14"
+networkx>=3.0
+
+# Testing
 pytest>=8.0

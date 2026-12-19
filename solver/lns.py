@@ -1,9 +1,4 @@
-"""Cross-period anytime Large Neighborhood Search (LNS) route optimizer.
-
-Orchestrates initial master portfolio generation, six macro cross-period
-destroy-and-repair operator families, multi-scale sliding/bottleneck coupled
-window solves, simulated annealing acceptance, and endgame residue polishing.
-"""
+"""Cross-period anytime Large Neighborhood Search (LNS) and Genetic Crossover route optimizer."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -13,14 +8,17 @@ import time
 
 from solver.bounds import admissible_upper_bound
 from solver.budget import SearchBudget
-from solver.fast_sim import FastSim, replay_route_lines
+from solver.fast_sim import FastSim, _split_day_chunks, replay_route_lines
 from solver.master_plan import generate_initial_portfolio
 from solver.model import PERCENT_BASE, RouteCandidate, SeasonModel
 from solver.subproblem import (
     MacroDirective,
     extract_route_resolutions,
+    optimize_route_otm_and_scrolls,
     polish_endgame_residue,
+    recombine_routes,
     solve_coupled_window,
+    surgical_leaf_swap_and_graft,
 )
 
 
@@ -62,11 +60,56 @@ def _global_admissible_ub(model: SeasonModel, budget: SearchBudget) -> int:
     return ub
 
 
-def _clamp_subproblem_budget(budget: SearchBudget, remaining_sec: float, *, allow_double: bool = False) -> SearchBudget:
+def _clamp_subproblem_budget(
+    budget: SearchBudget, remaining_sec: float, *, allow_double: bool = False
+) -> SearchBudget:
     floor_sec = 1.0 / float(PERCENT_BASE)
     eff_total = max(floor_sec, remaining_sec)
     cap_s = budget.subproblem_seconds * (2.0 if allow_double else 1.0)
     return replace(budget, total_seconds=eff_total, subproblem_seconds=max(floor_sec, min(cap_s, eff_total)))
+
+
+def _daily_otm_hotspots(model: SeasonModel, lines: list[str]) -> list[int]:
+    """Return top days ranked by intra-day OTM food wasted in `lines`."""
+    try:
+        sim = FastSim(model)
+        otm_by_day: dict[int, int] = {}
+        t_map = model.tile_to_idx
+        for header_day, actions in _split_day_chunks(lines):
+            for act in actions:
+                cmd, tid, target = act["kind"], act["team_id"], act["target_tile_id"]
+                if cmd == "END_DAY":
+                    sim.end_day()
+                elif cmd == "BUY_LEVEL":
+                    sim.buy_level(tid, act["amount"])
+                elif cmd == "SELECT_TEAM":
+                    sim.select_team(tid)
+                elif cmd == "CLAIM_WEEKLY":
+                    sim.claim_weekly(act["amount"])
+                elif cmd == "PATROL":
+                    sim.patrol()
+                elif cmd == "MOVE":
+                    b_otm = sim.total_otm
+                    di = t_map.get(target)
+                    if di is not None:
+                        sim.step_walk(tid, di, family=act["family"])
+                    d_otm = sim.total_otm - b_otm
+                    if d_otm > 0:
+                        otm_by_day[sim.day] = otm_by_day.get(sim.day, 0) + d_otm
+                elif cmd == "TELEPORT":
+                    sim.step_portal(tid)
+                elif cmd == "SCROLL_TELEPORT":
+                    di = t_map.get(target)
+                    if di is not None:
+                        sim.step_scroll(tid, di)
+                elif cmd in ("OCCUPY", "TRADE", "TRAIN"):
+                    di = t_map.get(target)
+                    if di is not None and not (cmd == "OCCUPY" and model.tile_type[di] == 305):
+                        sim.resolve_current_tile(tid)
+        ranked = sorted(((v, d) for d, v in otm_by_day.items() if v >= 40), reverse=True)
+        return [d for _, d in ranked[:6]]
+    except Exception:
+        return []
 
 
 def _find_bottleneck_days(model: SeasonModel, cand: RouteCandidate) -> list[int]:
@@ -74,6 +117,7 @@ def _find_bottleneck_days(model: SeasonModel, cand: RouteCandidate) -> list[int]
     q_day = max(2, (s_days // 2) // 2)
     pivots: set[int] = {1, q_day, max(2, s_days // 2)}
     if cand.bagua_day is not None:
+        pivots.add(max(1, cand.bagua_day - 4))
         pivots.add(max(1, cand.bagua_day - 2))
         pivots.add(cand.bagua_day)
     for st in model.camp_stages:
@@ -87,15 +131,25 @@ def _find_bottleneck_days(model: SeasonModel, cand: RouteCandidate) -> list[int]
         if dy > last_act_d:
             last_act_d = dy
         if idx in wt_set or idx in camp_set:
+            pivots.add(max(1, dy - 2))
             pivots.add(max(1, dy - 1))
             pivots.add(dy)
+    for hot_d in _daily_otm_hotspots(model, cand.lines):
+        pivots.add(max(1, hot_d - 2))
+        pivots.add(hot_d)
     if 0 < last_act_d < s_days:
         pivots.add(last_act_d + 1)
     return sorted(d for d in pivots if 1 <= d <= s_days)
 
 
 def propose_lns_windows(
-    model: SeasonModel, current: RouteCandidate, budget: SearchBudget, iteration: int, rng: random.Random,
+    model: SeasonModel,
+    current: RouteCandidate,
+    budget: SearchBudget,
+    iteration: int,
+    rng: random.Random,
+    *,
+    warm_started: bool = False,
 ) -> list[tuple[int, int, set[int], MacroDirective, str]]:
     """Construct up to `budget.macro_candidates_per_iter` multi-scale LNS proposals."""
     macro_props: list[tuple[int, int, set[int], MacroDirective, str]] = []
@@ -103,62 +157,186 @@ def propose_lns_windows(
     s_days = model.season_days
     all_portals = frozenset(range(len(model.portal_pairs)))
     portal_eps = {ep for pair in model.portal_pairs for ep in pair}
-    high_val = {*model.boss_indices, *model.training_indices, *model.watchtower_indices, *model.camp_indices, *model.merchant_indices}
+    high_val = {
+        *model.boss_indices,
+        *model.training_indices,
+        *model.watchtower_indices,
+        *model.camp_indices,
+        *model.merchant_indices,
+    }
     pivots = _find_bottleneck_days(model, current)
+    hot_otm_days = _daily_otm_hotspots(model, current.lines)
 
+    # Full-horizon macro proposals (critical for small torture maps & global structural shifts)
     if model.bagua_indices:
-        macro_props.append((1, s_days, {*high_val, *model.bagua_indices}, MacroDirective(protect_wm_strict=True, protect_supply_strict=True), "macro_wm_protected_bagua"))
-        macro_props.append((1, s_days, set(high_val), MacroDirective(forbid_bagua=True, protect_wm_strict=True, prize_jitter=float(iteration % 2)), "macro_skip_bagua"))
+        macro_props.append(
+            (
+                1,
+                s_days,
+                {*high_val, *model.bagua_indices},
+                MacroDirective(protect_wm_strict=True, protect_supply_strict=True),
+                "macro_wm_protected_bagua",
+            )
+        )
+        macro_props.append(
+            (
+                1,
+                s_days,
+                set(high_val),
+                MacroDirective(forbid_bagua=True, protect_wm_strict=True, prize_jitter=float(iteration % 2)),
+                "macro_skip_bagua",
+            )
+        )
         late_days = sorted({max(2, s_days - 2), max(2, s_days - 1), *(min(s_days, st.day_end + 1) for st in model.camp_stages)})
         min_bg_d = late_days[(iteration + rng.randrange(len(late_days))) % len(late_days)]
-        macro_props.append((1, s_days, {*high_val, *model.bagua_indices}, MacroDirective(min_bagua_day=min_bg_d, protect_wm_strict=True), f"macro_late_bagua_d{min_bg_d}"))
+        macro_props.append(
+            (
+                1,
+                s_days,
+                {*high_val, *model.bagua_indices},
+                MacroDirective(min_bagua_day=min_bg_d, protect_wm_strict=True),
+                f"macro_late_bagua_d{min_bg_d}",
+            )
+        )
 
-    if model.purchase_exp == 0 and (model.konoha_indices or model.merchant_indices):
-        macro_props.append((1, s_days, {*model.konoha_indices, *model.merchant_indices, *model.training_indices, *portal_eps}, MacroDirective(defer_weekly_for_spawn=True, prioritize_konoha=True, priority_portal_groups=all_portals), "macro_lv1_weekly_konoha_merch"))
+    if model.konoha_indices or model.merchant_indices:
+        macro_props.append(
+            (
+                1,
+                s_days,
+                {*model.konoha_indices, *model.merchant_indices, *model.training_indices, *portal_eps},
+                MacroDirective(defer_weekly_for_spawn=True, prioritize_konoha=True, priority_portal_groups=all_portals),
+                "macro_weekly_konoha_merch",
+            )
+        )
 
     if model.portal_pairs:
-        macro_props.append((1, s_days, {*portal_eps, *high_val}, MacroDirective(priority_portal_groups=all_portals), "macro_portals_open"))
+        macro_props.append(
+            (1, s_days, {*portal_eps, *high_val}, MacroDirective(priority_portal_groups=all_portals), "macro_portals_open")
+        )
         n_p = len(model.portal_pairs)
         drop_g = (iteration + rng.randrange(n_p)) % n_p
-        macro_props.append((1, s_days, {*portal_eps, *high_val}, MacroDirective(blocked_portal_groups=frozenset({drop_g}), priority_portal_groups=all_portals - {drop_g}), f"macro_portal_drop_{drop_g}"))
+        macro_props.append(
+            (
+                1,
+                s_days,
+                {*portal_eps, *high_val},
+                MacroDirective(blocked_portal_groups=frozenset({drop_g}), priority_portal_groups=all_portals - {drop_g}),
+                f"macro_portal_drop_{drop_g}",
+            )
+        )
 
     scroll_bosses = {idx for idx in model.boss_indices if model.grants_scroll[idx]}
     if scroll_bosses or model.trial_indices:
-        macro_props.append((1, s_days, {*scroll_bosses, *model.trial_indices, *model.watchtower_indices, *portal_eps}, MacroDirective(force_scroll_before_boss=True, balance_trials_across_teams=True, protect_supply_strict=True), "macro_scroll_refill_trial_split"))
+        macro_props.append(
+            (
+                1,
+                s_days,
+                {*scroll_bosses, *model.trial_indices, *model.watchtower_indices, *portal_eps},
+                MacroDirective(force_scroll_before_boss=True, balance_trials_across_teams=True, protect_supply_strict=True),
+                "macro_scroll_refill_trial_split",
+            )
+        )
 
     if model.watchtower_indices or model.camp_indices:
         first_stage_end = model.camp_stages[0].day_end if model.camp_stages else s_days
         camp_caps = tuple((c_i, first_stage_end) for c_i in model.camp_indices)
         stack_team = iteration % max(1, model.max_teams)
         stack_hints = tuple((wt, stack_team) for wt in model.watchtower_indices)
-        macro_props.append((1, s_days, {*model.camp_indices, *model.watchtower_indices, *model.boss_indices, *model.training_indices}, MacroDirective(tower_team_hint=stack_hints, camp_max_day=camp_caps, protect_supply_strict=True, protect_wm_strict=True), "macro_camp_rescue_triple_stack"))
+        macro_props.append(
+            (
+                1,
+                s_days,
+                {*model.camp_indices, *model.watchtower_indices, *model.boss_indices, *model.training_indices},
+                MacroDirective(tower_team_hint=stack_hints, camp_max_day=camp_caps, protect_supply_strict=True, protect_wm_strict=True),
+                "macro_camp_rescue_triple_stack",
+            )
+        )
         if model.watchtower_indices and pivots:
             defer_pivots = [d for d in pivots if d >= 2] or [max(2, s_days // 2)]
             defer_d = defer_pivots[iteration % len(defer_pivots)]
             wt_defer = tuple((wt, defer_d) for wt in model.watchtower_indices)
-            macro_props.append((1, s_days, {*model.watchtower_indices, *model.boss_indices, *model.training_indices, *model.trial_indices}, MacroDirective(tower_min_day=wt_defer, protect_supply_strict=True, balance_trials_across_teams=True), f"macro_tower_defer_d{defer_d}"))
+            macro_props.append(
+                (
+                    1,
+                    s_days,
+                    {*model.watchtower_indices, *model.boss_indices, *model.training_indices, *model.trial_indices},
+                    MacroDirective(tower_min_day=wt_defer, protect_supply_strict=True, balance_trials_across_teams=True),
+                    f"macro_tower_defer_d{defer_d}",
+                )
+            )
 
-    junctions = {u for u in range(model.num_tiles) if len(model.adj_indices[u]) >= 2 and any(nb in high_val for nb in model.adj_indices[u])}
-    relay_team = (iteration + 1) % max(1, model.max_teams)
-    wt_relay = tuple((wt, relay_team) for wt in model.watchtower_indices)
-    macro_props.append((1, s_days, {*junctions, *portal_eps, *model.boss_indices, *model.watchtower_indices, *model.camp_indices}, MacroDirective(priority_portal_groups=all_portals, tower_team_hint=wt_relay, protect_wm_strict=True), f"macro_bridge_relay_t{relay_team}"))
-
-    if model.purchase_exp > 0 and (model.konoha_indices or model.merchant_indices):
-        macro_props.append((1, s_days, {*model.konoha_indices, *model.merchant_indices, *model.training_indices, *portal_eps}, MacroDirective(defer_weekly_for_spawn=True, prioritize_konoha=True, priority_portal_groups=all_portals), "macro_lv1_weekly_konoha_merch"))
-
-    # Multi-scale local spatio-temporal windows (always strictly `< s_days` when `s_days > 1`, independent of `subproblem_max_days`)
+    # Multi-scale local spatio-temporal windows (strictly `< s_days` when `s_days > 1`)
     if s_days > 1:
-        span_short = min(s_days - 1, max(1, s_days // max(2, budget.bound_relaxation_passes)))
-        span_mid = min(s_days - 1, max(1, min(budget.subproblem_max_days, max(2, s_days // 2))))
+        span_short = min(s_days - 1, max(6 if s_days >= 20 else 1, s_days // 9))
+        span_mid = min(s_days - 1, max(12 if s_days >= 30 else 2, min(budget.subproblem_max_days, s_days // 5)))
+        span_wide = min(s_days - 1, max(20 if s_days >= 50 else 3, min(budget.subproblem_max_days, s_days // 3)))
+
+        # 1. Opening / Spawn / Bagua / Early-WM window (`D1 .. D16..D24`)
+        if s_days >= 20:
+            open_end = min(s_days - 1, 15 + (iteration % 3) * 4)
+            local_props.append(
+                (
+                    1,
+                    open_end,
+                    {*high_val, *model.bagua_indices, *portal_eps},
+                    MacroDirective(priority_portal_groups=all_portals, protect_wm_strict=True, prize_jitter=0.4 * float(iteration % 3)),
+                    f"local_opening_1_{open_end}",
+                )
+            )
+
+        # 2. Direct OTM-hotspot window surgery!
+        if hot_otm_days:
+            hd = hot_otm_days[iteration % len(hot_otm_days)]
+            hs = max(1, min(s_days - span_short, hd - span_short // 3))
+            he = min(s_days, hs + span_short - 1)
+            if (he - hs + 1) >= s_days:
+                he = s_days - 1
+            local_props.append(
+                (
+                    hs,
+                    he,
+                    {*high_val, *model.bagua_indices, *portal_eps},
+                    MacroDirective(protect_wm_strict=True, protect_supply_strict=True, priority_portal_groups=all_portals),
+                    f"local_otm_hot_{hs}_{he}",
+                )
+            )
+
+        # 3. Endgame residue / stall tail window
         res_days = [dy for dy, _, _, _ in extract_route_resolutions(model, current.lines)]
         stall_d = (max(res_days) + 1) if res_days and max(res_days) < s_days else max(1, s_days - span_short + 1)
+        if stall_d == 1 and s_days > 1:
+            stall_d = 2
         local_props.append((stall_d, s_days, set(high_val), MacroDirective(protect_supply_strict=True), f"local_tail_{stall_d}_{s_days}"))
-        for sp_idx, span in enumerate(sorted({span_short, span_mid})):
+
+        # 4. Sliding multi-scale windows (`8..35` days) across bottleneck pivots
+        for sp_idx, span in enumerate(sorted({span_short, span_mid, span_wide})):
             stride = max(1, span // 2)
-            starts = sorted({*range(1, max(2, s_days - span + 2), stride), max(1, s_days - span + 1), *(max(1, min(s_days - span + 1, p_d - stride // 2)) for p_d in pivots)})
+            starts = sorted(
+                {
+                    *range(1, max(2, s_days - span + 2), stride),
+                    max(1, s_days - span + 1),
+                    *(max(1, min(s_days - span + 1, p_d - stride // 2)) for p_d in pivots),
+                }
+            )
             w_start = starts[(iteration + sp_idx + rng.randrange(len(starts))) % len(starts)]
             w_end = min(s_days, w_start + span - 1)
-            local_props.append((w_start, w_end, set(high_val), MacroDirective(protect_supply_strict=True, prize_jitter=float(sp_idx)), f"local_win_{w_start}_{w_end}"))
+            if w_start == 1 and w_end >= s_days:
+                w_end = s_days - 1
+            local_props.append(
+                (
+                    w_start,
+                    w_end,
+                    {*high_val, *model.bagua_indices},
+                    MacroDirective(
+                        protect_wm_strict=True,
+                        protect_supply_strict=True,
+                        priority_portal_groups=all_portals,
+                        prize_jitter=0.35 * float((iteration + sp_idx) % 4),
+                    ),
+                    f"local_win_{w_start}_{w_end}",
+                )
+            )
 
     k_cap = max(1, budget.macro_candidates_per_iter)
     if macro_props:
@@ -166,7 +344,12 @@ def propose_lns_windows(
         macro_props = macro_props[rot:] + macro_props[:rot]
     if k_cap == 1 and local_props:
         return local_props[:k_cap]
-    keep_local = min(len(local_props), max(1, k_cap // max(2, budget.bound_relaxation_passes))) if local_props else 0
+
+    # On large warm-started maps (`num_tiles > 200`), focus 75%+ of budget on local/surgical windows rather than 97-day cold re-decodes!
+    if warm_started and model.num_tiles > 200 and local_props:
+        keep_local = min(len(local_props), max(1, (k_cap * 3 + 3) // 4))
+    else:
+        keep_local = min(len(local_props), max(1, k_cap // max(2, budget.bound_relaxation_passes))) if local_props else 0
     keep_macro = max(0, k_cap - keep_local)
     sel_local, sel_macro = local_props[:keep_local], macro_props[:keep_macro]
     merged: list[tuple[int, int, set[int], MacroDirective, str]] = []
@@ -196,7 +379,7 @@ def run_anytime_search(
     shard_count: int = 1,
     seed: int = 0,
 ) -> list[RouteCandidate]:
-    """Run zero-seed or checkpoint-resumed anytime LNS returning sorted verified routes."""
+    """Run cold-start or warm-start anytime LNS + surgical leaf/scroll + genetic crossover."""
     t_start = time.perf_counter()
     deadline = t_start + budget.total_seconds
     eff_seed = (seed * PERCENT_BASE) + shard_index * (1 + shard_count)
@@ -222,7 +405,10 @@ def run_anytime_search(
         if (rem_after_ckpt := deadline - time.perf_counter()) > 1.0 / float(PERCENT_BASE):
             init_share = rem_after_ckpt / float(max(2, budget.bound_relaxation_passes // 2 + 1))
             init_sec = max(1.0 / float(PERCENT_BASE), min(init_share, budget.master_milp_seconds * 2.0))
-            m_budget = replace(budget.with_overrides(total_seconds=init_sec), master_milp_seconds=min(init_sec * 0.5, budget.master_milp_seconds))
+            m_budget = replace(
+                budget.with_overrides(total_seconds=init_sec),
+                master_milp_seconds=min(init_sec * 0.5, budget.master_milp_seconds),
+            )
             for p_cand in generate_initial_portfolio(model, m_budget, shard_index=shard_index, shard_count=shard_count, seed=eff_seed):
                 _record(p_cand)
         if not portfolio:
@@ -230,43 +416,121 @@ def run_anytime_search(
 
     best = current = max(portfolio.values(), key=lambda c: c.rank_key)
 
+    # Immediate Warm-Start Surgical Climb & Multi-Seed Crossover Phase!
+    if had_seed and best.pure_exp < global_ub and (rem_surg := deadline - time.perf_counter()) > 0.15:
+        surg_dl = time.perf_counter() + min(rem_surg * 0.25, max(1.5, budget.subproblem_seconds * 2.0))
+        top_seeds = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:3]
+        for s_i, sc_seed in enumerate(top_seeds):
+            if time.perf_counter() >= surg_dl:
+                break
+            c_otm = optimize_route_otm_and_scrolls(model, sc_seed, deadline=surg_dl)
+            if (v_otm := _record(c_otm, tag="surg_otm_scroll")) is not None and v_otm.rank_key > best.rank_key:
+                best = current = v_otm
+            c_leaf = surgical_leaf_swap_and_graft(
+                model, v_otm or sc_seed, rng=random.Random(eff_seed + s_i * 31), deadline=surg_dl
+            )
+            if (v_leaf := _record(c_leaf, tag="surg_leaf_graft")) is not None and v_leaf.rank_key > best.rank_key:
+                best = current = v_leaf
+
+        # Initial elite pool genetic recombination when >= 2 distinct elites are present
+        elites_init = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:4]
+        if len(elites_init) >= 2 and time.perf_counter() < surg_dl and model.season_days >= 10:
+            cut_choices = sorted({max(2, (elites_init[0].bagua_day or 15) + 1), max(2, model.season_days // 4), max(2, model.season_days // 2)})
+            for p_a, p_b in ((elites_init[0], elites_init[1]), (elites_init[1], elites_init[0])):
+                if time.perf_counter() >= surg_dl:
+                    break
+                c_day = cut_choices[(shard_index + rng.randrange(len(cut_choices))) % len(cut_choices)]
+                xc = recombine_routes(model, p_a, p_b, c_day, budget, deadline=surg_dl)
+                if (vx := _record(xc, tag=f"init_xover_d{c_day}")) is not None and vx.rank_key > best.rank_key:
+                    best = current = vx
+
     if not had_seed and best.pure_exp < global_ub and (rem_init := deadline - time.perf_counter()) > 1.0 / float(PERCENT_BASE):
         sub_b = _clamp_subproblem_budget(budget, min(rem_init * 0.5, budget.subproblem_seconds))
-        if (v0 := _record(solve_coupled_window(FastSim(model), current, sub_b, day_start=1, day_end=model.season_days, seed=eff_seed), tag="coupled_init")) is not None and v0.rank_key > best.rank_key:
+        v0 = _record(
+            solve_coupled_window(FastSim(model), current, sub_b, day_start=1, day_end=model.season_days, seed=eff_seed),
+            tag="coupled_init",
+        )
+        if v0 is not None and v0.rank_key > best.rank_key:
             best = current = v0
 
-    pol_reserve = min(budget.subproblem_seconds * 0.5, budget.total_seconds / float(max(2, budget.bound_relaxation_passes)))
+    pol_reserve = min(budget.subproblem_seconds * 0.6, budget.total_seconds / float(max(2, budget.bound_relaxation_passes)))
     lns_deadline = deadline - pol_reserve
     max_iters = budget.lns_max_iterations
-    min_prop_s = max(1.0 / float(PERCENT_BASE), budget.subproblem_seconds * 0.5 * 0.5)
+    min_prop_s = max(1.0 / float(PERCENT_BASE), budget.subproblem_seconds * 0.25)
+
+    # Shard diversification: allow higher shards (`shard_index > 0`) to occasionally start from 2nd/3rd elite
+    if had_seed and shard_index > 0 and len(portfolio) >= 2:
+        ranked_p = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)
+        current = ranked_p[shard_index % min(len(ranked_p), 3)]
+
     for it in range(max_iters):
         if best.pure_exp >= global_ub or (lns_deadline - time.perf_counter()) <= min_prop_s:
             break
         progress = min(1.0, max((time.perf_counter() - t_start) / budget.total_seconds, float(it) / float(max(1, max_iters))))
         temp = budget.accept_temperature_init * max(0.0, 1.0 - progress)
-        proposals = propose_lns_windows(model, current, budget, it + shard_index, rng)
+        proposals = propose_lns_windows(model, current, budget, it + shard_index, rng, warm_started=had_seed)
         for p_idx, (d_s, d_e, focus, directive, p_tag) in enumerate(proposals):
             if best.pure_exp >= global_ub or (rem_now := lns_deadline - time.perf_counter()) <= min_prop_s:
                 break
             is_macro = d_s == 1 and d_e >= model.season_days
             sub_b = _clamp_subproblem_budget(budget, rem_now * 0.5, allow_double=is_macro)
             prefix_sim = FastSim(model) if d_s == 1 else replay_route_lines(model, current.lines, stop_before_day=d_s)
-            cand = solve_coupled_window(prefix_sim, current, sub_b, day_start=d_s, day_end=d_e, focus_indices=focus, seed=eff_seed + it * PERCENT_BASE + p_idx, directive=directive)
-            if (verified := _record(cand, tag=p_tag)) is None:
+            cand = solve_coupled_window(
+                prefix_sim,
+                current,
+                sub_b,
+                day_start=d_s,
+                day_end=d_e,
+                focus_indices=focus,
+                seed=eff_seed + it * PERCENT_BASE + p_idx,
+                directive=directive,
+            )
+            verified = _record(cand, tag=p_tag)
+            if verified is None:
                 continue
+            # Immediately harvest any freed food / OTM savings on promising large-map window candidates!
+            if (had_seed or model.num_tiles > 100) and verified.pure_exp >= best.pure_exp - 80 and (lns_deadline - time.perf_counter()) > 0.2:
+                q_dl = min(lns_deadline, time.perf_counter() + 0.35)
+                surg = surgical_leaf_swap_and_graft(
+                    model,
+                    optimize_route_otm_and_scrolls(model, verified, deadline=q_dl),
+                    rng=rng,
+                    deadline=q_dl,
+                )
+                if (v_surg := _record(surg, tag=f"{p_tag}+surg")) is not None and v_surg.rank_key > verified.rank_key:
+                    verified = v_surg
             if verified.rank_key > best.rank_key:
                 best = current = verified
             elif _accept_candidate(current, verified, temp, rng):
                 current = verified
+
+        # Periodic Cross-Route Genetic Crossover across distinct elites in `portfolio`
+        if it % 3 == 2 and len(portfolio) >= 2 and (rem_x := lns_deadline - time.perf_counter()) > 0.25 and model.season_days >= 10:
+            elites = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:5]
+            pa = elites[0]
+            pb = elites[1 + (it + shard_index) % (len(elites) - 1)]
+            cut_d = rng.randint(max(2, model.season_days // 6), max(3, (model.season_days * 4) // 5))
+            x_dl = time.perf_counter() + min(rem_x * 0.35, budget.subproblem_seconds)
+            xc = recombine_routes(model, pa, pb, cut_d, budget, deadline=x_dl)
+            if (vx := _record(xc, tag=f"xover_d{cut_d}")) is not None:
+                if vx.rank_key > best.rank_key:
+                    best = current = vx
+                elif _accept_candidate(current, vx, temp, rng):
+                    current = vx
+
         if it % 2 == 1 and current.rank_key < best.rank_key:
             current = best
 
     if best.pure_exp < global_ub:
         rem_tail = max(1.0 / float(PERCENT_BASE), deadline - time.perf_counter())
-        if (polished := _record(polish_endgame_residue(model, best, _clamp_subproblem_budget(budget, rem_tail), seed=eff_seed), tag="polish_final")) is not None and polished.rank_key > best.rank_key:
+        polished = _record(
+            polish_endgame_residue(model, best, _clamp_subproblem_budget(budget, rem_tail), seed=eff_seed),
+            tag="polish_final",
+        )
+        if polished is not None and polished.rank_key > best.rank_key:
             best = polished
 
-    return sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:max(2, budget.master_portfolio_size)]
+    return sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[: max(3, budget.master_portfolio_size)]
 
 
 __all__ = ["propose_lns_windows", "run_anytime_search"]
