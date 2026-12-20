@@ -5,6 +5,7 @@ from dataclasses import replace
 import math
 import random
 import time
+from typing import Iterable
 
 from solver.bounds import admissible_upper_bound
 from solver.budget import SearchBudget
@@ -16,6 +17,7 @@ from solver.subproblem import (
     extract_route_resolutions,
     optimize_route_otm_and_scrolls,
     polish_endgame_residue,
+    pre_create_food_slack,
     recombine_routes,
     solve_coupled_window,
     surgical_leaf_swap_and_graft,
@@ -61,12 +63,116 @@ def _global_admissible_ub(model: SeasonModel, budget: SearchBudget) -> int:
 
 
 def _clamp_subproblem_budget(
-    budget: SearchBudget, remaining_sec: float, *, allow_double: bool = False
+    budget: SearchBudget, remaining_sec: float, *, allow_double: bool = False, warm_large: bool = False
 ) -> SearchBudget:
     floor_sec = 1.0 / float(PERCENT_BASE)
     eff_total = max(floor_sec, remaining_sec)
     cap_s = budget.subproblem_seconds * (2.0 if allow_double else 1.0)
+    if warm_large:
+        cap_s = min(cap_s, 4.5)
     return replace(budget, total_seconds=eff_total, subproblem_seconds=max(floor_sec, min(cap_s, eff_total)))
+
+
+def _select_diverse_elites(
+    model: SeasonModel, candidates: Iterable[RouteCandidate], max_k: int = 6
+) -> list[RouteCandidate]:
+    """Select lineage-diverse elites (`(bagua_day, wm_tier)` + `>= 14` tile Hamming distance) before clones."""
+    ranked = sorted(candidates, key=lambda c: c.rank_key, reverse=True)
+    if len(ranked) <= 1:
+        return ranked[:max_k]
+    chosen: list[RouteCandidate] = []
+    chosen_masks: list[int] = []
+    seen_lin: set[tuple[int | None, int]] = set()
+    # Pass 1: strictly distinct lineages & >= 14-tile symmetric difference
+    for cand in ranked:
+        if len(chosen) >= max_k:
+            break
+        try:
+            occ_c = replay_route_lines(model, cand.lines).occupied_mask
+        except Exception:
+            continue
+        lin = (cand.bagua_day, cand.war_merit_bonus // 24)
+        if chosen and lin in seen_lin and all((occ_c ^ m_prev).bit_count() < 14 for m_prev in chosen_masks):
+            continue
+        chosen.append(cand)
+        chosen_masks.append(occ_c)
+        seen_lin.add(lin)
+    # Pass 2: fill up to `max_k` if needed
+    chosen_keys = {tuple(c.lines) for c in chosen}
+    for cand in ranked:
+        if len(chosen) >= max_k:
+            break
+        if tuple(cand.lines) not in chosen_keys:
+            chosen.append(cand)
+            chosen_keys.add(tuple(cand.lines))
+    return chosen
+
+
+def _best_crossover_cut_days(model: SeasonModel, pa: RouteCandidate, pb: RouteCandidate) -> list[int]:
+    """Scan days `12 .. min(55, s_days - 5)` to find minimum symmetric-difference & post-milestone cut days."""
+    s_days = model.season_days
+    lo_d, hi_d = max(2, min(12, s_days // 5)), max(3, min(55, s_days - 3))
+    if lo_d >= hi_d:
+        return [max(2, s_days // 2)]
+
+    def _daily_occ(lines: tuple[str, ...] | list[str]) -> dict[int, int]:
+        sim = FastSim(model)
+        out: dict[int, int] = {1: sim.occupied_mask}
+        t_map, tp_map = model.tile_to_idx, model.data.teleport_map
+        for _, actions in _split_day_chunks(lines):
+            pv = None
+            for act in actions:
+                ck, tk, tg = act["kind"], act["team_id"], act["target_tile_id"]
+                if ck == "END_DAY":
+                    sim.end_day()
+                    out[sim.day] = sim.occupied_mask
+                elif ck == "BUY_LEVEL":
+                    sim.buy_level(tk, act["amount"])
+                elif ck == "SELECT_TEAM":
+                    sim.select_team(tk)
+                elif ck == "CLAIM_WEEKLY":
+                    sim.claim_weekly(act["amount"])
+                elif ck == "PATROL":
+                    sim.patrol()
+                elif ck == "MOVE":
+                    di = t_map.get(tg)
+                    if di is not None:
+                        sim.step_walk(tk, di, family=act["family"])
+                elif ck == "TELEPORT":
+                    sim.step_portal(tk)
+                elif ck == "SCROLL_TELEPORT":
+                    di = t_map.get(tg)
+                    if di is not None:
+                        sim.step_scroll(tk, di)
+                elif ck in ("OCCUPY", "TRADE", "TRAIN"):
+                    if not (ck == "OCCUPY" and pv and pv["kind"] == "TELEPORT" and tg in tp_map):
+                        sim.resolve_current_tile(tk)
+                pv = act
+            if sim.day > hi_d + 1:
+                break
+        return out
+
+    occ_a, occ_b = _daily_occ(pa.lines), _daily_occ(pb.lines)
+    scored_d: list[tuple[float, int]] = []
+    bg_cut = max(pa.bagua_day or 14, pb.bagua_day or 14) + 1
+    for d in range(lo_d, hi_d + 1):
+        ma, mb = occ_a.get(d, 0), occ_b.get(d, 0)
+        union_cnt = max(1, (ma | mb).bit_count())
+        sym_ratio = float((ma ^ mb).bit_count()) / float(union_cnt)
+        # Reward post-Bagua (`bg_cut..bg_cut+4`) and post-Camp/WM (`34..37`) clean-slate cuts
+        bonus = -0.08 if (bg_cut <= d <= bg_cut + 4 or 34 <= d <= 37) else 0.0
+        scored_d.append((sym_ratio + bonus, d))
+    scored_d.sort()
+    picks: list[int] = []
+    for _, d in scored_d:
+        if all(abs(d - p) >= 2 for p in picks):
+            picks.append(d)
+        if len(picks) >= 6:
+            break
+    for fixed_d in (bg_cut, bg_cut + 2, 17, 18, 35):
+        if lo_d <= fixed_d <= hi_d and fixed_d not in picks:
+            picks.append(fixed_d)
+    return picks[:8] or [max(2, s_days // 2)]
 
 
 def _daily_otm_hotspots(model: SeasonModel, lines: list[str]) -> list[int]:
@@ -273,6 +379,7 @@ def propose_lns_windows(
         span_wide = min(s_days - 1, max(20 if s_days >= 50 else 3, min(budget.subproblem_max_days, s_days // 3)))
 
         # 1. Opening / Spawn / Bagua / Early-WM window (`D1 .. D16..D24`)
+        all_res_ev = extract_route_resolutions(model, current.lines)
         if s_days >= 20:
             open_end = min(s_days - 1, 15 + (iteration % 3) * 4)
             local_props.append(
@@ -282,6 +389,70 @@ def propose_lns_windows(
                     {*high_val, *model.bagua_indices, *portal_eps},
                     MacroDirective(priority_portal_groups=all_portals, protect_wm_strict=True, prize_jitter=0.4 * float(iteration % 3)),
                     f"local_opening_1_{open_end}",
+                )
+            )
+
+        # 1b. Camp-Stage Cliff Pull window (`d_cliff - 5 .. d_camp + 2` forcing `camp_max_day <= d_cliff`)
+        if (warm_started or model.num_tiles > 200) and model.camp_stages and model.camp_indices:
+            cliffs = [st.day_end for st in model.camp_stages if st.day_end < s_days]
+            missed_camps: list[tuple[int, int, int]] = []  # `(gap, c_idx, d_cl)`
+            camp_day_map = {idx: dy for dy, _, idx, _ in all_res_ev if idx in frozenset(model.camp_indices)}
+            for c_i in model.camp_indices:
+                dy_c = camp_day_map.get(c_i, s_days + 1)
+                for d_cl in cliffs:
+                    if d_cl < dy_c <= d_cl + 12:
+                        missed_camps.append((dy_c - d_cl, c_i, d_cl))
+                        break
+            missed_camps.sort()
+            if missed_camps:
+                _, c_pick, cl_pick = missed_camps[(iteration + rng.randrange(len(missed_camps))) % len(missed_camps)]
+                dy_pick = min(s_days, camp_day_map.get(c_pick, cl_pick + 4))
+                cs_w = max(1, cl_pick - max(4, span_short // 2))
+                ce_w = min(s_days, max(cl_pick + 2, dy_pick + 1))
+                if cs_w == 1 and ce_w >= s_days:
+                    ce_w = s_days - 1
+                # Preserve existing stage achievements on already-early camps too!
+                enforced_caps = tuple(
+                    (ci, cl_pick if ci == c_pick else camp_day_map[ci])
+                    for ci in model.camp_indices
+                    if ci == c_pick or (ci in camp_day_map and camp_day_map[ci] <= ce_w)
+                )
+                local_props.append(
+                    (
+                        cs_w,
+                        ce_w,
+                        {c_pick, *model.camp_indices, *model.watchtower_indices, *model.bagua_indices, *portal_eps},
+                        MacroDirective(
+                            camp_max_day=enforced_caps,
+                            protect_wm_strict=True,
+                            protect_supply_strict=True,
+                            priority_portal_groups=all_portals,
+                        ),
+                        f"local_camp_cliff_{model.idx_to_tile[c_pick]}_d{cl_pick}",
+                    )
+                )
+
+        # 1c. Watchtower WM/Supply Buff-Burst & Cross-Portal Boss window (`d_wt - 6 .. d_wt + 8`)
+        if (warm_started or model.num_tiles > 200) and model.watchtower_indices and s_days >= 12:
+            wt_day_map = {idx: dy for dy, _, idx, _ in all_res_ev if idx in frozenset(model.watchtower_indices)}
+            wt_pick = model.watchtower_indices[(iteration + rng.randrange(len(model.watchtower_indices))) % len(model.watchtower_indices)]
+            d_wt = wt_day_map.get(wt_pick, min(s_days // 3, 14))
+            ws_b = max(1, min(s_days - span_mid, d_wt - max(4, span_mid // 3)))
+            we_b = min(s_days, ws_b + span_mid - 1)
+            if ws_b == 1 and we_b >= s_days:
+                we_b = s_days - 1
+            local_props.append(
+                (
+                    ws_b,
+                    we_b,
+                    {wt_pick, *high_val, *model.bagua_indices, *portal_eps},
+                    MacroDirective(
+                        protect_wm_strict=True,
+                        protect_supply_strict=True,
+                        priority_portal_groups=all_portals,
+                        force_scroll_before_boss=True,
+                    ),
+                    f"local_wt_burst_{model.idx_to_tile[wt_pick]}_{ws_b}_{we_b}",
                 )
             )
 
@@ -303,7 +474,7 @@ def propose_lns_windows(
             )
 
         # 3. Endgame residue / stall tail window
-        res_days = [dy for dy, _, _, _ in extract_route_resolutions(model, current.lines)]
+        res_days = [dy for dy, _, _, _ in all_res_ev]
         stall_d = (max(res_days) + 1) if res_days and max(res_days) < s_days else max(1, s_days - span_short + 1)
         if stall_d == 1 and s_days > 1:
             stall_d = 2
@@ -342,14 +513,16 @@ def propose_lns_windows(
     if macro_props:
         rot = iteration % len(macro_props)
         macro_props = macro_props[rot:] + macro_props[:rot]
+    if local_props and (warm_started or model.num_tiles > 200):
+        rot_l = iteration % len(local_props)
+        local_props = local_props[rot_l:] + local_props[:rot_l]
     if k_cap == 1 and local_props:
         return local_props[:k_cap]
 
-    # On large warm-started maps (`num_tiles > 200`), focus 75%+ of budget on local/surgical windows rather than 97-day cold re-decodes!
+    # Mandatory Fix 1: On warm-started large maps (`num_tiles > 200`), `keep_macro = 0` (ban cold 97-day beam re-decodes!)
     if warm_started and model.num_tiles > 200 and local_props:
-        keep_local = min(len(local_props), max(1, (k_cap * 3 + 3) // 4))
-    else:
-        keep_local = min(len(local_props), max(1, k_cap // max(2, budget.bound_relaxation_passes))) if local_props else 0
+        return local_props[: min(k_cap, 4)]
+    keep_local = min(len(local_props), max(1, k_cap // max(2, budget.bound_relaxation_passes))) if local_props else 0
     keep_macro = max(0, k_cap - keep_local)
     sel_local, sel_macro = local_props[:keep_local], macro_props[:keep_macro]
     merged: list[tuple[int, int, set[int], MacroDirective, str]] = []
@@ -415,11 +588,12 @@ def run_anytime_search(
             _record(_fallback_seed_route(model))
 
     best = current = max(portfolio.values(), key=lambda c: c.rank_key)
+    warm_large = had_seed and model.num_tiles > 200
 
-    # Immediate Warm-Start Surgical Climb & Multi-Seed Crossover Phase!
+    # Immediate Warm-Start Surgical Climb & Lineage-Diverse Multi-Cut Crossover Phase!
     if had_seed and best.pure_exp < global_ub and (rem_surg := deadline - time.perf_counter()) > 0.15:
-        surg_dl = time.perf_counter() + min(rem_surg * 0.25, max(1.5, budget.subproblem_seconds * 2.0))
-        top_seeds = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:3]
+        surg_dl = time.perf_counter() + min(rem_surg * 0.30, max(2.5, min(18.0, budget.subproblem_seconds * 2.5)))
+        top_seeds = _select_diverse_elites(model, portfolio.values(), max_k=4)
         for s_i, sc_seed in enumerate(top_seeds):
             if time.perf_counter() >= surg_dl:
                 break
@@ -432,17 +606,21 @@ def run_anytime_search(
             if (v_leaf := _record(c_leaf, tag="surg_leaf_graft")) is not None and v_leaf.rank_key > best.rank_key:
                 best = current = v_leaf
 
-        # Initial elite pool genetic recombination when >= 2 distinct elites are present
-        elites_init = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:4]
+        # Mandatory Fix 4: Lineage-diverse multi-cut genetic recombination (`d_1*=D17/18`, `d_2*=D35`, min-symdiff cuts)
+        elites_init = _select_diverse_elites(model, portfolio.values(), max_k=4)
         if len(elites_init) >= 2 and time.perf_counter() < surg_dl and model.season_days >= 10:
-            cut_choices = sorted({max(2, (elites_init[0].bagua_day or 15) + 1), max(2, model.season_days // 4), max(2, model.season_days // 2)})
-            for p_a, p_b in ((elites_init[0], elites_init[1]), (elites_init[1], elites_init[0])):
+            pa0, pb0 = elites_init[0], elites_init[1 + (shard_index % (len(elites_init) - 1))]
+            cut_choices = _best_crossover_cut_days(model, pa0, pb0)
+            for idx_c, c_day in enumerate(cut_choices[:4]):
                 if time.perf_counter() >= surg_dl:
                     break
-                c_day = cut_choices[(shard_index + rng.randrange(len(cut_choices))) % len(cut_choices)]
-                xc = recombine_routes(model, p_a, p_b, c_day, budget, deadline=surg_dl)
-                if (vx := _record(xc, tag=f"init_xover_d{c_day}")) is not None and vx.rank_key > best.rank_key:
-                    best = current = vx
+                for p_a, p_b in ((pa0, pb0), (pb0, pa0)):
+                    if time.perf_counter() >= surg_dl:
+                        break
+                    per_x_dl = min(surg_dl, time.perf_counter() + 2.2)
+                    xc = recombine_routes(model, p_a, p_b, c_day, budget, deadline=per_x_dl)
+                    if (vx := _record(xc, tag=f"init_xover_d{c_day}")) is not None and vx.rank_key > best.rank_key:
+                        best = current = vx
 
     if not had_seed and best.pure_exp < global_ub and (rem_init := deadline - time.perf_counter()) > 1.0 / float(PERCENT_BASE):
         sub_b = _clamp_subproblem_budget(budget, min(rem_init * 0.5, budget.subproblem_seconds))
@@ -453,31 +631,38 @@ def run_anytime_search(
         if v0 is not None and v0.rank_key > best.rank_key:
             best = current = v0
 
-    pol_reserve = min(budget.subproblem_seconds * 0.6, budget.total_seconds / float(max(2, budget.bound_relaxation_passes)))
+    pol_reserve = min(4.0 if warm_large else budget.subproblem_seconds * 0.6, budget.total_seconds / float(max(2, budget.bound_relaxation_passes)))
     lns_deadline = deadline - pol_reserve
-    max_iters = budget.lns_max_iterations
-    min_prop_s = max(1.0 / float(PERCENT_BASE), budget.subproblem_seconds * 0.25)
+    max_iters = max(budget.lns_max_iterations, 400 if warm_large else budget.lns_max_iterations)
+    min_prop_s = 0.6 if warm_large else max(1.0 / float(PERCENT_BASE), budget.subproblem_seconds * 0.25)
 
-    # Shard diversification: allow higher shards (`shard_index > 0`) to occasionally start from 2nd/3rd elite
-    if had_seed and shard_index > 0 and len(portfolio) >= 2:
-        ranked_p = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)
-        current = ranked_p[shard_index % min(len(ranked_p), 3)]
+    # Shard De-Shadowing (#26): assign distinct shards across lineage-diverse elites so alternative basins (`D13` / `D17`) climb directly!
+    diverse_pool = _select_diverse_elites(model, portfolio.values(), max_k=5)
+    home_anchor = best
+    if had_seed and shard_index > 0 and len(diverse_pool) >= 2:
+        home_anchor = current = diverse_pool[shard_index % len(diverse_pool)]
 
     for it in range(max_iters):
         if best.pure_exp >= global_ub or (lns_deadline - time.perf_counter()) <= min_prop_s:
             break
         progress = min(1.0, max((time.perf_counter() - t_start) / budget.total_seconds, float(it) / float(max(1, max_iters))))
         temp = budget.accept_temperature_init * max(0.0, 1.0 - progress)
-        proposals = propose_lns_windows(model, current, budget, it + shard_index, rng, warm_started=had_seed)
+        # Mandatory Fix 3: Alternate between exact `current` and pre-pruned `+420..+780f` food-slack incumbent so early/mid windows have graft budget!
+        win_incumbent = current
+        if warm_large and it % 2 == 1 and current.food_left < 160:
+            win_incumbent = pre_create_food_slack(
+                model, current, target_slack_food=420 + 180 * ((it // 2) % 3), rng=rng
+            )
+        proposals = propose_lns_windows(model, win_incumbent, budget, it + shard_index, rng, warm_started=had_seed)
         for p_idx, (d_s, d_e, focus, directive, p_tag) in enumerate(proposals):
             if best.pure_exp >= global_ub or (rem_now := lns_deadline - time.perf_counter()) <= min_prop_s:
                 break
             is_macro = d_s == 1 and d_e >= model.season_days
-            sub_b = _clamp_subproblem_budget(budget, rem_now * 0.5, allow_double=is_macro)
-            prefix_sim = FastSim(model) if d_s == 1 else replay_route_lines(model, current.lines, stop_before_day=d_s)
+            sub_b = _clamp_subproblem_budget(budget, rem_now * 0.5, allow_double=is_macro, warm_large=warm_large)
+            prefix_sim = FastSim(model) if d_s == 1 else replay_route_lines(model, win_incumbent.lines, stop_before_day=d_s)
             cand = solve_coupled_window(
                 prefix_sim,
-                current,
+                win_incumbent,
                 sub_b,
                 day_start=d_s,
                 day_end=d_e,
@@ -488,9 +673,9 @@ def run_anytime_search(
             verified = _record(cand, tag=p_tag)
             if verified is None:
                 continue
-            # Immediately harvest any freed food / OTM savings on promising large-map window candidates!
-            if (had_seed or model.num_tiles > 100) and verified.pure_exp >= best.pure_exp - 80 and (lns_deadline - time.perf_counter()) > 0.2:
-                q_dl = min(lns_deadline, time.perf_counter() + 0.35)
+            # Run surgical OTM + multi-corridor CP-SAT periphery polish on all competitive window candidates!
+            if (had_seed or model.num_tiles > 100) and verified.pure_exp >= max(best.pure_exp - 260, home_anchor.pure_exp - 200) and (lns_deadline - time.perf_counter()) > 0.25:
+                q_dl = min(lns_deadline, time.perf_counter() + 0.75)
                 surg = surgical_leaf_swap_and_graft(
                     model,
                     optimize_route_otm_and_scrolls(model, verified, deadline=q_dl),
@@ -500,26 +685,36 @@ def run_anytime_search(
                 if (v_surg := _record(surg, tag=f"{p_tag}+surg")) is not None and v_surg.rank_key > verified.rank_key:
                     verified = v_surg
             if verified.rank_key > best.rank_key:
-                best = current = verified
+                best = current = home_anchor = verified
+            elif verified.rank_key > home_anchor.rank_key:
+                home_anchor = current = verified
             elif _accept_candidate(current, verified, temp, rng):
                 current = verified
 
-        # Periodic Cross-Route Genetic Crossover across distinct elites in `portfolio`
-        if it % 3 == 2 and len(portfolio) >= 2 and (rem_x := lns_deadline - time.perf_counter()) > 0.25 and model.season_days >= 10:
-            elites = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:5]
-            pa = elites[0]
-            pb = elites[1 + (it + shard_index) % (len(elites) - 1)]
-            cut_d = rng.randint(max(2, model.season_days // 6), max(3, (model.season_days * 4) // 5))
-            x_dl = time.perf_counter() + min(rem_x * 0.35, budget.subproblem_seconds)
-            xc = recombine_routes(model, pa, pb, cut_d, budget, deadline=x_dl)
-            if (vx := _record(xc, tag=f"xover_d{cut_d}")) is not None:
-                if vx.rank_key > best.rank_key:
-                    best = current = vx
-                elif _accept_candidate(current, vx, temp, rng):
-                    current = vx
+        # Periodic Lineage-Diverse Multi-Cut Genetic Crossover (>= 20% shard cadence on warm large maps)
+        xover_mod = (it % 2 == 1) if warm_large else (it % 4 == 3)
+        if xover_mod and len(portfolio) >= 2 and (rem_x := lns_deadline - time.perf_counter()) > 0.45 and model.season_days >= 10:
+            elites = _select_diverse_elites(model, portfolio.values(), max_k=5)
+            if len(elites) >= 2:
+                pa = elites[(it // 2) % min(2, len(elites))]
+                pb = elites[1 + (it + shard_index) % (len(elites) - 1)]
+                if pa.lines == pb.lines:
+                    pb = elites[0]
+                cut_list = _best_crossover_cut_days(model, pa, pb)
+                cut_d = cut_list[(it + shard_index) % len(cut_list)]
+                x_dl = time.perf_counter() + min(rem_x * 0.35, 3.0 if warm_large else budget.subproblem_seconds)
+                xc = recombine_routes(model, pa, pb, cut_d, budget, deadline=x_dl)
+                if (vx := _record(xc, tag=f"xover_d{cut_d}")) is not None:
+                    if vx.rank_key > best.rank_key:
+                        best = current = home_anchor = vx
+                    elif vx.rank_key > home_anchor.rank_key:
+                        home_anchor = current = vx
+                    elif _accept_candidate(current, vx, temp, rng):
+                        current = vx
 
-        if it % 2 == 1 and current.rank_key < best.rank_key:
-            current = best
+        reset_mod = (it % 3 == 2) if warm_large else (it % 2 == 1)
+        if reset_mod and current.rank_key < home_anchor.rank_key:
+            current = home_anchor
 
     if best.pure_exp < global_ub:
         rem_tail = max(1.0 / float(PERCENT_BASE), deadline - time.perf_counter())

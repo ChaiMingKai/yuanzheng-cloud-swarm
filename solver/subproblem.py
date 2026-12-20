@@ -236,6 +236,39 @@ def _select_active_neighborhood(
             focus.update(u for u in m.bagua_indices if m.bagua_bit[u] and not (sim_prefix.bagua_mask & m.bagua_bit[u]))
         if not sim_prefix.has_konoha and _konoha_marginal_value(sim_prefix) > 0.0:
             focus.update(u for u in m.konoha_indices if m.konoha_bit[u] and not (sim_prefix.konoha_mask & m.konoha_bit[u]))
+    # Release v2: When WM or Supply watchtowers/buffs are active on large maps, pull cross-portal Bosses/Trainings/Lv6s into `focus`!
+    done_pre = occ | sim_prefix.traded_mask | sim_prefix.trained_mask
+    has_wm_focus = m.num_tiles > 200 and (
+        any(t.has_buff(BUFF_KIND_WAR_MERIT) for t in sim_prefix.teams if t.unlocked)
+        or any(
+            not ((occ >> w) & 1) and m.watchtower_by_idx[w].buff_kind == BUFF_KIND_WAR_MERIT
+            for w in m.watchtower_indices
+            if w in focus
+        )
+    )
+    if has_wm_focus:
+        focus.update(u for u in (*m.boss_indices, *m.training_indices) if not ((done_pre >> u) & 1))
+        for p_a, p_b in m.portal_pairs:
+            if m.component_id[p_a] != m.component_id[p_b]:
+                focus.add(p_a)
+                focus.add(p_b)
+    has_sup_focus = m.num_tiles > 200 and (
+        any(t.has_buff(BUFF_KIND_SUPPLY) for t in sim_prefix.teams if t.unlocked)
+        or any(
+            not ((occ >> w) & 1) and m.watchtower_by_idx[w].buff_kind == BUFF_KIND_SUPPLY
+            for w in m.watchtower_indices
+            if w in focus
+        )
+    )
+    if has_sup_focus:
+        sup_front = [
+            u
+            for u in range(m.num_tiles)
+            if not ((done_pre >> u) & 1)
+            and (m.post_bagua_challenge_food[u] - m.both_discount_challenge_food[u]) >= 56
+            and any((occ >> nb) & 1 for nb in m.adj_indices[u])
+        ]
+        focus.update(sup_front[:12])
     hq = [(0, i) for i in range(m.num_tiles) if (occ >> i) & 1]
     for _, i in hq:
         best_dist[i] = 0
@@ -922,7 +955,7 @@ def _state_potential_score(
         for w in m.watchtower_indices:
             if not ((occ >> w) & 1) and (wt_w := m.watchtower_by_idx[w]).buff_kind == BUFF_KIND_WAR_MERIT:
                 rc_w, id_w = _connected_wm_bonus(sim, w, wt_w.charges, open_wm)
-                score += 0.72 * float(max(rc_w, int(id_w * 0.85)))
+                score += (0.78 * exp_mult if m.num_tiles > 200 else 0.72) * float(max(rc_w, int(id_w * 0.85)))
         for t in unlocked:
             if (q_w := t.buff_remaining(BUFF_KIND_WAR_MERIT)) > 0:
                 rc_w, id_w = _connected_wm_bonus(sim, t.tile_idx, q_w, open_wm)
@@ -1320,11 +1353,32 @@ def _expand_intraday_step(
         cands = canonicalize_leaf_order(
             m, occ, [i for i in (set(walks) | flies) if ((active_mask >> i) & 1) and m.tile_type[i] != TILE_PORTAL]
         )
-        cands.sort(
-            key=lambda d: 0
-            if (d in walks and walks[d][1] == "CONTINUOUS_EXPANSION")
-            else (1 if d in flies else 2)
-        )
+        has_wm_b = team.has_buff(BUFF_KIND_WAR_MERIT)
+        has_sup_b = team.has_buff(BUFF_KIND_SUPPLY)
+        if m.num_tiles > 200 and (has_wm_b or has_sup_b):
+            def _buff_cand_key(d: int) -> tuple[int, int, int]:
+                tt_d = m.tile_type[d]
+                w_g = m.resolve_wm_bonus_exp[d] if has_wm_b else 0
+                s_g = (
+                    0
+                    if tt_d in (TILE_MERCHANT, TILE_TRAINING, TILE_CAMP)
+                    else (
+                        (m.post_bagua_challenge_food[d] - m.both_discount_challenge_food[d])
+                        if sim.has_bagua
+                        else (m.base_challenge_food[d] - m.supply_challenge_food[d])
+                    )
+                ) if has_sup_b else 0
+                is_spec = tt_d in (TILE_CAMP, TILE_WATCHTOWER) or bool(m.bagua_bit[d])
+                is_burn = not is_spec and ((has_sup_b and not has_wm_b and s_g == 0) or (has_wm_b and not has_sup_b and w_g == 0))
+                fam_k = 0 if (d in walks and walks[d][1] == "CONTINUOUS_EXPANSION") else (1 if d in flies else 2)
+                return (1 if is_burn else 0, -(w_g * 2 + s_g), fam_k)
+            cands.sort(key=_buff_cand_key)
+        else:
+            cands.sort(
+                key=lambda d: 0
+                if (d in walks and walks[d][1] == "CONTINUOUS_EXPANSION")
+                else (1 if d in flies else 2)
+            )
         t_added = False
         for dest in cands:
             if t_added and time.perf_counter() >= deadline:
@@ -1542,8 +1596,88 @@ def _match_teams_bijection(sim: FastSim, ref_pos: dict[int, int]) -> dict[int, i
     return {i: (i if i in cur_unlocked else cur_unlocked[0]) for i in range(m.max_teams)}
 
 
+def _build_portal_aware_bridge_steps(
+    sim: FastSim, team_id: int, goal_idx: int, max_unowned: int = 20
+) -> list[_SuffixStep]:
+    """0-1 Dijkstra bridge from `team_id`'s owned component to `goal_idx` (supporting `305` portals)."""
+    m, occ = sim.model, sim.occupied_mask
+    tm = sim._unlocked_team(team_id)
+    if tm is None or goal_idx < 0 or goal_idx >= m.num_tiles:
+        return []
+    reach0 = sim.owned_bfs(tm.tile_idx)
+    if goal_idx in reach0 or any(nb in reach0 for nb in m.adj_indices[goal_idx]):
+        return []
+    has_precious_buff = tm.has_buff(BUFF_KIND_WAR_MERIT) or tm.has_buff(BUFF_KIND_SUPPLY)
+    allow_portal = not has_precious_buff or m.component_id[tm.tile_idx] != m.component_id[goal_idx]
+
+    # `(unowned_steps, -density_tie, u)`
+    best_c: dict[int, tuple[int, float]] = {}
+    parent: dict[int, tuple[int, str, int]] = {}  # `v -> (prev_u, kind, aux_portal_entry)`
+    hq: list[tuple[int, float, int]] = []
+    for u0, d_otm in reach0.items():
+        if d_otm <= 16:
+            c0 = (0, float(d_otm) * 0.01)
+            best_c[u0] = c0
+            parent[u0] = (-1, "START", -1)
+            heapq.heappush(hq, (c0[0], c0[1], u0))
+
+    found_end = -1
+    while hq:
+        un_c, tie_c, u = heapq.heappop(hq)
+        if (un_c, tie_c) > best_c.get(u, (999, 999.0)):
+            continue
+        if u == goal_idx or (goal_idx in m.adj_indices[u] and m.tile_type[u] != TILE_PORTAL):
+            found_end = u
+            break
+        if un_c >= max_unowned:
+            continue
+        for nb in m.adj_indices[u]:
+            tt = m.tile_type[nb]
+            if tt == TILE_BARRIER:
+                continue
+            if tt == TILE_PORTAL:
+                if not allow_portal:
+                    continue
+                p_out = m.portal_partner_idx[nb]
+                if p_out < 0:
+                    continue
+                nc = (un_c, tie_c + 0.05)
+                if nc < best_c.get(p_out, (999, 999.0)):
+                    best_c[p_out] = nc
+                    parent[p_out] = (u, "PORTAL", nb)
+                    heapq.heappush(hq, (nc[0], nc[1], p_out))
+            elif (occ >> nb) & 1:
+                nc = (un_c, tie_c + 0.01)
+                if nc < best_c.get(nb, (999, 999.0)):
+                    best_c[nb] = nc
+                    parent[nb] = (u, "OWNED", -1)
+                    heapq.heappush(hq, (nc[0], nc[1], nb))
+            elif _tile_is_actionable(sim, nb):
+                ch_est = 0 if tt in (TILE_MERCHANT, TILE_TRAINING) else m.post_bagua_challenge_food[nb]
+                dens = float(m.resolve_base_exp[nb]) / float(max(1, 40 + ch_est))
+                nc = (un_c + 1, tie_c - dens * 0.1)
+                if nc < best_c.get(nb, (999, 999.0)):
+                    best_c[nb] = nc
+                    parent[nb] = (u, "RESOLVE", -1)
+                    heapq.heappush(hq, (nc[0], nc[1], nb))
+
+    if found_end < 0:
+        return []
+    out_steps: list[_SuffixStep] = []
+    cur = found_end
+    while cur >= 0 and parent.get(cur, (-1, "START", -1))[1] != "START":
+        pu, pk, p_ent = parent[cur]
+        if pk == "RESOLVE":
+            out_steps.append(_SuffixStep(sim.day, team_id, "RESOLVE", cur, -1, False, 8))
+        elif pk == "PORTAL":
+            out_steps.append(_SuffixStep(sim.day, team_id, "PORTAL", cur, p_ent, False, 8))
+        cur = pu
+    out_steps.reverse()
+    return out_steps
+
+
 def _find_shortest_unoccupied_bridge(
-    sim: FastSim, team_id: int, target_idx: int, max_bridge_len: int = 4, max_otm_steps: int = 3
+    sim: FastSim, team_id: int, target_idx: int, max_bridge_len: int = 8, max_otm_steps: int = 6
 ) -> int | None:
     """If `target_idx` is separated from `team_id`'s local owned frontier by <= `max_bridge_len` unoccupied tiles, return first step."""
     m, occ = sim.model, sim.occupied_mask
@@ -1658,6 +1792,18 @@ def _rebase_suffix_onto_sim(
         mapped_tid = perm.get(st_item.orig_tid, st_item.orig_tid % m.max_teams)
         team_queues[mapped_tid].append(st_item)
 
+    # Strip already-resolved suffix heads FIRST, then prepend portal-aware Steiner bridges!
+    if m.num_tiles > 200:
+        for mapped_tid, q_init in team_queues.items():
+            while q_init and q_init[0].kind == "RESOLVE" and not _tile_is_actionable(sim, q_init[0].target_idx):
+                q_init.popleft()
+            if q_init and sim._unlocked_team(mapped_tid) is not None:
+                head_goal = q_init[0].entry_idx if q_init[0].kind == "PORTAL" else q_init[0].target_idx
+                br_init = _build_portal_aware_bridge_steps(sim, mapped_tid, head_goal, max_unowned=20)
+                if br_init:
+                    for b_st in reversed(br_init):
+                        q_init.appendleft(b_st)
+
     f_clear = _calibrate_window_food_shadow(sim, True)
     tower_min, camp_max = dict(act_d.tower_min_day), dict(act_d.camp_max_day)
     bag_by_bit = {b_bit: [u for u in m.bagua_indices if m.bagua_bit[u] == b_bit] for b_bit in m.bagua_badge_bits_by_id.values()}
@@ -1715,16 +1861,16 @@ def _rebase_suffix_onto_sim(
         return val - tot_f * f_clear - float(otm_part) * f_clear * 0.65
 
     open_kv = [kv for kv in key_targets if _tile_is_actionable(sim, kv)]
-    win_k = max(3, min(8, lookahead if lookahead > 0 else 5))
+    win_k = max(4, min(10, lookahead if lookahead > 0 else 6)) if m.num_tiles > 200 else max(3, min(8, lookahead if lookahead > 0 else 5))
+    rebase_dl = max(deadline or 0.0, time.perf_counter() + 0.85) if m.num_tiles > 200 else deadline
 
     while not sim.season_over:
-        over_dl = deadline is not None and time.perf_counter() >= deadline
+        over_dl = rebase_dl is not None and time.perf_counter() >= rebase_dl
         open_kv = [kv for kv in open_kv if _tile_is_actionable(sim, kv)]
         if sim.day == 1 and sim.purchased_exp < m.purchase_exp:
             rem_b = m.purchase_exp - sim.purchased_exp
             any(sim.buy_level(t.team_id, rem_b) for t in sim.teams if t.unlocked)
 
-        # If a new team just unlocked, transfer any items originally assigned to it!
         progressed = True
         guard_steps = 0
         while progressed and guard_steps < m.num_tiles * 2:
@@ -1762,13 +1908,17 @@ def _rebase_suffix_onto_sim(
                     if not (q_t and q_t[0].kind == "PORTAL" and m.portal_action_cost == 0):
                         continue
 
+                if sim.food < unocc_f and sim.scrolls == 0:
+                    if not (q_t and q_t[0].kind == "PORTAL" and cur_i == q_t[0].entry_idx):
+                        continue
+
                 walks = sim.reachable_walk_moves(tid)
                 flies = set(sim.legal_flying_targets(tid)) if (sim.scrolls > 0 and not over_dl) else set()
 
-                # 1. Try team's own planned suffix queue with bounded OTM & shortest-bridge re-threading!
+                # 1. Try team's own planned suffix queue with bounded OTM & 8-step shortest-bridge re-threading!
                 acted_from_q = False
                 if q_t:
-                    scan_lim = min(len(q_t), 1 if over_dl else win_k)
+                    scan_lim = min(len(q_t), 3 if over_dl else win_k)
                     for q_pos in range(scan_lim):
                         item = q_t[q_pos]
                         if item.kind == "PORTAL":
@@ -1778,7 +1928,7 @@ def _rebase_suffix_onto_sim(
                                 q_t.popleft()
                                 progressed = acted_from_q = True
                                 break
-                            if item.entry_idx in walks and walks[item.entry_idx][0] <= unocc_f + 3 * c_occ:
+                            if item.entry_idx in walks and walks[item.entry_idx][0] <= unocc_f + 6 * c_occ:
                                 if sim.step_walk(tid, item.entry_idx) and sim.step_portal(tid):
                                     q_t.popleft()
                                     progressed = acted_from_q = True
@@ -1788,7 +1938,6 @@ def _rebase_suffix_onto_sim(
                         dest = item.target_idx
                         if not _tile_is_actionable(sim, dest):
                             continue
-                        # Prefer 0-OTM or scroll (if originally scroll or saving >= 6 OTM steps) or bounded OTM
                         if item.used_scroll and dest in flies and _can_resolve_dest(team, dest, 0):
                             if sim.step_scroll(tid, dest) and sim.resolve_current_tile(tid):
                                 del q_t[q_pos]
@@ -1797,7 +1946,7 @@ def _rebase_suffix_onto_sim(
                         if dest in walks:
                             w_c, w_fam = walks[dest]
                             otm_c = 0 if w_fam == "CONTINUOUS_EXPANSION" else max(0, w_c - unocc_f)
-                            if otm_c <= max(3, item.orig_otm_steps + 2) * c_occ and _can_resolve_dest(team, dest, w_c):
+                            if otm_c <= max(4, item.orig_otm_steps + 3) * c_occ and _can_resolve_dest(team, dest, w_c):
                                 if sim.step_walk(tid, dest, family=w_fam) and sim.resolve_current_tile(tid):
                                     del q_t[q_pos]
                                     progressed = acted_from_q = True
@@ -1807,19 +1956,47 @@ def _rebase_suffix_onto_sim(
                                     del q_t[q_pos]
                                     progressed = acted_from_q = True
                                     break
-                        elif q_pos == 0 and not over_dl:
-                            # Shortest unoccupied bridge re-threading (`<= 4` steps)!
-                            br_step = _find_shortest_unoccupied_bridge(sim, tid, dest, max_bridge_len=4, max_otm_steps=3)
+                        elif q_pos == 0 and not over_dl and sim.food >= unocc_f + m.post_bagua_challenge_food[dest]:
+                            br_step = _find_shortest_unoccupied_bridge(
+                                sim, tid, dest, max_bridge_len=(8 if m.num_tiles > 200 else 4), max_otm_steps=(6 if m.num_tiles > 200 else 3)
+                            )
                             if br_step is not None and br_step in walks and _can_resolve_dest(team, br_step, walks[br_step][0]):
                                 if sim.step_walk(tid, br_step, family=walks[br_step][1]) and sim.resolve_current_tile(tid):
                                     progressed = acted_from_q = True
                                     break
+                            # Only compute a multi-step portal bridge if `dest` is genuinely disconnected from `occupied_mask`!
+                            if m.num_tiles > 200 and not any((sim.occupied_mask >> nb) & 1 for nb in m.adj_indices[dest]):
+                                br_long = _build_portal_aware_bridge_steps(sim, tid, dest, max_unowned=16)
+                                if br_long:
+                                    for b_st in reversed(br_long):
+                                        q_t.appendleft(b_st)
+                                    # Immediately try stepping the first bridge item if affordable; else drop if impossible today
+                                    first_b = q_t[0]
+                                    if first_b.kind == "PORTAL" and first_b.entry_idx in walks and sim.step_walk(tid, first_b.entry_idx) and sim.step_portal(tid):
+                                        q_t.popleft()
+                                        progressed = acted_from_q = True
+                                    elif first_b.kind == "RESOLVE" and first_b.target_idx in walks and _can_resolve_dest(team, first_b.target_idx, walks[first_b.target_idx][0]):
+                                        if sim.step_walk(tid, first_b.target_idx, family=walks[first_b.target_idx][1]) and sim.resolve_current_tile(tid):
+                                            q_t.popleft()
+                                            progressed = acted_from_q = True
+                                    break
+                    # Mandatory Fix 2: Pop stale unreachable ordinary filler items after +4 days (NEVER pop watchtowers/bosses/trainings/camps/bagua!)
+                    if m.num_tiles > 200 and not acted_from_q and q_t and sim.day > q_t[0].orig_day + 4:
+                        hd = q_t[0]
+                        is_precious = hd.kind == "PORTAL" or (
+                            m.tile_type[hd.target_idx] in (TILE_WATCHTOWER, TILE_BOSS, TILE_TRAINING, TILE_CAMP, TILE_MERCHANT)
+                            or bool(m.bagua_bit[hd.target_idx])
+                        )
+                        if not is_precious or sim.day > hd.orig_day + 14:
+                            q_t.popleft()
+                            progressed = True
+                            continue
                 if acted_from_q:
                     continue
 
                 # 2. If team still has future queued items for later days, do NOT wander off unless near season end or AP would cap!
                 ap_would_cap = (team.ap + m.daily_action_recovery) > m.max_action_storage
-                if q_t and sim.day < m.season_days - 3 and not ap_would_cap and q_t[0].orig_day > sim.day + 1:
+                if q_t and sim.day < m.season_days - 3 and not ap_would_cap and sim.food < 3500 and q_t[0].orig_day > sim.day + 1:
                     continue
 
                 # 3. Local OTM-guarded frontier expansion
@@ -1853,6 +2030,8 @@ def _rebase_suffix_onto_sim(
                     sim.claim_weekly(amt)
         if sim.daily_patrol_flags > 0:
             sim.patrol()
+        if m.num_tiles > 200 and sim.day >= m.season_days and sim.food >= m.bagua_move_unoccupied_food:
+            return _harvest_endgame_frontier(sim, act_d=act_d)
         sim.end_day()
     return sim
 
@@ -1951,14 +2130,15 @@ def _harvest_endgame_frontier(sim_in: FastSim, *, act_d: MacroDirective | None =
                 if best_seq is None or ratio > best_seq[0]:
                     best_seq = (ratio, tid, [(use_fly, dest)])
 
-            # 2..4 step Steiner chains to `302` merchants, `5045` Swift, Bosses, Trainings, or Lv5/Lv6 pockets!
+            # 2..8 step Steiner chains to `302` merchants, `5045` Swift, Bosses, Trainings, or Lv4+ pockets (lifted endgame OTM cap!)
+            max_end_otm_steps = 22 if sim.day >= m.season_days - 2 else 5
             if ap_avail >= 2 and sim.food >= unocc_f * 2:
                 frontier_1 = [
                     d
                     for d in walks
                     if m.tile_type[d] not in (TILE_PORTAL, TILE_BARRIER)
                     and _tile_is_actionable(sim, d)
-                    and walks[d][0] <= unocc_f + 3 * c_occ
+                    and walks[d][0] <= unocc_f + max_end_otm_steps * c_occ
                 ]
                 for b1 in frontier_1:
                     ch1 = 0 if m.tile_type[b1] in (TILE_MERCHANT, TILE_TRAINING) else m.challenge_food(b1, has_bagua=sim.has_bagua, has_supply=False)
@@ -1975,11 +2155,10 @@ def _harvest_endgame_frontier(sim_in: FastSim, *, act_d: MacroDirective | None =
                         ch2 = 0 if tt2 in (TILE_MERCHANT, TILE_TRAINING) else m.challenge_food(b2, has_bagua=sim.has_bagua, has_supply=False)
                         c12 = c1 + unocc_f + ch2
                         e12 = e1 + m.resolve_base_exp[b2]
-                        if sim.food >= c12 and (tt2 in (TILE_MERCHANT, TILE_BOSS, TILE_TRAINING, TILE_WATCHTOWER) or m.tile_level[b2] >= 5):
+                        if sim.food >= c12 and (tt2 in (TILE_MERCHANT, TILE_BOSS, TILE_TRAINING, TILE_WATCHTOWER) or m.tile_level[b2] >= 4):
                             r12 = float(e12) / float(max(1, c12)) + (0.01 if ((donor_mask >> b2) & 1) else 0.0)
                             if best_seq is None or r12 > best_seq[0]:
                                 best_seq = (r12, tid, [(False, b1), (False, b2)])
-                        # 3-step chain (e.g. 2 bridges -> `302` merchant!)
                         if ap_avail >= 3 and sim.food >= c12 + unocc_f:
                             for b3 in m.adj_indices[b2]:
                                 if b3 in (b1, b2) or ((sim.occupied_mask >> b3) & 1) or not _tile_is_actionable(sim, b3):
@@ -1991,6 +2170,24 @@ def _harvest_endgame_frontier(sim_in: FastSim, *, act_d: MacroDirective | None =
                                         r123 = float(e123) / float(max(1, c123))
                                         if best_seq is None or r123 > best_seq[0]:
                                             best_seq = (r123, tid, [(False, b1), (False, b2), (False, b3)])
+
+            # Also check 4..8-step merchant/watchtower corridors (e.g. `[3551..3155]` = 7 steps -> +270 EXP) when `sim.food >= 450`!
+            if ap_avail >= 4 and sim.food >= 450 and sim.day >= m.season_days - 2:
+                for cor_seq in _find_shortest_unowned_corridors(m, sim, max_len=min(8, ap_avail)):
+                    if len(cor_seq) < 4 or cor_seq[0] not in walks:
+                        continue
+                    intr_c = _corridor_intrinsic_cost_and_exp(m, sim, cor_seq)
+                    if intr_c is None:
+                        continue
+                    f_in, ap_in, e_in, cp_in = intr_c
+                    if ap_in > ap_avail or sim.conquest_points < cp_in:
+                        continue
+                    entry_otm = max(0, walks[cor_seq[0]][0] - unocc_f)
+                    tot_cor_f = f_in + entry_otm
+                    if sim.food >= tot_cor_f:
+                        r_cor = float(e_in) / float(max(1, tot_cor_f))
+                        if best_seq is None or r_cor > best_seq[0]:
+                            best_seq = (r_cor, tid, [(False, x_c) for x_c in cor_seq])
 
         if best_seq is not None:
             _, b_tid, seq_moves = best_seq
@@ -2015,6 +2212,160 @@ def _harvest_endgame_frontier(sim_in: FastSim, *, act_d: MacroDirective | None =
 # ---------------------------------------------------------------------------
 # Surgical Warm-Start LNS Operators: Tarjan Leaf/Spur Swap + Scroll/Portal OTM Fix
 # ---------------------------------------------------------------------------
+
+
+def _find_shortest_unowned_corridors(model: SeasonModel, base_sim: FastSim, max_len: int = 8) -> list[tuple[int, ...]]:
+    """Find shortest unowned paths `(v_1, ..., v_L)` from `occupied_mask` to high-value uncaptured targets."""
+    occ = base_sim.occupied_mask
+    done = base_sim.occupied_mask | base_sim.traded_mask | base_sim.trained_mask
+    dist: dict[int, int] = {}
+    parent: dict[int, int] = {}
+    q: deque[int] = deque()
+    for u in range(model.num_tiles):
+        if ((done >> u) & 1) or model.tile_type[u] in (TILE_PORTAL, TILE_BARRIER):
+            continue
+        if any((occ >> nb) & 1 for nb in model.adj_indices[u]):
+            dist[u] = 1
+            parent[u] = -1
+            q.append(u)
+
+    def _step_density(x: int) -> float:
+        ch = 0 if model.tile_type[x] in (TILE_MERCHANT, TILE_TRAINING) else model.post_bagua_challenge_food[x]
+        return float(model.resolve_base_exp[x]) / float(max(1, model.bagua_move_unoccupied_food + ch))
+
+    while q:
+        u = q.popleft()
+        du = dist[u]
+        if du >= max_len:
+            continue
+        for v in sorted(model.adj_indices[u], key=_step_density, reverse=True):
+            if ((done >> v) & 1) or model.tile_type[v] in (TILE_PORTAL, TILE_BARRIER):
+                continue
+            if v not in dist:
+                dist[v] = du + 1
+                parent[v] = u
+                q.append(v)
+
+    corridors: list[tuple[int, ...]] = []
+    seen: set[tuple[int, ...]] = set()
+    for target, d_t in dist.items():
+        tt = model.tile_type[target]
+        is_tab = model.base_challenge_food[target] == 100 and model.resolve_base_exp[target] >= 40
+        if d_t == 1:
+            if _tile_is_actionable(base_sim, target):
+                seq = (target,)
+                if seq not in seen:
+                    seen.add(seq)
+                    corridors.append(seq)
+        else:
+            is_prize = (
+                tt in (TILE_MERCHANT, TILE_BOSS, TILE_TRAINING, TILE_WATCHTOWER, TILE_CAMP)
+                or model.tile_level[target] >= 4
+                or (d_t <= 3 and (is_tab or model.tile_level[target] >= 3))
+            )
+            if not is_prize:
+                continue
+            path: list[int] = []
+            cur = target
+            while cur != -1:
+                path.append(cur)
+                cur = parent[cur]
+            path.reverse()
+            seq = tuple(path)
+            if seq not in seen:
+                seen.add(seq)
+                corridors.append(seq)
+
+    multi_corridors = [c for c in corridors if len(c) >= 2]
+    for i in range(len(multi_corridors)):
+        c1 = multi_corridors[i]
+        s1 = set(c1)
+        for j in range(i + 1, len(multi_corridors)):
+            c2 = multi_corridors[j]
+            if s1 & set(c2):
+                merged = list(c1) + [x for x in c2 if x not in s1]
+                if len(merged) <= max_len + 2:
+                    t_m = tuple(merged)
+                    if t_m not in seen:
+                        seen.add(t_m)
+                        corridors.append(t_m)
+    return corridors
+
+
+def _corridor_intrinsic_cost_and_exp(
+    model: SeasonModel, base_sim: FastSim, seq: tuple[int, ...]
+) -> tuple[int, int, int, int] | None:
+    """Return `(base_food, req_raw_ap, exp_gain, cp_needed)` assuming 0 entry OTM and post-Bagua."""
+    mv_bg, occ_bg = model.bagua_move_unoccupied_food, model.bagua_move_occupied_food
+    f_cost = 0
+    max_raw_ap = 0
+    cur_ap_used = 0
+    swift_rem = 0
+    supply_rem = 0
+    wm_rem = 0
+    exp_gain = 0
+    cp_need = 0
+    virt_occ = base_sim.occupied_mask
+    cur_pos = -1
+    for idx_s, u in enumerate(seq):
+        tt = model.tile_type[u]
+        if tt in (TILE_PORTAL, TILE_BARRIER):
+            return None
+        if idx_s == 0 or u in model.adj_indices[cur_pos]:
+            f_cost += mv_bg
+        else:
+            q_b: deque[tuple[int, int]] = deque([(cur_pos, 0)])
+            vis_b = {cur_pos}
+            d_otm = -1
+            while q_b:
+                x, dx = q_b.popleft()
+                if u in model.adj_indices[x]:
+                    d_otm = dx
+                    break
+                for nb in model.adj_indices[x]:
+                    if ((virt_occ >> nb) & 1) and nb not in vis_b:
+                        vis_b.add(nb)
+                        q_b.append((nb, dx + 1))
+            if d_otm < 0:
+                return None
+            f_cost += d_otm * occ_bg + mv_bg
+        base_ap = model.ap_cost[u]
+        if base_ap > 0:
+            if swift_rem > 0:
+                if not model.swift_allows_zero_raw_ap:
+                    max_raw_ap = max(max_raw_ap, cur_ap_used + base_ap)
+            else:
+                cur_ap_used += base_ap
+                max_raw_ap = max(max_raw_ap, cur_ap_used)
+        if tt == TILE_MERCHANT:
+            cp_need += model.merchant_price
+            exp_gain += model.resolve_base_exp[u]
+        elif tt == TILE_TRAINING:
+            exp_gain += model.resolve_base_exp[u] + (model.resolve_wm_bonus_exp[u] if wm_rem > 0 else 0)
+        else:
+            ch = model.challenge_food(u, has_bagua=True, has_supply=(supply_rem > 0))
+            f_cost += ch
+            exp_gain += model.occupy_base_exp[u] + (model.resolve_wm_bonus_exp[u] if wm_rem > 0 else 0)
+            if tt == TILE_CAMP:
+                f_cost -= model.camp_food_by_day[model.season_days]
+                cur_ap_used = max(0, cur_ap_used - 1)
+        if swift_rem > 0:
+            swift_rem -= 1
+        if supply_rem > 0:
+            supply_rem -= 1
+        if wm_rem > 0:
+            wm_rem -= 1
+        if tt == TILE_WATCHTOWER:
+            wt = model.watchtower_by_idx[u]
+            if wt.buff_kind == BUFF_KIND_SWIFT:
+                swift_rem += wt.charges
+            elif wt.buff_kind == BUFF_KIND_SUPPLY:
+                supply_rem += wt.charges
+            elif wt.buff_kind == BUFF_KIND_WAR_MERIT:
+                wm_rem += wt.charges
+        virt_occ |= 1 << u
+        cur_pos = u
+    return f_cost, max(cur_ap_used, max_raw_ap), exp_gain, cp_need
 
 
 def _tarjan_articulation_points(model: SeasonModel, occ_mask: int) -> set[int]:
@@ -2081,17 +2432,13 @@ def _replay_skipping_tiles_with_inline_grafts(
     two_step_grafts: dict[int, tuple[int, int]] | None = None,
 ) -> FastSim | None:
     """Replay `raw_lines` skipping `skip_set` and inserting inline 0-OTM neighbor grafts."""
-    out = _replay_core_with_grafts(
-        model, raw_lines, skip_set, inline_targets, donor_mask, last_nb_day, two_step_grafts, reserve_food=180
-    )
-    if out is not None:
-        return out
-    if inline_targets or two_step_grafts:
-        out_hi = _replay_core_with_grafts(
-            model, raw_lines, skip_set, inline_targets, donor_mask, last_nb_day, two_step_grafts, reserve_food=700
+    for res_f in ((0, 180, 650) if (inline_targets or two_step_grafts) else (0,)):
+        out = _replay_core_with_grafts(
+            model, raw_lines, skip_set, inline_targets, donor_mask, last_nb_day, two_step_grafts, reserve_food=res_f
         )
-        if out_hi is not None:
-            return out_hi
+        if out is not None:
+            return out
+    if inline_targets or two_step_grafts:
         return _replay_core_with_grafts(
             model, raw_lines, skip_set, None, donor_mask, None, None, reserve_food=0
         )
@@ -2481,7 +2828,649 @@ def surgical_leaf_swap_and_graft(
                 if cand_r.rank_key > best.rank_key:
                     best = cand_r
                     cur_lines = list(best.lines)
+
+    # Mandatory Fix 3: Exact Multi-Corridor CP-SAT Periphery Swapper (1..8-step corridors + exact spur OTM)!
+    if _cp_model is not None and model.num_tiles >= 60 and (deadline is None or time.perf_counter() + 0.15 < deadline):
+        cp_cand = exact_cpsat_periphery_swap(model, best, deadline=deadline)
+        if cp_cand.rank_key > best.rank_key:
+            best = cp_cand
     return best
+
+
+def exact_cpsat_periphery_swap(
+    model: SeasonModel,
+    candidate: RouteCandidate,
+    *,
+    deadline: float | None = None,
+) -> RouteCandidate:
+    """Exact CP-SAT multi-corridor periphery swapper with causal prefix-food & free/pruned-AP coupling."""
+    if _cp_model is None:
+        return candidate
+    base_sim = replay_route_lines(model, candidate.lines)
+    if not base_sim.season_over:
+        base_sim.close_season()
+    best = base_sim.to_candidate(tag=candidate.tag)
+    cuts = _tarjan_articulation_points(model, base_sim.occupied_mask)
+    protected: set[int] = {
+        model.start_idx,
+        *cuts,
+        *model.camp_indices,
+        *model.watchtower_indices,
+        *model.boss_indices,
+        *model.training_indices,
+        *model.merchant_indices,
+        *(ep for pair in model.portal_pairs for ep in pair),
+        *model.bagua_indices,
+    }
+    if _konoha_marginal_value(base_sim) > 0.0:
+        protected.update(model.konoha_indices)
+
+    flat_acts: list[dict[str, Any]] = []
+    for _, actions in _split_day_chunks(best.lines):
+        for act in actions:
+            flat_acts.append(dict(act))
+    n_acts = len(flat_acts)
+    if n_acts < 4:
+        return best
+
+    sim = FastSim(model)
+    t_map, tp_map = model.tile_to_idx, model.data.teleport_map
+    food_after = [0] * n_acts
+    day_at = [1] * n_acts
+    ap_after = [[0] * model.max_teams for _ in range(n_acts)]
+    rollover_overflow = [[0] * model.max_teams for _ in range(n_acts)]
+    no_buff_at = [[False] * model.max_teams for _ in range(n_acts)]
+    pos_after = [[-1] * model.max_teams for _ in range(n_acts)]
+    occ_after = [0] * n_acts
+    cp_after = [0] * n_acts
+    bagua_after = [False] * n_acts
+    sole_children_of: dict[int, set[int]] = {}
+    entry_occ_nbs_of: dict[int, list[int]] = {}
+    resolve_step_of: dict[int, tuple[int, int, int, int, int, int, int]] = {}
+
+    prev: dict[str, Any] | None = None
+    last_mv_info: dict[int, tuple[int, int]] = {}
+    top_df = model.daily_food_by_level[-1] if model.daily_food_by_level else 0
+    safe_roll_day = 1
+
+    for k, act in enumerate(flat_acts):
+        cmd, tid, target = act["kind"], act["team_id"], act["target_tile_id"]
+        day_at[k] = sim.day
+        if cmd == "END_DAY":
+            if sim.day < model.season_days:
+                if model.purchase_exp < 19000 and top_df > 0 and model.daily_food_for_level(sim.level) < top_df:
+                    safe_roll_day = sim.day + 2
+                for t in sim.teams:
+                    if t.unlocked:
+                        rollover_overflow[k][t.team_id] = max(0, t.ap + model.daily_action_recovery - model.max_action_storage)
+            sim.end_day()
+            last_mv_info.clear()
+        elif cmd == "BUY_LEVEL":
+            tm = sim._unlocked_team(tid)
+            if tm is not None:
+                protected.add(tm.tile_idx)
+            sim.buy_level(tid, act["amount"])
+        elif cmd == "SELECT_TEAM":
+            sim.select_team(tid)
+        elif cmd == "CLAIM_WEEKLY":
+            old_u = sum(1 for t in sim.teams if t.unlocked)
+            sim.claim_weekly(act["amount"])
+            if sum(1 for t in sim.teams if t.unlocked) > old_u:
+                protected.add(sim.teams[sim.current_team_id].tile_idx)
+        elif cmd == "PATROL":
+            sim.patrol()
+        elif cmd == "MOVE":
+            fb = sim.food
+            di = t_map[target]
+            if model.tile_type[di] == TILE_PORTAL:
+                for nb_p in model.adj_indices[di]:
+                    if (sim.occupied_mask >> nb_p) & 1:
+                        protected.add(nb_p)
+            sim.step_walk(tid, di, family=act["family"])
+            last_mv_info[tid] = (k, fb - sim.food)
+        elif cmd == "TELEPORT":
+            sim.step_portal(tid)
+            last_mv_info.pop(tid, None)
+        elif cmd == "SCROLL_TELEPORT":
+            di = t_map[target]
+            sim.step_scroll(tid, di)
+            last_mv_info[tid] = (k, 0)
+            protected.add(di)
+        elif cmd in ("OCCUPY", "TRADE", "TRAIN"):
+            if not (cmd == "OCCUPY" and prev is not None and prev["kind"] == "TELEPORT" and prev["team_id"] == tid and prev["target_tile_id"] == target and target in tp_map):
+                di = t_map[target]
+                occ_nbs = [nb for nb in model.adj_indices[di] if (sim.occupied_mask >> nb) & 1]
+                entry_occ_nbs_of[di] = occ_nbs
+                if len(occ_nbs) == 1:
+                    sole_children_of.setdefault(occ_nbs[0], set()).add(di)
+                fb, eb = sim.food, sim.pure_exp
+                tm = sim.teams[tid]
+                ap_b = tm.ap
+                old_u = sum(1 for t in sim.teams if t.unlocked)
+                had_b = tm.has_buff(BUFF_KIND_WAR_MERIT) or tm.has_buff(BUFF_KIND_SUPPLY) or tm.has_buff(BUFF_KIND_SWIFT)
+                sim.resolve_current_tile(tid)
+                if sum(1 for t in sim.teams if t.unlocked) > old_u or had_b:
+                    protected.add(di)
+                mv_k, mv_f = last_mv_info.pop(tid, (-1, 0))
+                if cmd == "OCCUPY":
+                    resolve_step_of[di] = (mv_k, k, tid, sim.day, mv_f + (fb - sim.food), sim.pure_exp - eb, max(0, ap_b - tm.ap))
+        prev = act
+        food_after[k] = sim.food
+        occ_after[k] = sim.occupied_mask
+        cp_after[k] = sim.conquest_points
+        bagua_after[k] = sim.has_bagua
+        for t in sim.teams:
+            if t.unlocked:
+                ap_after[k][t.team_id] = t.ap
+                pos_after[k][t.team_id] = t.tile_idx
+                no_buff_at[k][t.team_id] = not (
+                    t.has_buff(BUFF_KIND_WAR_MERIT) or t.has_buff(BUFF_KIND_SUPPLY) or t.has_buff(BUFF_KIND_SWIFT)
+                )
+
+    has_walk_after = [[False] * model.max_teams for _ in range(n_acts)]
+    next_move_step = [[-1] * model.max_teams for _ in range(n_acts)]
+    free_ap = [[0] * model.max_teams for _ in range(n_acts)]
+    for tid in range(model.max_teams):
+        nxt_w, nxt_mk = False, -1
+        cur_f = ap_after[n_acts - 1][tid]
+        for k in range(n_acts - 1, -1, -1):
+            has_walk_after[k][tid] = nxt_w
+            next_move_step[k][tid] = nxt_mk
+            if flat_acts[k]["team_id"] == tid:
+                if flat_acts[k]["kind"] in ("MOVE", "TELEPORT"):
+                    nxt_w, nxt_mk = True, k
+                elif flat_acts[k]["kind"] == "SCROLL_TELEPORT":
+                    nxt_w, nxt_mk = False, k
+            cur_f = min(ap_after[k][tid], cur_f + rollover_overflow[k + 1][tid]) if k + 1 < n_acts else ap_after[k][tid]
+            free_ap[k][tid] = cur_f
+
+    min_safe_d = 1 if model.purchase_exp >= 19000 else max(20, safe_roll_day)
+    elig = {
+        u: info
+        for u, info in resolve_step_of.items()
+        if u not in protected and info[3] >= min_safe_d and not model.grants_scroll[u] and model.tile_type[u] != TILE_TRIAL
+        and model.tile_level[u] <= 3 and info[5] <= 45 and info[4] >= 112
+    }
+
+    def _spur_net_food(spur_tiles: tuple[int, ...]) -> int | None:
+        tids_in = {elig[x][2] for x in spur_tiles}
+        if len(tids_in) != 1:
+            return None
+        tid_s = next(iter(tids_in))
+        first_u = min(spur_tiles, key=lambda x: elig[x][1])
+        last_u = max(spur_tiles, key=lambda x: elig[x][1])
+        mv_first, res_last = elig[first_u][0], elig[last_u][1]
+        if mv_first <= 0:
+            return None
+        p_before = pos_after[mv_first - 1][tid_s]
+        if p_before < 0 or p_before in set(spur_tiles):
+            return None
+        gross_f = sum(elig[x][4] for x in spur_tiles)
+        nxt_k = next_move_step[res_last][tid_s]
+        if nxt_k < 0 or flat_acts[nxt_k]["kind"] == "SCROLL_TELEPORT":
+            return gross_f
+        if flat_acts[nxt_k]["kind"] == "TELEPORT":
+            return None
+        dest_nxt = t_map[flat_acts[nxt_k]["target_tile_id"]]
+        occ_without = occ_after[nxt_k - 1]
+        for x in spur_tiles:
+            occ_without &= ~(1 << x)
+        c_occ = model.bagua_move_occupied_food if bagua_after[nxt_k - 1] else model.move_occupied_food
+        if dest_nxt in model.adj_indices[p_before] and not ((occ_without >> dest_nxt) & 1):
+            new_otm_steps = 0
+        else:
+            q_n: deque[tuple[int, int]] = deque([(p_before, 0)])
+            vis_n = {p_before}
+            new_otm_steps = -1
+            while q_n:
+                cx, d_cx = q_n.popleft()
+                if dest_nxt in model.adj_indices[cx] and cx != dest_nxt:
+                    new_otm_steps = max(1, d_cx)
+                    break
+                for nb_c in model.adj_indices[cx]:
+                    if ((occ_without >> nb_c) & 1) and nb_c not in vis_n:
+                        vis_n.add(nb_c)
+                        q_n.append((nb_c, d_cx + 1))
+            if new_otm_steps < 0:
+                return None
+        orig_mv_f = food_after[nxt_k - 1] - food_after[nxt_k]
+        c_unocc = model.bagua_move_unoccupied_food if bagua_after[nxt_k - 1] else model.move_unoccupied_food
+        orig_otm_f = max(0, orig_mv_f - (0 if ((occ_after[nxt_k - 1] >> dest_nxt) & 1) else c_unocc))
+        return gross_f - (new_otm_steps * c_occ - orig_otm_f)
+
+    prune_units: list[tuple[tuple[int, ...], int, int, int, int, int, int]] = []
+    for u, (_, res_k, tid_u, _, _, e_l, ap_s) in elig.items():
+        if not sole_children_of.get(u):
+            nf1 = _spur_net_food((u,))
+            if nf1 is not None and nf1 >= 80:
+                prune_units.append(((u,), res_k, res_k, tid_u, ap_s, nf1, e_l))
+            spur = [u]
+            cur = u
+            for _ in range(12):
+                pars = [p for p, chs in sole_children_of.items() if cur in chs and len(chs) == 1 and p in elig]
+                if len(pars) != 1 or pars[0] in spur:
+                    break
+                spur.append(pars[0])
+                nf_s = _spur_net_food(tuple(spur))
+                if nf_s is not None and nf_s >= 80 * len(spur):
+                    prune_units.append(
+                        (
+                            tuple(spur),
+                            max(elig[x][1] for x in spur),
+                            min(elig[x][1] for x in spur),
+                            tid_u,
+                            sum(elig[x][6] for x in spur),
+                            nf_s,
+                            sum(elig[x][5] for x in spur),
+                        )
+                    )
+                cur = pars[0]
+
+    if not prune_units:
+        return best
+
+    corridors = _find_shortest_unowned_corridors(model, base_sim, max_len=8)
+    k_final_eod = next((k for k in range(n_acts - 1, -1, -1) if flat_acts[k]["kind"] == "END_DAY"), n_acts - 1)
+    k_pre_eod = max(0, k_final_eod - 1)
+    end_bfs_by_tid = {
+        tid: base_sim.owned_bfs(pos_after[k_pre_eod][tid])
+        for tid in range(model.max_teams)
+        if pos_after[k_pre_eod][tid] >= 0 and no_buff_at[k_pre_eod][tid]
+    }
+    visits_at_anc: dict[int, list[tuple[int, int]]] = {}
+    for k in range(n_acts):
+        if day_at[k] < min_safe_d or not bagua_after[k] or flat_acts[k]["kind"] in ("MOVE", "SCROLL_TELEPORT", "TELEPORT"):
+            continue
+        for tid in range(model.max_teams):
+            anc = pos_after[k][tid]
+            if anc >= 0 and no_buff_at[k][tid] and ((occ_after[k] >> anc) & 1):
+                visits_at_anc.setdefault(anc, []).append((k, tid))
+
+    occ_bg = model.bagua_move_occupied_food
+    graft_opts: list[tuple[int, int, tuple[int, ...], int, int, int]] = []
+    for seq in corridors:
+        intr = _corridor_intrinsic_cost_and_exp(model, base_sim, seq)
+        if intr is None or intr[2] <= 0:
+            continue
+        f_intr, req_ap, exp_g, cp_need = intr
+        occ_nbs = [nb for nb in model.adj_indices[seq[0]] if (base_sim.occupied_mask >> nb) & 1]
+        if not occ_nbs:
+            continue
+        best_end: tuple[int, int] | None = None
+        for tid, bfs_d in end_bfs_by_tid.items():
+            if cp_after[k_pre_eod] < cp_need or free_ap[k_pre_eod][tid] + 6 < req_ap:
+                continue
+            d_min = min((bfs_d[nb] for nb in occ_nbs if nb in bfs_d), default=9999)
+            if d_min <= 26 and (best_end is None or d_min < best_end[0]):
+                best_end = (d_min, tid)
+        if best_end is not None:
+            graft_opts.append((k_final_eod, best_end[1], seq, req_ap, f_intr + best_end[0] * occ_bg, exp_g))
+        raw_z = [
+            (
+                k,
+                tid,
+                0
+                if (
+                    not has_walk_after[k][tid]
+                    or (
+                        next_move_step[k][tid] >= 0
+                        and flat_acts[next_move_step[k][tid]]["kind"] == "MOVE"
+                        and t_map[flat_acts[next_move_step[k][tid]]["target_tile_id"]] in model.adj_indices[seq[-1]]
+                    )
+                )
+                else (len(seq) * occ_bg),
+            )
+            for nb in occ_nbs
+            for k, tid in visits_at_anc.get(nb, ())
+            if cp_after[k] >= cp_need and free_ap[k][tid] + 2 >= req_ap
+        ]
+        if raw_z:
+            k_b, tid_b, ret_b = min(raw_z, key=lambda x: (x[2], -(1 if free_ap[x[0]][x[1]] >= req_ap else 0), -x[0]))
+            if best_end is None or (f_intr + ret_b < f_intr + best_end[0] * occ_bg) or k_b != k_final_eod:
+                graft_opts.append((k_b, tid_b, seq, req_ap, f_intr + ret_b, exp_g))
+
+    if not graft_opts:
+        return best
+
+    chk_ks = sorted({*(g[0] for g in graft_opts), *(k for k, a in enumerate(flat_acts) if a["kind"] == "END_DAY"), n_acts - 1})
+    seg_min_food = [
+        (k_c, min(food_after[p] for p in range(k_c, chk_ks[idx_c + 1] if idx_c + 1 < len(chk_ks) else n_acts)))
+        for idx_c, k_c in enumerate(chk_ks)
+    ]
+    pref_ovf = [[0] * (n_acts + 1) for _ in range(model.max_teams)]
+    for tid in range(model.max_teams):
+        acc = 0
+        for k in range(n_acts):
+            acc += rollover_overflow[k][tid]
+            pref_ovf[tid][k + 1] = acc
+
+    mdl = _cp_model.CpModel()
+    yv = [mdl.new_bool_var(f"y{i}") for i in range(len(prune_units))]
+    zv = [mdl.new_bool_var(f"z{j}") for j in range(len(graft_opts))]
+    by_tp: dict[int, list[int]] = {}
+    for i, (pt, *_) in enumerate(prune_units):
+        for t in pt:
+            by_tp.setdefault(t, []).append(i)
+    for idxs in by_tp.values():
+        if len(idxs) > 1:
+            mdl.add(sum(yv[i] for i in idxs) <= 1)
+    for v_child, nbs_entry in entry_occ_nbs_of.items():
+        if nbs_entry and all(nb in by_tp for nb in nbs_entry):
+            mdl.add(sum(1 - sum(yv[i] for i in by_tp[nb]) for nb in nbs_entry) >= 1 - sum(yv[i] for i in by_tp.get(v_child, ())))
+    by_tg: dict[int, list[int]] = {}
+    by_ktid: dict[tuple[int, int], list[int]] = {}
+    for j, (gk, gtid, gt, _, _, _) in enumerate(graft_opts):
+        by_ktid.setdefault((gk, gtid), []).append(j)
+        for t in gt:
+            by_tg.setdefault(t, []).append(j)
+        for nb in model.adj_indices[gt[0]]:
+            for i in by_tp.get(nb, ()):
+                mdl.add(yv[i] + zv[j] <= 1)
+    for idxs in (*by_tg.values(), *by_ktid.values()):
+        if len(idxs) > 1:
+            mdl.add(sum(zv[j] for j in idxs) <= 1)
+
+    for tid in range(model.max_teams):
+        t_grafts = [(j, graft_opts[j][0], graft_opts[j][3]) for j in range(len(graft_opts)) if graft_opts[j][1] == tid]
+        seen_k0: set[int] = set()
+        for _, k0, _ in t_grafts:
+            if k0 in seen_k0:
+                continue
+            seen_k0.add(k0)
+            k0_ref = k_pre_eod if k0 == k_final_eod else k0
+            terms_ap = []
+            for j2, k2, ap2 in sorted(t_grafts, key=lambda x: x[1]):
+                if k2 < k0:
+                    continue
+                k2_ref = k_pre_eod if k2 == k_final_eod else k2
+                if pref_ovf[tid][k2_ref + 1] - pref_ovf[tid][k0_ref + 1] >= free_ap[k0_ref][tid] + 6:
+                    break
+                terms_ap.append(ap2 * zv[j2])
+            ap_credits = [
+                ap_s * yv[i]
+                for i, (_, pk_max, pk_min, tid_p, ap_s, _, _) in enumerate(prune_units)
+                if tid_p == tid and ap_s > 0 and pk_max <= k0_ref and (pref_ovf[tid][k0_ref + 1] - pref_ovf[tid][pk_min + 1] == 0)
+            ]
+            if terms_ap:
+                mdl.add(sum(terms_ap) <= free_ap[k0_ref][tid] + sum(ap_credits))
+
+    mdl.add(
+        sum(model.merchant_price * sum(1 for u in gt if model.tile_type[u] == TILE_MERCHANT) * zv[j] for j, (_, _, gt, _, _, _) in enumerate(graft_opts))
+        <= base_sim.conquest_points
+    )
+    for k_c, m_f in seg_min_food:
+        g_terms = [cg * zv[j] for j, (gk, _, _, _, cg, _) in enumerate(graft_opts) if gk <= k_c]
+        if g_terms:
+            s_terms = [fs * yv[i] for i, (_, pk_max, _, _, _, fs, _) in enumerate(prune_units) if pk_max <= k_c]
+            mdl.add(m_f + sum(s_terms) - sum(g_terms) >= 0)
+
+    exp_gain = sum(eg * zv[j] for j, (*_, eg) in enumerate(graft_opts)) - sum(el * yv[i] for i, (*_, el) in enumerate(prune_units))
+    food_end = base_sim.food + sum(fs * yv[i] for i, (*_, fs, _) in enumerate(prune_units)) - sum(cg * zv[j] for j, (*_, cg, _) in enumerate(graft_opts))
+    mdl.maximize(exp_gain * 1000 + food_end)
+    solver = _cp_model.CpSolver()
+    rem_cp = 0.6 if deadline is None else max(0.08, min(0.6, deadline - time.perf_counter()))
+    solver.parameters.max_time_in_seconds = rem_cp
+    if solver.solve(mdl) not in (_cp_model.OPTIMAL, _cp_model.FEASIBLE):
+        return best
+
+    pred = sum(eg for j, (*_, eg) in enumerate(graft_opts) if solver.value(zv[j])) - sum(
+        el for i, (*_, el) in enumerate(prune_units) if solver.value(yv[i])
+    )
+    if pred <= 0:
+        return best
+
+    skip_set = {t for i, (pt, *_) in enumerate(prune_units) if solver.value(yv[i]) for t in pt}
+    inserts_at_k: dict[int, list[tuple[int, tuple[int, ...]]]] = {}
+    for j, (gk, tid, gt, _, _, _) in enumerate(graft_opts):
+        if solver.value(zv[j]):
+            inserts_at_k.setdefault(gk, []).append((tid, gt))
+
+    r_sim = FastSim(model)
+    ok_all = True
+    prev_r = None
+    k = 0
+    while k < n_acts:
+        act = flat_acts[k]
+        cmd, tid, target = act["kind"], act["team_id"], act["target_tile_id"]
+        skip_this = False
+        if cmd in ("MOVE", "SCROLL_TELEPORT") and k + 1 < n_acts:
+            nxt = flat_acts[k + 1]
+            if nxt["kind"] in ("OCCUPY", "TRADE", "TRAIN") and nxt["team_id"] == tid and nxt["target_tile_id"] == target:
+                di = t_map.get(target)
+                if di is not None and di in skip_set:
+                    skip_this = True
+        elif cmd in ("OCCUPY", "TRADE", "TRAIN"):
+            di = t_map.get(target)
+            if di is not None and di in skip_set:
+                skip_this = True
+
+        if not skip_this:
+            if cmd == "END_DAY":
+                if r_sim.day >= model.season_days:
+                    for g_tid, g_seq in inserts_at_k.get(k, ()):
+                        for gu in g_seq:
+                            if _tile_is_actionable(r_sim, gu) and r_sim.step_walk(g_tid, gu, family=None):
+                                r_sim.resolve_current_tile(g_tid)
+                    r_sim = _harvest_endgame_frontier(r_sim)
+                    if not r_sim.season_over:
+                        r_sim.end_day()
+                    break
+                ok_a = r_sim.end_day()
+            elif cmd == "BUY_LEVEL":
+                ok_a = r_sim.buy_level(tid, act["amount"])
+            elif cmd == "SELECT_TEAM":
+                ok_a = r_sim.select_team(tid)
+            elif cmd == "CLAIM_WEEKLY":
+                ok_a = r_sim.claim_weekly(act["amount"])
+            elif cmd == "PATROL":
+                ok_a = r_sim.patrol()
+            elif cmd == "MOVE":
+                di = t_map[target]
+                ok_a = r_sim.teams[tid].tile_idx == di or r_sim.step_walk(tid, di, family=None)
+            elif cmd == "TELEPORT":
+                di = t_map[target]
+                ent = model.portal_partner_idx[di]
+                if r_sim.teams[tid].tile_idx != ent and ent >= 0:
+                    r_sim.step_walk(tid, ent, family=None)
+                ok_a = r_sim.teams[tid].tile_idx == ent and r_sim.step_portal(tid)
+            elif cmd == "SCROLL_TELEPORT":
+                di = t_map[target]
+                ok_a = r_sim.step_scroll(tid, di) or r_sim.step_walk(tid, di, family=None)
+            elif cmd in ("OCCUPY", "TRADE", "TRAIN"):
+                if cmd == "OCCUPY" and prev_r is not None and prev_r["kind"] == "TELEPORT" and prev_r["team_id"] == tid and prev_r["target_tile_id"] == target and target in tp_map:
+                    ok_a = True
+                else:
+                    di = t_map[target]
+                    if r_sim.teams[tid].tile_idx != di and not r_sim.step_walk(tid, di, family=None):
+                        ok_all = False
+                        break
+                    ok_a = r_sim.resolve_current_tile(tid)
+            else:
+                ok_a = False
+            if not ok_a:
+                ok_all = False
+                break
+            prev_r = act
+
+        if k in inserts_at_k and not r_sim.season_over:
+            for g_tid, g_seq in inserts_at_k[k]:
+                for gu in g_seq:
+                    if _tile_is_actionable(r_sim, gu):
+                        if not (r_sim.step_walk(g_tid, gu, family=None) and r_sim.resolve_current_tile(g_tid)):
+                            ok_all = False
+                            break
+                if not ok_all:
+                    break
+            if not ok_all:
+                break
+        k += 1
+
+    if ok_all and r_sim.season_over and r_sim.purchased_exp == model.purchase_exp:
+        c_out = r_sim.to_candidate(tag="cpsat_periph_swap")
+        if c_out.rank_key > best.rank_key:
+            return exact_cpsat_periphery_swap(model, c_out, deadline=deadline)
+    return best
+
+
+def pre_create_food_slack(
+    model: SeasonModel,
+    candidate: RouteCandidate,
+    *,
+    target_slack_food: int = 520,
+    rng: random.Random | None = None,
+) -> RouteCandidate:
+    """Prune `2..7` lowest-density non-cut temporal leaves without harvesting endgame so LNS windows have food slack."""
+    base_sim = replay_route_lines(model, candidate.lines)
+    if base_sim.food >= target_slack_food:
+        return candidate
+    cuts = _tarjan_articulation_points(model, base_sim.occupied_mask)
+    protected: set[int] = {
+        model.start_idx,
+        *cuts,
+        *model.camp_indices,
+        *model.watchtower_indices,
+        *model.boss_indices,
+        *model.training_indices,
+        *model.merchant_indices,
+        *(ep for pair in model.portal_pairs for ep in pair),
+        *model.bagua_indices,
+    }
+    sole_children_of: dict[int, set[int]] = {}
+    t_sim = FastSim(model)
+    t_map, tp_map = model.tile_to_idx, model.data.teleport_map
+    top_df = model.daily_food_by_level[-1] if model.daily_food_by_level else 0
+    safe_d = 1
+    res_day: dict[int, int] = {}
+    for _, actions in _split_day_chunks(candidate.lines):
+        pv = None
+        for act in actions:
+            ck, tk, tg = act["kind"], act["team_id"], act["target_tile_id"]
+            if ck == "END_DAY":
+                if model.purchase_exp < 19000 and top_df > 0 and model.daily_food_for_level(t_sim.level) < top_df:
+                    safe_d = t_sim.day + 2
+                t_sim.end_day()
+            elif ck == "BUY_LEVEL":
+                tm = t_sim._unlocked_team(tk)
+                if tm:
+                    protected.add(tm.tile_idx)
+                t_sim.buy_level(tk, act["amount"])
+            elif ck == "SELECT_TEAM":
+                t_sim.select_team(tk)
+            elif ck == "CLAIM_WEEKLY":
+                old_u = sum(1 for x in t_sim.teams if x.unlocked)
+                t_sim.claim_weekly(act["amount"])
+                if sum(1 for x in t_sim.teams if x.unlocked) > old_u:
+                    protected.add(t_sim.teams[t_sim.current_team_id].tile_idx)
+            elif ck == "PATROL":
+                t_sim.patrol()
+            elif ck == "MOVE":
+                di = t_map.get(tg)
+                if di is not None:
+                    if model.tile_type[di] == TILE_PORTAL:
+                        for nb_p in model.adj_indices[di]:
+                            if (t_sim.occupied_mask >> nb_p) & 1:
+                                protected.add(nb_p)
+                    t_sim.step_walk(tk, di, family=act["family"])
+            elif ck == "TELEPORT":
+                t_sim.step_portal(tk)
+            elif ck == "SCROLL_TELEPORT":
+                di = t_map.get(tg)
+                if di is not None:
+                    t_sim.step_scroll(tk, di)
+                    protected.add(di)
+            elif ck in ("OCCUPY", "TRADE", "TRAIN"):
+                if not (ck == "OCCUPY" and pv and pv["kind"] == "TELEPORT" and tg in tp_map):
+                    di = t_map.get(tg)
+                    if di is not None:
+                        occ_nbs = [nb for nb in model.adj_indices[di] if (t_sim.occupied_mask >> nb) & 1]
+                        if len(occ_nbs) == 1:
+                            sole_children_of.setdefault(occ_nbs[0], set()).add(di)
+                        tm = t_sim.teams[tk]
+                        had_b = tm.has_buff(BUFF_KIND_WAR_MERIT) or tm.has_buff(BUFF_KIND_SUPPLY) or tm.has_buff(BUFF_KIND_SWIFT)
+                        old_u = sum(1 for x in t_sim.teams if x.unlocked)
+                        t_sim.resolve_current_tile(tk)
+                        if had_b or sum(1 for x in t_sim.teams if x.unlocked) > old_u:
+                            protected.add(di)
+                        elif ck == "OCCUPY":
+                            res_day[di] = t_sim.day
+            pv = act
+
+    min_d = 1 if model.purchase_exp >= 19000 else max(22, safe_d)
+    leaves = [
+        (float(model.resolve_base_exp[u]) / float(max(1, 40 + model.post_bagua_challenge_food[u])), -dy, u)
+        for u, dy in res_day.items()
+        if u not in protected and dy >= min_d and not sole_children_of.get(u) and not model.grants_scroll[u] and model.tile_type[u] != TILE_TRIAL and model.tile_level[u] <= 3
+    ]
+    leaves.sort()
+    if not leaves:
+        return candidate
+    if rng is not None and len(leaves) > 6:
+        pool = leaves[: min(len(leaves), 18)]
+        rng.shuffle(pool)
+        leaves = pool
+    need_k = max(2, min(len(leaves), (target_slack_food - base_sim.food + 125) // 128))
+    chosen_skip: set[int] = set()
+    for _, _, u_leaf in leaves:
+        if len(chosen_skip) >= need_k:
+            break
+        # Do not pick two mutually adjacent leaves simultaneously
+        if any(nb in chosen_skip for nb in model.adj_indices[u_leaf]):
+            continue
+        chosen_skip.add(u_leaf)
+
+    # Replay without `_harvest_endgame_frontier` so `sim.food` remains free slack!
+    out_sim = FastSim(model)
+    for _, actions in _split_day_chunks(candidate.lines):
+        pv = None
+        i = 0
+        while i < len(actions):
+            act = actions[i]
+            ck, tk, tg = act["kind"], act["team_id"], act["target_tile_id"]
+            if ck in ("MOVE", "SCROLL_TELEPORT") and i + 1 < len(actions):
+                nxt = actions[i + 1]
+                if nxt["kind"] == "OCCUPY" and nxt["team_id"] == tk and nxt["target_tile_id"] == tg and t_map.get(tg) in chosen_skip:
+                    i += 2
+                    continue
+            if ck == "END_DAY":
+                if not out_sim.end_day():
+                    return candidate
+            elif ck == "BUY_LEVEL":
+                if not out_sim.buy_level(tk, act["amount"]):
+                    return candidate
+            elif ck == "SELECT_TEAM":
+                out_sim.select_team(tk)
+            elif ck == "CLAIM_WEEKLY":
+                out_sim.claim_weekly(act["amount"])
+            elif ck == "PATROL":
+                out_sim.patrol()
+            elif ck == "MOVE":
+                di = t_map.get(tg)
+                if di is None or (out_sim.teams[tk].tile_idx != di and not out_sim.step_walk(tk, di, family=None)):
+                    return candidate
+            elif ck == "TELEPORT":
+                di = t_map.get(tg)
+                ent = -1 if di is None else model.portal_partner_idx[di]
+                if ent >= 0 and out_sim.teams[tk].tile_idx != ent:
+                    out_sim.step_walk(tk, ent, family=None)
+                if ent < 0 or out_sim.teams[tk].tile_idx != ent or not out_sim.step_portal(tk):
+                    return candidate
+            elif ck == "SCROLL_TELEPORT":
+                di = t_map.get(tg)
+                if di is None or not (out_sim.step_scroll(tk, di) or out_sim.step_walk(tk, di, family=None)):
+                    return candidate
+            elif ck in ("OCCUPY", "TRADE", "TRAIN"):
+                if not (ck == "OCCUPY" and pv and pv["kind"] == "TELEPORT" and tg in tp_map):
+                    di = t_map.get(tg)
+                    if di is not None and di not in chosen_skip:
+                        if out_sim.teams[tk].tile_idx != di and not out_sim.step_walk(tk, di, family=None):
+                            return candidate
+                        if not out_sim.resolve_current_tile(tk):
+                            return candidate
+            pv = act
+            i += 1
+    if out_sim.season_over and out_sim.purchased_exp == model.purchase_exp and out_sim.food > base_sim.food + 80:
+        return out_sim.to_candidate(tag="food_slack")
+    return candidate
 
 
 def optimize_route_otm_and_scrolls(
@@ -2706,16 +3695,67 @@ def _beam_decode_window(
     deadline: float,
     win_ev: set[int] | None = None,
     focus_indices: set[int] | None = None,
+    incumbent_lines: Iterable[str] | None = None,
 ) -> list[FastSim]:
-    m, beam_w, dom = sim_prefix.model, max(2, budget.tail_beam_width), DominanceTable(budget)
+    m, dom = sim_prefix.model, DominanceTable(budget)
+    rolling_map = m.num_tiles > budget.subproblem_max_tiles or m.num_tiles > 200
+    beam_w = max(2, min(budget.tail_beam_width, 16) if rolling_map else budget.tail_beam_width)
     inner_w = max(2, beam_w // 2)
-    rolling_map = m.num_tiles > budget.subproblem_max_tiles
     max_hops = max(2, min(len(m.portal_pairs), budget.max_revisit_copies_per_tile)) if m.portal_pairs else 1
     wm_tbl, sup_tbl, sb_list, res_list, c_masks, c_hops, spec_mask = _precompute_window_potentials(m, active_list)
     is_full_tail = eff_day_end >= m.season_days and not rolling_map
     mid_day = (sim_prefix.day + eff_day_end) // 2
     day_beam = [sim_prefix.clone()]
 
+    # Pre-extract incumbent day-end anchor states so long windows can also branch from intermediate incumbent days!
+    inc_by_next_day: dict[int, FastSim] = {}
+    if incumbent_lines is not None and rolling_map:
+        raw_inc = list(incumbent_lines)
+        try:
+            inc_probe = sim_prefix.clone()
+            t_map, tp_map = m.tile_to_idx, m.data.teleport_map
+            ok_inc = True
+            for h_day, acts_i in _split_day_chunks(raw_inc):
+                if h_day is not None and h_day < sim_prefix.day:
+                    continue
+                if h_day is not None and (h_day > eff_day_end or inc_probe.day != h_day):
+                    break
+                pv_i = None
+                for ai in acts_i:
+                    ck, tk, tg = ai["kind"], ai["team_id"], ai["target_tile_id"]
+                    if ck == "END_DAY":
+                        if not inc_probe.end_day():
+                            ok_inc = False
+                            break
+                        inc_by_next_day[inc_probe.day] = inc_probe.clone()
+                    elif ck == "BUY_LEVEL":
+                        ok_inc = inc_probe.buy_level(tk, ai["amount"])
+                    elif ck == "SELECT_TEAM":
+                        ok_inc = inc_probe.select_team(tk)
+                    elif ck == "CLAIM_WEEKLY":
+                        ok_inc = inc_probe.claim_weekly(ai["amount"])
+                    elif ck == "PATROL":
+                        ok_inc = inc_probe.patrol()
+                    elif ck == "MOVE":
+                        di = t_map.get(tg)
+                        ok_inc = di is not None and inc_probe.step_walk(tk, di, family=ai["family"])
+                    elif ck == "TELEPORT":
+                        ok_inc = inc_probe.step_portal(tk)
+                    elif ck == "SCROLL_TELEPORT":
+                        di = t_map.get(tg)
+                        ok_inc = di is not None and inc_probe.step_scroll(tk, di)
+                    elif ck in ("OCCUPY", "TRADE", "TRAIN"):
+                        if not (ck == "OCCUPY" and pv_i and pv_i["kind"] == "TELEPORT" and tg in tp_map):
+                            ok_inc = inc_probe.resolve_current_tile(tk)
+                    if not ok_inc:
+                        break
+                    pv_i = ai
+                if not ok_inc:
+                    break
+        except Exception:
+            inc_by_next_day.clear()
+
+    camp_caps = dict(directive.camp_max_day)
     for cur_day in range(sim_prefix.day, eff_day_end + 1):
         if cur_day > sim_prefix.day and time.perf_counter() >= deadline:
             break
@@ -2731,8 +3771,14 @@ def _beam_decode_window(
             if rolling_map
             else ((eff_day_end - cur_day + 1) // max(2, budget.bound_relaxation_passes)),
         )
-        day_dl = time.perf_counter() + max(0.0, deadline - time.perf_counter()) / float(rem_days_w)
+        day_dl = time.perf_counter() + max(0.02 if rolling_map else 0.0, deadline - time.perf_counter()) / float(rem_days_w)
         next_day_scored = []
+        if (inc_st := inc_by_next_day.get(cur_day + 1)) is not None:
+            violates_camp = any(not ((inc_st.occupied_mask >> c_i) & 1) and cur_day >= mx_d for c_i, mx_d in camp_caps.items())
+            if not violates_camp and not (directive.forbid_bagua and inc_st.has_bagua):
+                next_day_scored.append(
+                    (_state_potential_score(inc_st, bp, directive, budget, wm_tbl, sup_tbl, sb_list, res_list, c_masks, c_hops), inc_st)
+                )
         cur_layer = [s for s in day_beam if s.day == cur_day]
         expanded = False
         while cur_layer:
@@ -2744,13 +3790,14 @@ def _beam_decode_window(
                         next_day_scored.append(
                             (_state_potential_score(closed, bp, directive, budget, wm_tbl, sup_tbl, sb_list, res_list, c_masks, c_hops), closed)
                         )
-            if next_day_scored and time.perf_counter() >= deadline:
+            if next_day_scored and (time.perf_counter() >= deadline or (rolling_map and expanded and time.perf_counter() >= day_dl)):
                 break
             nxt_layer_scored: list[tuple[float, FastSim]] = []
+            step_dl = min(deadline, day_dl) if (rolling_map and expanded) else deadline
             for p_idx, st in enumerate(cur_layer):
-                if (p_idx >= 1 and time.perf_counter() >= deadline) or (p_idx >= 2 and time.perf_counter() >= day_dl):
+                if (p_idx >= 1 and time.perf_counter() >= deadline) or (p_idx >= (1 if (rolling_map and expanded) else 2) and time.perf_counter() >= day_dl):
                     break
-                for child in _expand_intraday_step(st, active_list, active_mask, max_hops, deadline):
+                for child in _expand_intraday_step(st, active_list, active_mask, max_hops, step_dl):
                     if not dom.is_dominated_or_insert(child):
                         nxt_layer_scored.append(
                             (_state_potential_score(child, bp, directive, budget, wm_tbl, sup_tbl, sb_list, res_list, c_masks, c_hops), child)
@@ -2809,14 +3856,29 @@ def solve_coupled_window(
         max(1.0 / PERCENT_BASE, rem_half * 0.45),
     )
     rem_after_bp = max(1.0 / PERCENT_BASE, win_deadline - time.perf_counter())
-    beam_deadline = time.perf_counter() + (
-        rem_after_bp * 0.65
-        if (eff_day_end < m.season_days or m.num_tiles > budget.subproblem_max_tiles)
-        else max(1.0 / PERCENT_BASE, rem_after_bp - 2.0 / PERCENT_BASE)
-    )
+    if m.num_tiles > 200:
+        rebase_reserve = min(rem_after_bp * 0.4, max(0.85, rem_after_bp * 0.30)) if eff_day_end < m.season_days else 0.05
+        beam_deadline = time.perf_counter() + max(0.03, rem_after_bp - rebase_reserve)
+    else:
+        beam_deadline = time.perf_counter() + (
+            rem_after_bp * 0.65
+            if (eff_day_end < m.season_days or m.num_tiles > budget.subproblem_max_tiles)
+            else max(1.0 / PERCENT_BASE, rem_after_bp - 2.0 / PERCENT_BASE)
+        )
     known_exp = incumbent.pure_exp if (eff_day_end >= m.season_days and m.num_tiles <= budget.subproblem_max_tiles) else 0
     end_states = _beam_decode_window(
-        prefix, active_list, active_mask, bp, act_dir, budget, eff_day_end, known_exp, beam_deadline, win_ev, focus_indices
+        prefix,
+        active_list,
+        active_mask,
+        bp,
+        act_dir,
+        budget,
+        eff_day_end,
+        known_exp,
+        beam_deadline,
+        win_ev,
+        focus_indices,
+        incumbent_lines=incumbent.lines,
     )
     if not end_states:
         return None
@@ -2824,15 +3886,22 @@ def solve_coupled_window(
     for i_st, st in enumerate(end_states):
         if i_st >= 1 and best_cand is not None and time.perf_counter() >= win_deadline:
             break
+        rebase_dl = max(win_deadline, time.perf_counter() + 0.85) if m.num_tiles > 200 else win_deadline
         full_sim = (
             st
             if st.season_over
             else _rebase_suffix_onto_sim(
-                st, suf_ev, act_dir, budget.tail_beam_width, win_deadline, incumbent_lines=incumbent.lines
+                st, suf_ev, act_dir, budget.tail_beam_width, rebase_dl, incumbent_lines=incumbent.lines
             )
         )
         if not full_sim.season_over:
+            if m.num_tiles > 200 and full_sim.food >= m.bagua_move_unoccupied_food:
+                full_sim = _harvest_endgame_frontier(full_sim, act_d=act_dir)
             full_sim.close_season()
+        elif m.num_tiles > 200 and full_sim.food >= m.bagua_move_unoccupied_food:
+            full_sim = _harvest_endgame_frontier(full_sim, act_d=act_dir)
+            if not full_sim.season_over:
+                full_sim.close_season()
         if full_sim.purchased_exp == m.purchase_exp:
             cand = full_sim.to_candidate(tag=f"win_{d_start}_{eff_day_end}")
             if best_cand is None or cand.rank_key > best_cand.rank_key:
@@ -2901,11 +3970,13 @@ def polish_endgame_residue(
 
 __all__ = [
     "MacroDirective",
+    "exact_cpsat_periphery_swap",
     "expand_window_actions",
     "extract_route_resolutions",
-    "solve_coupled_window",
     "polish_endgame_residue",
+    "pre_create_food_slack",
+    "recombine_routes",
+    "solve_coupled_window",
     "surgical_leaf_swap_and_graft",
     "optimize_route_otm_and_scrolls",
-    "recombine_routes",
 ]

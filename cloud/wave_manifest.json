@@ -1,5 +1,5 @@
 {
-  "wave": 2,
+  "wave": 3,
   "seconds": 1260,
   "shards": [
     {
@@ -12,13 +12,13 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "0/10",
-      "seed": 21000,
+      "seed": 31000,
       "scale": 0.5,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv1_0Buy_66893.txt"
+        "routes/S25_Lv1_0Buy_66903.txt"
       ],
       "extra_args": []
     },
@@ -32,14 +32,14 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "1/10",
-      "seed": 21137,
+      "seed": 31137,
       "scale": 0.85,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv1_0Buy_66893.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite1_66888_f12_otm1134_bg19.txt"
+        "routes/S25_Lv1_0Buy_66903.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite1_66893_f4_otm1134_bg19.txt"
       ],
       "extra_args": []
     },
@@ -53,15 +53,15 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "2/10",
-      "seed": 21274,
+      "seed": 31274,
       "scale": 1.15,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv1_0Buy_66893.txt",
+        "routes/S25_Lv1_0Buy_66903.txt",
         "seeds/lv1/S25_Lv1_0Buy_elite3_66728_f6_otm1714_bg17.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite4_62622_f86_otm1046_bg26.txt"
+        "seeds/lv1/S25_Lv1_0Buy_elite4_66878_f0_otm1100_bg19.txt"
       ],
       "extra_args": []
     },
@@ -75,13 +75,13 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "3/10",
-      "seed": 21411,
+      "seed": 31411,
       "scale": 0.65,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "seeds/lv1/S25_Lv1_0Buy_elite1_66888_f12_otm1134_bg19.txt"
+        "seeds/lv1/S25_Lv1_0Buy_elite1_66893_f4_otm1134_bg19.txt"
       ],
       "extra_args": []
     },
@@ -95,13 +95,14 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "4/10",
-      "seed": 21548,
+      "seed": 31548,
       "scale": 0.9,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "seeds/lv1/S25_Lv1_0Buy_elite3_66728_f6_otm1714_bg17.txt"
+        "seeds/lv1/S25_Lv1_0Buy_elite3_66728_f6_otm1714_bg17.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite5_64903_f4630_otm1962_bg17.txt"
       ],
       "extra_args": []
     },
@@ -115,13 +116,13 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "5/10",
-      "seed": 21685,
+      "seed": 31685,
       "scale": 0.75,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "seeds/lv1/S25_Lv1_0Buy_elite2_66878_f0_otm1100_bg19.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite2_66888_f12_otm1134_bg19.txt",
         "seeds/lv1/S25_Lv1_0Buy_elite3_66728_f6_otm1714_bg17.txt"
       ],
       "extra_args": []
@@ -136,15 +137,15 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "6/10",
-      "seed": 21822,
+      "seed": 31822,
       "scale": 1.35,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv1_0Buy_66893.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite1_66888_f12_otm1134_bg19.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite2_66878_f0_otm1100_bg19.txt",
+        "routes/S25_Lv1_0Buy_66903.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite1_66893_f4_otm1134_bg19.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite2_66888_f12_otm1134_bg19.txt",
         "seeds/lv1/S25_Lv1_0Buy_elite3_66728_f6_otm1714_bg17.txt"
       ],
       "extra_args": []
@@ -159,16 +160,16 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "7/10",
-      "seed": 21959,
+      "seed": 31959,
       "scale": 0.6,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv1_0Buy_66893.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite2_66878_f0_otm1100_bg19.txt",
+        "routes/S25_Lv1_0Buy_66903.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite2_66888_f12_otm1134_bg19.txt",
         "seeds/lv1/S25_Lv1_0Buy_elite3_66728_f6_otm1714_bg17.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite4_62622_f86_otm1046_bg26.txt"
+        "seeds/lv1/S25_Lv1_0Buy_elite4_66878_f0_otm1100_bg19.txt"
       ],
       "extra_args": []
     },
@@ -182,19 +183,19 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "8/10",
-      "seed": 22096,
+      "seed": 32096,
       "scale": 1.0,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv1_0Buy_66893.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite1_66888_f12_otm1134_bg19.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite2_66878_f0_otm1100_bg19.txt",
+        "routes/S25_Lv1_0Buy_66903.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite1_66893_f4_otm1134_bg19.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite2_66888_f12_otm1134_bg19.txt",
         "seeds/lv1/S25_Lv1_0Buy_elite3_66728_f6_otm1714_bg17.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite4_62622_f86_otm1046_bg26.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite5_66873_f8_otm1132_bg19.txt",
-        "seeds/lv1/S25_Lv1_0Buy_elite6_66873_f0_otm1140_bg19.txt"
+        "seeds/lv1/S25_Lv1_0Buy_elite4_66878_f0_otm1100_bg19.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite5_64903_f4630_otm1962_bg17.txt",
+        "seeds/lv1/S25_Lv1_0Buy_elite6_66873_f8_otm1132_bg19.txt"
       ],
       "extra_args": []
     },
@@ -208,14 +209,12 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "9/10",
-      "seed": 22233,
+      "seed": 32233,
       "scale": 1.0,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
-      "seed_routes": [
-        "seeds/lv1/S25_Lv1_0Buy_elite4_62622_f86_otm1046_bg26.txt"
-      ],
+      "seed_routes": [],
       "extra_args": []
     },
     {
@@ -228,13 +227,13 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "0/10",
-      "seed": 25000,
+      "seed": 35000,
       "scale": 0.5,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv190_70273.txt"
+        "routes/S25_Lv190_70278.txt"
       ],
       "extra_args": []
     },
@@ -248,14 +247,14 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "1/10",
-      "seed": 25137,
+      "seed": 35137,
       "scale": 0.85,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv190_70273.txt",
-        "seeds/lv190/S25_Lv190_elite3_70238_f2_otm1478_bg13.txt"
+        "routes/S25_Lv190_70278.txt",
+        "seeds/lv190/S25_Lv190_elite3_70243_f2_otm1462_bg13.txt"
       ],
       "extra_args": []
     },
@@ -269,16 +268,16 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "2/10",
-      "seed": 25274,
+      "seed": 35274,
       "scale": 1.15,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv190_70273.txt",
-        "seeds/lv190/S25_Lv190_elite1_70268_f4_otm2060_bg14.txt",
-        "seeds/lv190/S25_Lv190_elite2_70263_f20_otm2052_bg14.txt",
-        "seeds/lv190/S25_Lv190_elite3_70238_f2_otm1478_bg13.txt"
+        "routes/S25_Lv190_70278.txt",
+        "seeds/lv190/S25_Lv190_elite1_70273_f4_otm2052_bg14.txt",
+        "seeds/lv190/S25_Lv190_elite2_70273_f4_otm2052_bg14.txt",
+        "seeds/lv190/S25_Lv190_elite3_70243_f2_otm1462_bg13.txt"
       ],
       "extra_args": []
     },
@@ -292,13 +291,13 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "3/10",
-      "seed": 25411,
+      "seed": 35411,
       "scale": 0.65,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "seeds/lv190/S25_Lv190_elite3_70238_f2_otm1478_bg13.txt"
+        "seeds/lv190/S25_Lv190_elite3_70243_f2_otm1462_bg13.txt"
       ],
       "extra_args": []
     },
@@ -312,13 +311,13 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "4/10",
-      "seed": 25548,
+      "seed": 35548,
       "scale": 1.0,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "seeds/lv190/S25_Lv190_elite3_70238_f2_otm1478_bg13.txt",
+        "seeds/lv190/S25_Lv190_elite3_70243_f2_otm1462_bg13.txt",
         "seeds/lv190/S25_Lv190_elite4_70178_f46_otm1376_bg13.txt"
       ],
       "extra_args": []
@@ -333,14 +332,14 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "5/10",
-      "seed": 25685,
+      "seed": 35685,
       "scale": 0.75,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "seeds/lv190/S25_Lv190_elite1_70268_f4_otm2060_bg14.txt",
-        "seeds/lv190/S25_Lv190_elite2_70263_f20_otm2052_bg14.txt"
+        "seeds/lv190/S25_Lv190_elite1_70273_f4_otm2052_bg14.txt",
+        "seeds/lv190/S25_Lv190_elite2_70273_f4_otm2052_bg14.txt"
       ],
       "extra_args": []
     },
@@ -354,14 +353,14 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "6/10",
-      "seed": 25822,
+      "seed": 35822,
       "scale": 1.35,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv190_70273.txt",
-        "seeds/lv190/S25_Lv190_elite3_70238_f2_otm1478_bg13.txt",
+        "routes/S25_Lv190_70278.txt",
+        "seeds/lv190/S25_Lv190_elite3_70243_f2_otm1462_bg13.txt",
         "seeds/lv190/S25_Lv190_elite4_70178_f46_otm1376_bg13.txt"
       ],
       "extra_args": []
@@ -376,15 +375,15 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "7/10",
-      "seed": 25959,
+      "seed": 35959,
       "scale": 0.6,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv190_70273.txt",
-        "seeds/lv190/S25_Lv190_elite2_70263_f20_otm2052_bg14.txt",
-        "seeds/lv190/S25_Lv190_elite3_70238_f2_otm1478_bg13.txt",
+        "routes/S25_Lv190_70278.txt",
+        "seeds/lv190/S25_Lv190_elite2_70273_f4_otm2052_bg14.txt",
+        "seeds/lv190/S25_Lv190_elite3_70243_f2_otm1462_bg13.txt",
         "seeds/lv190/S25_Lv190_elite4_70178_f46_otm1376_bg13.txt"
       ],
       "extra_args": []
@@ -399,19 +398,19 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "8/10",
-      "seed": 26096,
+      "seed": 36096,
       "scale": 1.0,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "routes/S25_Lv190_70273.txt",
-        "seeds/lv190/S25_Lv190_elite1_70268_f4_otm2060_bg14.txt",
-        "seeds/lv190/S25_Lv190_elite2_70263_f20_otm2052_bg14.txt",
-        "seeds/lv190/S25_Lv190_elite3_70238_f2_otm1478_bg13.txt",
+        "routes/S25_Lv190_70278.txt",
+        "seeds/lv190/S25_Lv190_elite1_70273_f4_otm2052_bg14.txt",
+        "seeds/lv190/S25_Lv190_elite2_70273_f4_otm2052_bg14.txt",
+        "seeds/lv190/S25_Lv190_elite3_70243_f2_otm1462_bg13.txt",
         "seeds/lv190/S25_Lv190_elite4_70178_f46_otm1376_bg13.txt",
-        "seeds/lv190/S25_Lv190_elite5_66421_f92_otm1296_bg23.txt",
-        "seeds/lv190/S25_Lv190_elite6_70263_f12_otm2060_bg14.txt"
+        "seeds/lv190/S25_Lv190_elite5_67101_f10_otm1602_bg23.txt",
+        "seeds/lv190/S25_Lv190_elite6_70268_f4_otm2060_bg14.txt"
       ],
       "extra_args": []
     },
@@ -425,13 +424,13 @@
       "starting_food": 6800,
       "playable_days": 97,
       "shard": "9/10",
-      "seed": 26233,
+      "seed": 36233,
       "scale": 1.0,
       "seconds": 1260,
       "budget": "cloud",
       "cp_workers": 4,
       "seed_routes": [
-        "seeds/lv190/S25_Lv190_elite5_66421_f92_otm1296_bg23.txt"
+        "seeds/lv190/S25_Lv190_elite5_67101_f10_otm1602_bg23.txt"
       ],
       "extra_args": []
     }
