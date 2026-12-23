@@ -545,10 +545,32 @@ def run_anytime_search(
             if v0 is not None and v0.rank_key > best.rank_key:
                 best = current = v0
 
-    pol_reserve = min(budget.subproblem_seconds * 0.85, budget.total_seconds / float(max(2, budget.bound_relaxation_passes)))
+    is_large_map = model.num_tiles > 200
+    base_pol_reserve = min(
+        budget.subproblem_seconds * 0.85,
+        budget.total_seconds / float(max(2, budget.bound_relaxation_passes)),
+    )
+    pol_reserve = (
+        min(max(1.0, budget.total_seconds * 0.08), base_pol_reserve)
+        if is_large_map
+        else base_pol_reserve
+    )
     lns_deadline = deadline - pol_reserve
     max_iters = budget.lns_max_iterations
-    min_prop_s = max(1.0 / float(PERCENT_BASE), budget.subproblem_seconds * 0.25)
+    # Agile per-iteration time slice on large maps (>200 tiles): strictly proportional to budget
+    # (no artificial ceiling), preventing cloud presets (`21s x 32`) from stalling 270s/iter!
+    agile_slice = (
+        min(
+            budget.subproblem_seconds,
+            max(0.8, budget.total_seconds / float(max(24, min(max_iters, 120)))),
+        )
+        if is_large_map
+        else budget.subproblem_seconds
+    )
+    min_prop_s = max(
+        1.0 / float(PERCENT_BASE),
+        min(budget.subproblem_seconds * 0.25, agile_slice * 0.25) if is_large_map else budget.subproblem_seconds * 0.25,
+    )
 
     if had_seed and shard_index > 0 and len(portfolio) >= 2:
         ranked_p = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)
@@ -584,26 +606,41 @@ def run_anytime_search(
             stall_switches += 1
             last_switch_ts = now_it
             unexplored = [p for p in all_avail_priors if p not in used_priors]
-            switch_dl = min(lns_deadline, time.perf_counter() + max(0.5, budget.subproblem_seconds))
-            if unexplored and model.num_tiles > 200:
-                next_p = unexplored[stall_switches % len(unexplored)]
-                used_priors.add(next_p)
-                sw_b = replace(budget, master_portfolio_size=2, total_seconds=max(0.4, switch_dl - time.perf_counter()))
+            switch_dl = min(lns_deadline, time.perf_counter() + max(0.8, agile_slice))
+            if is_large_map and (unexplored or stall_switches % 2 == 1):
+                if unexplored:
+                    next_p = unexplored[stall_switches % len(unexplored)]
+                    used_priors.add(next_p)
+                    target_priors: list[str] | None = [next_p]
+                else:
+                    # Explore fresh perturbed genes across the full plugin registry!
+                    target_priors = [all_avail_priors[(shard_index + stall_switches) % len(all_avail_priors)]]
+                sw_b = replace(budget, master_portfolio_size=2, total_seconds=max(0.5, switch_dl - time.perf_counter()))
                 fresh = generate_portfolio_from_registry(
                     model,
                     sw_b,
-                    shard_index=shard_index + stall_switches,
+                    shard_index=shard_index + stall_switches * 7,
                     shard_count=shard_count,
                     seed=eff_seed + stall_switches * 997,
-                    prior_names=[next_p],
+                    prior_names=target_priors,
                     deadline=switch_dl,
                 )
                 for fc in fresh:
                     vf = _record(fc, tag=fc.tag)
                     if vf is not None:
-                        current = vf
-                        if vf.rank_key > best.rank_key:
-                            best = vf
+                        q_f = min(switch_dl, time.perf_counter() + 1.0)
+                        sf = surgical_leaf_swap_and_graft(
+                            model,
+                            optimize_route_otm_and_scrolls(model, vf, budget=budget, deadline=q_f),
+                            budget=budget,
+                            rng=rng,
+                            deadline=q_f,
+                        )
+                        vsf = _record(sf, tag=f"stall_sw_{stall_switches}")
+                        chosen_f = vsf if (vsf is not None and vsf.rank_key > vf.rank_key) else vf
+                        current = chosen_f
+                        if chosen_f.rank_key > best.rank_key:
+                            best = chosen_f
             else:
                 # Heavy macro destroy restart via territory repartition or corridor block destroy
                 restarted = (
@@ -619,11 +656,25 @@ def run_anytime_search(
         progress = min(1.0, max((time.perf_counter() - t_start) / budget.total_seconds, float(it) / float(max(1, max_iters))))
         temp = budget.accept_temperature_init * max(0.0, 1.0 - progress)
         proposals = propose_lns_windows(model, current, budget, it + shard_index, rng, warm_started=had_seed)
-        for p_idx, (d_s, d_e, focus, directive, p_tag) in enumerate(proposals):
+        if is_large_map:
+            # On large maps (>200 tiles), avoid spending 20-35s per full-season 256-tile MILP proposal;
+            # run at most 1 compact local window per agile round and devote the majority of wall time
+            # to high-speed graph macro operators, fresh gene diversity, and 120k+ eval/s bitboard surgery!
+            local_only = [p for p in proposals if not (p[0] == 1 and p[1] >= model.season_days)]
+            if local_only:
+                pick_i = (it + shard_index) % len(local_only)
+                run_props = [local_only[pick_i]]
+            else:
+                run_props = []
+        else:
+            run_props = proposals
+
+        for p_idx, (d_s, d_e, focus, directive, p_tag) in enumerate(run_props):
             if best.pure_exp >= global_ub or (rem_now := lns_deadline - time.perf_counter()) <= min_prop_s:
                 break
             is_macro = d_s == 1 and d_e >= model.season_days
-            sub_b = _clamp_subproblem_budget(budget, rem_now * 0.50, allow_double=is_macro)
+            win_cap = min(rem_now * 0.35, min(agile_slice * 0.4, 2.5)) if is_large_map else rem_now * 0.50
+            sub_b = _clamp_subproblem_budget(budget, win_cap, allow_double=(is_macro and not is_large_map))
             prefix_sim = FastSim(model) if d_s == 1 else replay_route_lines(model, current.lines, stop_before_day=d_s)
             cand = solve_coupled_window(
                 prefix_sim,
@@ -639,7 +690,7 @@ def run_anytime_search(
             if verified is None:
                 continue
             if (had_seed or model.num_tiles > 100) and verified.pure_exp >= best.pure_exp - 80 and (lns_deadline - time.perf_counter()) > 0.15:
-                q_dl = min(lns_deadline, time.perf_counter() + 0.35)
+                q_dl = min(lns_deadline, time.perf_counter() + max(0.35, min(1.5, agile_slice * 0.35)))
                 surg = surgical_leaf_swap_and_graft(
                     model,
                     optimize_route_otm_and_scrolls(model, verified, budget=budget, deadline=q_dl),
@@ -654,21 +705,48 @@ def run_anytime_search(
             elif _accept_candidate(current, verified, temp, rng):
                 current = verified
 
-        # Rotate across the 3 universal graph-theoretic macro operators on large maps!
-        if model.num_tiles > 100 and (rem_op := lns_deadline - time.perf_counter()) > 0.30:
-            op_dl = time.perf_counter() + min(rem_op * 0.35, budget.subproblem_seconds)
-            op_slot = (it + shard_index) % 3
+        # On large maps: run high-speed graph macro operators + bitboard surgical refinement EVERY agile round!
+        if model.num_tiles > 100 and (rem_op := lns_deadline - time.perf_counter()) > 0.25:
+            op_budget_s = min(rem_op * 0.65, max(1.0, agile_slice))
+            op_dl = time.perf_counter() + op_budget_s
+            op_slot = (it + shard_index) % 4
             op_cand: RouteCandidate | None = None
             if op_slot == 0:
                 op_cand = territory_boundary_repartition(model, current, budget, rng=rng, deadline=op_dl)
             elif op_slot == 1:
                 op_cand = corridor_block_destroy_repair(model, current, budget, rng=rng, deadline=op_dl)
-            elif len(portfolio) >= 2 and model.season_days >= 10:
-                elites = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:8]
+            elif op_slot == 2 and len(portfolio) >= 2 and model.season_days >= 10:
+                elites = sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:10]
                 partner = _pick_diverse_partner(model, best, elites, rng)
                 if partner is not None:
                     cut_d = rng.randint(max(2, model.season_days // 6), max(3, (model.season_days * 4) // 5))
                     op_cand = cross_topology_crossover(model, best, partner, budget, cut_day=cut_d, rng=rng, deadline=op_dl)
+            else:
+                # Fresh bitboard surgical leaf/pair swap + OTM/scroll compression + randomized gene exploration
+                if is_large_map and not had_seed and (it % 4 == 3) and all_avail_priors:
+                    pick_p = all_avail_priors[(shard_index + it) % len(all_avail_priors)]
+                    used_priors.add(pick_p)
+                    g_b = replace(budget, master_portfolio_size=1, total_seconds=max(0.4, op_dl - time.perf_counter()))
+                    for fc in generate_portfolio_from_registry(
+                        model,
+                        g_b,
+                        shard_index=shard_index + it * 3,
+                        shard_count=shard_count,
+                        seed=eff_seed + it * 131,
+                        prior_names=[pick_p],
+                        deadline=op_dl,
+                    ):
+                        vf = _record(fc, tag=fc.tag)
+                        if vf is not None and vf.rank_key > best.rank_key:
+                            best = current = vf
+                if time.perf_counter() < op_dl:
+                    op_cand = surgical_leaf_swap_and_graft(
+                        model,
+                        optimize_route_otm_and_scrolls(model, current, budget=budget, deadline=op_dl),
+                        budget=budget,
+                        rng=rng,
+                        deadline=op_dl,
+                    )
             if (v_op := _record(op_cand, tag=op_cand.tag if op_cand else None)) is not None:
                 if v_op.rank_key > best.rank_key:
                     best = current = v_op

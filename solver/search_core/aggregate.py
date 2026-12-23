@@ -222,7 +222,7 @@ def aggregate_shard_routes(
             )
         return c
 
-    # Stage 2A: Cross-Topology Peak Crossover + Macro Graph Operators
+    # Stage 2A: Cross-Topology Peak Crossover + Macro Graph Operators (fair per-call deadline slicing!)
     eff_seconds = max(0.0, float(seconds))
     deadline = time.perf_counter() + eff_seconds
     if eff_seconds >= 0.5:
@@ -233,20 +233,62 @@ def aggregate_shard_routes(
                 for i in range(min(len(peaks), 4))
                 for j in range(i + 1, min(len(peaks), 5))
             ]
-            for pa, pb in pair_list:
-                if time.perf_counter() >= xover_dl:
+            # Reserve 25% of Stage 2A for repartition / corridor-block operators on top peaks
+            pair_dl_end = time.perf_counter() + (xover_dl - time.perf_counter()) * 0.75
+            total_x_calls = max(1, len(pair_list) * 2)
+            done_calls = 0
+            for pair_idx, (pa, pb) in enumerate(pair_list):
+                now_p = time.perf_counter()
+                if now_p >= pair_dl_end:
                     break
-                cut_d = max(2, min(model.season_days - 2, (pa.bagua_day or (model.season_days // 3)) + 1))
-                _register_cand(cross_topology_crossover(model, pa, pb, budget, cut_day=cut_d, rng=rng, deadline=xover_dl))
-                if time.perf_counter() < xover_dl:
-                    _register_cand(cross_topology_crossover(model, pb, pa, budget, cut_day=cut_d, rng=rng, deadline=xover_dl))
+                rem_calls = max(1, total_x_calls - done_calls)
+                call_slice = max(1.0, (pair_dl_end - now_p) / float(rem_calls))
+                # Alternate Bagua-boundary splice and mid-season splice across diverse peak pairs
+                cut_d = (
+                    max(2, min(model.season_days - 2, (pa.bagua_day or (model.season_days // 3)) + 1))
+                    if pair_idx % 2 == 0
+                    else max(2, min(model.season_days - 2, model.season_days // 2))
+                )
+                _register_cand(
+                    cross_topology_crossover(
+                        model, pa, pb, budget, cut_day=cut_d, rng=rng, deadline=min(pair_dl_end, time.perf_counter() + call_slice)
+                    )
+                )
+                done_calls += 1
+                now_p2 = time.perf_counter()
+                if now_p2 < pair_dl_end:
+                    rem_calls2 = max(1, total_x_calls - done_calls)
+                    call_slice2 = max(1.0, (pair_dl_end - now_p2) / float(rem_calls2))
+                    _register_cand(
+                        cross_topology_crossover(
+                            model, pb, pa, budget, cut_day=cut_d, rng=rng, deadline=min(pair_dl_end, time.perf_counter() + call_slice2)
+                        )
+                    )
+                done_calls += 1
 
-        for pk in peaks[:3]:
-            if time.perf_counter() >= xover_dl:
+        top_op_peaks = peaks[:3]
+        total_op_calls = max(1, len(top_op_peaks) * 2)
+        done_ops = 0
+        for pk in top_op_peaks:
+            now_o = time.perf_counter()
+            if now_o >= xover_dl:
                 break
-            _register_cand(territory_boundary_repartition(model, pk, budget, rng=rng, deadline=xover_dl))
-            if time.perf_counter() < xover_dl:
-                _register_cand(corridor_block_destroy_repair(model, pk, budget, rng=rng, deadline=xover_dl))
+            op_slice = max(1.0, (xover_dl - now_o) / float(max(1, total_op_calls - done_ops)))
+            _register_cand(
+                territory_boundary_repartition(
+                    model, pk, budget, rng=rng, deadline=min(xover_dl, time.perf_counter() + op_slice)
+                )
+            )
+            done_ops += 1
+            now_o2 = time.perf_counter()
+            if now_o2 < xover_dl:
+                op_slice2 = max(1.0, (xover_dl - now_o2) / float(max(1, total_op_calls - done_ops)))
+                _register_cand(
+                    corridor_block_destroy_repair(
+                        model, pk, budget, rng=rng, deadline=min(xover_dl, time.perf_counter() + op_slice2)
+                    )
+                )
+            done_ops += 1
 
         # Stage 2B: Unbiased Deep LNS Refinement seeded with top diverse peaks
         rem_lns = deadline - time.perf_counter()

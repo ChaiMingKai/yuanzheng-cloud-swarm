@@ -347,13 +347,67 @@ def _execute_partitioned_tail(
                 if sim.has_bagua
                 else (m.move_unoccupied_food, m.move_occupied_food)
             )
-            for t in sim.teams:
-                if not t.unlocked:
-                    continue
+            for t in sorted(
+                (tm for tm in sim.teams if tm.unlocked),
+                key=lambda tm: (-(2 if tm.has_buff(BUFF_KIND_WAR_MERIT) else (1 if tm.has_buff(BUFF_KIND_SUPPLY) else 0)), tm.team_id),
+            ):
                 tid = t.team_id
                 if sim.can_resolve_current_tile(tid) and sim.resolve_current_tile(tid):
                     progressed = True
                     continue
+                # Rule-pure buff discipline: when a team holds War Merit or Supply, pick the highest
+                # realized EXP/food tile (including scrolls) before falling back to ordinary queue order!
+                if (t.has_buff(BUFF_KIND_WAR_MERIT) or t.has_buff(BUFF_KIND_SUPPLY)) and (sim.food >= unocc_f or sim.scrolls > 0):
+                    has_wm_b = t.has_buff(BUFF_KIND_WAR_MERIT)
+                    has_sup_b = t.has_buff(BUFF_KIND_SUPPLY)
+                    if sim.scrolls > 0:
+                        w_b, f_b_list = sim.reachable_moves_combined(tid)
+                        f_b = set(f_b_list)
+                    else:
+                        w_b, f_b = sim.reachable_walk_moves(tid), set()
+                    best_b: tuple[float, int, str] | None = None
+                    for db in set(w_b) | f_b:
+                        ttb = m.tile_type[db]
+                        if ttb in (TILE_PORTAL, TILE_BARRIER, TILE_CAMP, TILE_MERCHANT) or not _tile_is_actionable(sim, db) or not _team_can_admit(m, t, db):
+                            continue
+                        if (
+                            ttb == TILE_TRIAL
+                            and m.track_trial_buffs
+                            and m.trial_buff_id[db] is not None
+                            and t.trial_count >= m.max_trial_buffs_per_team
+                        ):
+                            continue
+                        chb = 0 if ttb == TILE_TRAINING else m.challenge_food(db, has_bagua=sim.has_bagua, has_supply=has_sup_b)
+                        if db in w_b:
+                            wcb, wfb = w_b[db]
+                            otm_b = 0 if wfb == "CONTINUOUS_EXPANSION" else max(0, wcb - unocc_f)
+                            if sim.scrolls > 0 and db in f_b and otm_b >= 10 * c_occ and m.resolve_wm_bonus_exp[db] >= 100 and sim.food >= chb:
+                                mc_b, kind_b = 0, "fly"
+                            elif otm_b <= (24 if (has_wm_b and m.resolve_wm_bonus_exp[db] >= 100) else 6) * c_occ and sim.food >= wcb + chb:
+                                mc_b, kind_b = wcb, wfb
+                            else:
+                                continue
+                        elif sim.scrolls > 0 and db in f_b and m.resolve_wm_bonus_exp[db] >= 100 and sim.food >= chb:
+                            mc_b, kind_b = 0, "fly"
+                        else:
+                            continue
+                        egb = float(m.resolve_exp(db, has_war_merit=has_wm_b))
+                        wm_b_val = float(m.resolve_wm_bonus_exp[db]) if has_wm_b else 0.0
+                        sup_b_sv = float(
+                            max(0, m.challenge_food(db, has_bagua=sim.has_bagua, has_supply=False) - chb)
+                        ) if has_sup_b else 0.0
+                        sc_b = egb / float(max(1, mc_b + chb)) + wm_b_val * 0.05 + sup_b_sv * 0.015
+                        if best_b is None or sc_b > best_b[0]:
+                            best_b = (sc_b, db, kind_b)
+                    if best_b is not None:
+                        ok_bf = (
+                            (sim.step_scroll(tid, best_b[1]) and sim.resolve_current_tile(tid))
+                            if best_b[2] == "fly"
+                            else (sim.step_walk(tid, best_b[1], family=best_b[2]) and sim.resolve_current_tile(tid))
+                        )
+                        if ok_bf:
+                            progressed = True
+                            continue
                 q_t = plan_queues.setdefault(tid, deque())
                 while q_t and not _tile_is_actionable(sim, q_t[0]):
                     q_t.popleft()
@@ -373,11 +427,18 @@ def _execute_partitioned_tail(
                         for p_ent, (wc, wfam) in walks_p.items():
                             if wc <= unocc_f + 8 * c_occ and m.tile_type[p_ent] == TILE_PORTAL and (p_out := m.portal_partner_idx[p_ent]) >= 0:
                                 grp_e = m.portal_group_idx[p_ent]
-                                if (tid, grp_e) in portals_today:
+                                if (tid, grp_e) in portals_today or sim.food < wc:
                                     continue
                                 c_out = m.component_id[p_out]
                                 if c_out != cur_c:
                                     cnt_u = sum(1 for u in unclaimed if m.component_id[u] == c_out and _tile_is_actionable(sim, u))
+                                    if cnt_u == 0 and sim.food >= unocc_f + m.avg_positive_challenge_food:
+                                        cnt_u = sum(
+                                            1 for u in range(m.num_tiles)
+                                            if m.component_id[u] == c_out
+                                            and m.tile_type[u] not in (TILE_PORTAL, TILE_BARRIER)
+                                            and _tile_is_actionable(sim, u)
+                                        )
                                     if cnt_u > 0 and (best_p is None or cnt_u > best_p[0]):
                                         best_p = (cnt_u, p_ent, wfam)
                         if best_p is not None:
@@ -386,6 +447,63 @@ def _execute_partitioned_tail(
                                 portals_today.add((tid, grp_e))
                                 progressed = True
                                 continue
+                    # Live zero-OTM / low-OTM frontier expansion fallback so teams NEVER sit idle with unspent food!
+                    if sim.food >= unocc_f and (t.ap + t.buff_remaining(BUFF_KIND_SWIFT)) > 0:
+                        has_wm_f = t.has_buff(BUFF_KIND_WAR_MERIT)
+                        has_sup_f = t.has_buff(BUFF_KIND_SUPPLY)
+                        # Prefer 0-OTM continuous adjacent expansion first
+                        best_fb: tuple[float, int, str] | None = None
+                        if (sim.occupied_mask >> t.tile_idx) & 1:
+                            for nb_f in m.adj_indices[t.tile_idx]:
+                                tt_f = m.tile_type[nb_f]
+                                if tt_f in (TILE_PORTAL, TILE_BARRIER) or not _tile_is_actionable(sim, nb_f) or not _team_can_admit(m, t, nb_f):
+                                    continue
+                                if tt_f == TILE_MERCHANT and sim.conquest_points < m.merchant_price:
+                                    continue
+                                if (
+                                    tt_f == TILE_TRIAL
+                                    and m.track_trial_buffs
+                                    and m.trial_buff_id[nb_f] is not None
+                                    and t.trial_count >= m.max_trial_buffs_per_team
+                                ):
+                                    continue
+                                ch_f = 0 if tt_f in (TILE_MERCHANT, TILE_TRAINING) else m.challenge_food(nb_f, has_bagua=sim.has_bagua, has_supply=has_sup_f)
+                                if sim.food < unocc_f + ch_f:
+                                    continue
+                                eg_f = m.resolve_exp(nb_f, has_war_merit=has_wm_f)
+                                cf_f = m.camp_food_by_day[min(m.season_days, sim.day)] if tt_f == TILE_CAMP else 0
+                                rat_f = float(eg_f) / float(max(1, unocc_f + ch_f - cf_f))
+                                if best_fb is None or rat_f > best_fb[0]:
+                                    best_fb = (rat_f, nb_f, "CONTINUOUS_EXPANSION")
+                        if best_fb is None:
+                            walks_fb = sim.reachable_walk_moves(tid)
+                            max_otm_fb = (12 if sim.day >= m.season_days - 6 else 5) * c_occ
+                            for df, (wf, ff) in walks_fb.items():
+                                ttf = m.tile_type[df]
+                                if ttf in (TILE_PORTAL, TILE_BARRIER) or not _tile_is_actionable(sim, df) or not _team_can_admit(m, t, df):
+                                    continue
+                                if ttf == TILE_MERCHANT and sim.conquest_points < m.merchant_price:
+                                    continue
+                                if (
+                                    ttf == TILE_TRIAL
+                                    and m.track_trial_buffs
+                                    and m.trial_buff_id[df] is not None
+                                    and t.trial_count >= m.max_trial_buffs_per_team
+                                ):
+                                    continue
+                                if max(0, wf - unocc_f) > max_otm_fb:
+                                    continue
+                                chf = 0 if ttf in (TILE_MERCHANT, TILE_TRAINING) else m.challenge_food(df, has_bagua=sim.has_bagua, has_supply=has_sup_f)
+                                if sim.food < wf + chf:
+                                    continue
+                                egf = m.resolve_exp(df, has_war_merit=has_wm_f)
+                                cff = m.camp_food_by_day[min(m.season_days, sim.day)] if ttf == TILE_CAMP else 0
+                                ratf = float(egf) / float(max(1, wf + chf - cff))
+                                if best_fb is None or ratf > best_fb[0]:
+                                    best_fb = (ratf, df, ff)
+                        if best_fb is not None and sim.step_walk(tid, best_fb[1], family=best_fb[2]) and sim.resolve_current_tile(tid):
+                            progressed = True
+                            continue
                     continue
 
                 dest = q_t[0]
@@ -804,13 +922,20 @@ def cross_topology_crossover(
     best_x: RouteCandidate | None = None
     suf_b = [e for e in extract_route_resolutions(model, parent_b.lines) if e[0] >= d_cut]
 
+    def _sub_dl(frac: float) -> float | None:
+        if deadline is None:
+            return None
+        rem_x = max(0.05, deadline - time.perf_counter())
+        return time.perf_counter() + rem_x * frac
+
     # Mode 1: Temporal Skeleton Splice (A's early/midgame prefix + team-matched B suffix)
+    dl_m1 = _sub_dl(0.45)
     spliced = _rebase_suffix_onto_sim(
         sim_a_pre,
         suf_b,
         None,
         budget.tail_beam_width,
-        deadline,
+        dl_m1,
         incumbent_lines=parent_b.lines,
     )
     if not spliced.season_over:
@@ -822,12 +947,13 @@ def cross_topology_crossover(
             donor_mask=sim_b_full.occupied_mask,
             budget=budget,
             rng=eff_rng,
-            deadline=deadline,
+            deadline=dl_m1,
         )
         best_x = cand1
 
     # Mode 2: Spatial Set Union-Repartition (A's prefix + B's post-cut tiles re-partitioned cleanly)
     if deadline is None or time.perf_counter() < deadline:
+        dl_m2 = _sub_dl(0.45)
         b_post_set = {idx for _, _, idx, _ in suf_b}
         a_only_high = {
             u
@@ -845,13 +971,14 @@ def cross_topology_crossover(
                 rng=eff_rng,
                 boundary_jitter=0.4,
                 tag=f"op_xover_union_d{d_cut}",
-                deadline=deadline,
+                deadline=dl_m2,
             )
             if cand2 is not None and (best_x is None or cand2.rank_key > best_x.rank_key):
                 best_x = cand2
 
     # Mode 3: Donor-Pocket Transplant (transplant unique tiles of B into A via unbiased surgical graft)
     if deadline is None or time.perf_counter() < deadline:
+        dl_m3 = _sub_dl(0.80)
         donor_only = sim_b_full.occupied_mask & ~sim_a_full.occupied_mask
         if donor_only:
             grafted_a = surgical_leaf_swap_and_graft(
@@ -860,7 +987,7 @@ def cross_topology_crossover(
                 donor_mask=donor_only,
                 budget=budget,
                 rng=eff_rng,
-                deadline=deadline,
+                deadline=dl_m3,
             )
             if best_x is None or grafted_a.rank_key > best_x.rank_key:
                 best_x = replace(grafted_a, tag="op_xover_donor")

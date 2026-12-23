@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import time
 
 from solver.budget import SearchBudget
 from solver.fast_sim import FastSim
@@ -18,7 +19,7 @@ class SurplusSteinerOpeningPlugin(PriorPlugin):
             "Surplus-Dijkstra multi-team early Bagua + War Merit/Supply strict buff discipline "
             "+ zero-OTM Warnsdorff frontier sweep."
         ),
-        scope="universal",
+        scope="large",
         default_genes=(
             PriorGene(
                 name="surplus_bagua_wm_sync",
@@ -58,7 +59,7 @@ class SurplusSteinerOpeningPlugin(PriorPlugin):
             ),
         ),
         is_control=False,
-        priority_small=45,
+        priority_small=0,
         priority_large=96,
     )
 
@@ -77,6 +78,8 @@ class SurplusSteinerOpeningPlugin(PriorPlugin):
         out: list[RouteCandidate] = []
         genes = self.spec.default_genes
         for i in range(max(1, int(count))):
+            if out and deadline is not None and time.perf_counter() >= deadline:
+                break
             rng = make_prior_rng(seed, shard_index, shard_count, i)
             base_g = gene_override if gene_override is not None else genes[(shard_index + i) % len(genes)]
             g = base_g if (i == 0 and shard_index == 0 and gene_override is None) else perturb_gene(base_g, rng.random(), i)

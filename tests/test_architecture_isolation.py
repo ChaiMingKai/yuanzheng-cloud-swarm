@@ -43,6 +43,7 @@ LAYER2_FORBIDDEN_PREFIXES: tuple[str, ...] = (
     "solver.priors._parametric_engine",
     "solver.priors._milp_beam_engine",
     "solver.priors._surplus_engine",
+    "solver.priors._frontload_engine",
 )
 
 
