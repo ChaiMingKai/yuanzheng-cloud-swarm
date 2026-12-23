@@ -1,11 +1,28 @@
+# Python caches and build outputs
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
 .pytest_cache/
-out/
-winners/
-downloaded_shards/
-resume_bundle/
+.mypy_cache/
+.ruff_cache/
+.numba_cache/
 .venv/
 venv/
+.tmp/
+
+# Generated runtime caches and solver run outputs
+/artifacts/
+/results/
+/solver_outputs/
+/simulator_runs/
+/scratch/
+
+# Local environment and IDE settings
 .env
 .env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

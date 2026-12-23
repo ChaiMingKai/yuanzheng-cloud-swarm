@@ -71,6 +71,10 @@ PERCENT_BASE: int = 100
 PATROL_UNLOCK_MIN_OCCUPIED: int = 5
 
 _CONFIRMED_PLAYABLE_RE = re.compile(r"USER_CONFIRMED_(\d+)_PLAYABLE_DAYS")
+_DIST_MATRIX_CACHE: dict[
+    tuple[int, tuple[tuple[int, ...], ...], tuple[tuple[int, int], ...]],
+    tuple[np.ndarray, np.ndarray],
+] = {}
 
 
 def resolve_playable_days(
@@ -269,6 +273,7 @@ class SeasonModel:
     tile_type: tuple[int, ...] = field(repr=False)
     tile_level: tuple[int, ...] = field(repr=False)
     adj_indices: tuple[tuple[int, ...], ...] = field(repr=False)
+    adj_masks: tuple[int, ...] = field(repr=False)
     component_id: tuple[int, ...] = field(repr=False)
     num_components: int
     ap_cost: tuple[int, ...] = field(repr=False)
@@ -355,6 +360,11 @@ class SeasonModel:
     # Precomputed static all-pairs hop distances (`int32`, shape `(num_tiles, num_tiles)`)
     hex_dist: np.ndarray = field(repr=False)
     portal_dist: np.ndarray = field(repr=False)
+    portal_dist_rows: tuple[tuple[int, ...], ...] = field(repr=False)
+    max_patrol_points: int = 0
+    avg_positive_challenge_food: int = 100
+    merchant_mask: int = 0
+    merchant_avg_exp: float = 0.0
 
     @property
     def data(self) -> ExpeditionData:
@@ -667,47 +677,55 @@ class SeasonModel:
             if eng.calendar.is_refresh_day(dy):
                 refresh_days.add(dy)
 
-        # Static all-pairs shortest path matrices (hex-only & portal-augmented)
-        rows_h: list[int] = []
-        cols_h: list[int] = []
-        vals_h: list[float] = []
-        for u, nbs in enumerate(adj_list):
-            for v in nbs:
-                rows_h.append(u)
-                cols_h.append(v)
-                vals_h.append(1.0)
-        hex_csr = csr_matrix((vals_h, (rows_h, cols_h)), shape=(num_tiles, num_tiles))
-        dist_h_raw = shortest_path(hex_csr, directed=False, unweighted=True)
-        dist_h_safe = np.where(np.isfinite(dist_h_raw), dist_h_raw, float(unreachable_hops))
-        hex_dist = np.rint(dist_h_safe).astype(np.int32)
-
-        # Zero-cost portal hop relaxation via Johnson / 0-1 BFS per source or portal bridge
-        if sorted_pairs:
-            portal_dist = hex_dist.copy()
-            # Floyd-Warshall exclusively over the `2 * P` portal endpoints (`2P <= ~60` in practice, O(P^2 * N))
-            endpoints = [ep for pair in sorted_pairs for ep in pair]
-            ep_idx = np.array(endpoints, dtype=np.int32)
-            m_ep = len(endpoints)
-            ep_mat = portal_dist[np.ix_(ep_idx, ep_idx)].copy()
-            for u, v in sorted_pairs:
-                iu = endpoints.index(u)
-                iv = endpoints.index(v)
-                ep_mat[iu, iv] = 0
-                ep_mat[iv, iu] = 0
-            for k in range(m_ep):
-                cand = ep_mat[:, k : k + 1] + ep_mat[k : k + 1, :]
-                ep_mat = np.minimum(ep_mat, cand)
-            np.clip(ep_mat, 0, unreachable_hops, out=ep_mat)
-            to_ep = portal_dist[:, ep_idx]
-            from_ep = portal_dist[ep_idx, :]
-            # Vectorized tropical product `min_b (min_a (to_ep[:, a] + ep_mat[a, b]) + from_ep[b, :])`
-            mid = np.minimum.reduce(to_ep[:, :, None] + ep_mat[None, :, :], axis=1)
-            for b_i in range(m_ep):
-                cand_row = mid[:, b_i : b_i + 1] + from_ep[b_i : b_i + 1, :]
-                np.minimum(portal_dist, cand_row, out=portal_dist)
-            np.clip(portal_dist, 0, unreachable_hops, out=portal_dist)
+        # Static all-pairs shortest path matrices (cached by graph topology)
+        adj_tuple = tuple(adj_list)
+        dist_cache_key = (num_tiles, adj_tuple, sorted_pairs)
+        cached_dists = _DIST_MATRIX_CACHE.get(dist_cache_key)
+        if cached_dists is not None:
+            hex_dist, portal_dist = cached_dists
         else:
-            portal_dist = hex_dist
+            rows_h: list[int] = []
+            cols_h: list[int] = []
+            vals_h: list[float] = []
+            for u, nbs in enumerate(adj_tuple):
+                for v in nbs:
+                    rows_h.append(u)
+                    cols_h.append(v)
+                    vals_h.append(1.0)
+            hex_csr = csr_matrix((vals_h, (rows_h, cols_h)), shape=(num_tiles, num_tiles))
+            dist_h_raw = shortest_path(hex_csr, directed=False, unweighted=True)
+            dist_h_safe = np.where(np.isfinite(dist_h_raw), dist_h_raw, float(unreachable_hops))
+            hex_dist = np.rint(dist_h_safe).astype(np.int32)
+
+            if sorted_pairs:
+                portal_dist = hex_dist.copy()
+                endpoints = [ep for pair in sorted_pairs for ep in pair]
+                ep_idx = np.array(endpoints, dtype=np.int32)
+                m_ep = len(endpoints)
+                ep_mat = portal_dist[np.ix_(ep_idx, ep_idx)].copy()
+                for u, v in sorted_pairs:
+                    iu = endpoints.index(u)
+                    iv = endpoints.index(v)
+                    ep_mat[iu, iv] = 0
+                    ep_mat[iv, iu] = 0
+                for k in range(m_ep):
+                    cand = ep_mat[:, k : k + 1] + ep_mat[k : k + 1, :]
+                    ep_mat = np.minimum(ep_mat, cand)
+                np.clip(ep_mat, 0, unreachable_hops, out=ep_mat)
+                to_ep = portal_dist[:, ep_idx]
+                from_ep = portal_dist[ep_idx, :]
+                mid = np.minimum.reduce(to_ep[:, :, None] + ep_mat[None, :, :], axis=1)
+                for b_i in range(m_ep):
+                    cand_row = mid[:, b_i : b_i + 1] + from_ep[b_i : b_i + 1, :]
+                    np.minimum(portal_dist, cand_row, out=portal_dist)
+                np.clip(portal_dist, 0, unreachable_hops, out=portal_dist)
+            else:
+                portal_dist = hex_dist
+            hex_dist.setflags(write=False)
+            portal_dist.setflags(write=False)
+            if len(_DIST_MATRIX_CACHE) >= 24:
+                _DIST_MATRIX_CACHE.clear()
+            _DIST_MATRIX_CACHE[dist_cache_key] = (hex_dist, portal_dist)
 
         ft_pol = eng.policy.fixed_teleport
         mv_rules = d.movement_rules
@@ -728,6 +746,7 @@ class SeasonModel:
             tile_type=tuple(t_type),
             tile_level=tuple(t_level),
             adj_indices=tuple(adj_list),
+            adj_masks=tuple(sum((1 << nb) for nb in nbs) for nbs in adj_list),
             component_id=tuple(comp_id),
             num_components=len(eng.movement_graph.components),
             ap_cost=tuple(ap_cost_l),
@@ -814,4 +833,9 @@ class SeasonModel:
             weekly_refresh_days=frozenset(refresh_days),
             hex_dist=hex_dist,
             portal_dist=portal_dist,
+            portal_dist_rows=tuple(tuple(int(v) for v in row) for row in portal_dist.tolist()) if num_tiles <= 200 else (),
+            max_patrol_points=max(patrol_pts_l, default=0),
+            avg_positive_challenge_food=max(100, sum(base_ch_l) // max(1, sum(1 for c in base_ch_l if c > 0))),
+            merchant_mask=sum((1 << i) for i in merch_idxs),
+            merchant_avg_exp=(float(sum(res_exp_l[i] for i in merch_idxs)) / float(len(merch_idxs))) if merch_idxs else 0.0,
         )

@@ -1,12 +1,24 @@
 """Zero-allocation bitboard micro-simulator with exact `RulesEngine` parity."""
 from __future__ import annotations
 
-from collections import deque
+from collections import OrderedDict, deque
+import threading
 from typing import Any, Iterable
 import weakref
 
+import numpy as np
+
 from rules_engine import (
     Action, ActionKind, MovementFamily, RulesEngine, apply_buy_level, parse_txt_route_actions,
+)
+from solver._fast_kernel import (
+    ModelKernelTables,
+    get_kernel_tables,
+    kernel_flying_legal,
+    kernel_otm_steps,
+    kernel_owned_bfs,
+    kernel_reachable_walk_and_flying,
+    mask_int_to_words,
 )
 from solver.model import (
     BUFF_KIND_SUPPLY, BUFF_KIND_SWIFT, BUFF_KIND_WAR_MERIT, NUM_STRATEGIC_BUFF_KINDS,
@@ -24,6 +36,33 @@ _OCCUPY_ALLOWED = frozenset({
     TILE_BATTLE, TILE_BOSS, TILE_TRIAL, TILE_TABLET, TILE_WATCHTOWER, TILE_CAMP,
 })
 _PATROL_BUCKET_CACHE: dict[int, tuple[weakref.ReferenceType[SeasonModel], tuple[tuple[int, int], ...]]] = {}
+_TLS = threading.local()
+_PARSED_CHUNKS_CACHE: OrderedDict[tuple[str, ...], list[tuple[int | None, list[dict[str, Any]]]]] = OrderedDict()
+_PARSED_CHUNKS_MAX = 128
+
+
+def _get_tls_scratch(n: int, n_words: int):
+    buf = getattr(_TLS, "buf", None)
+    if buf is None or buf[0] < n or buf[1] < n_words:
+        cap_n = max(n, 64)
+        cap_w = max(n_words, 2)
+        buf = (
+            cap_n,
+            cap_w,
+            np.empty(cap_n, dtype=np.int32),   # 2: dist_buf
+            np.empty(cap_w, dtype=np.uint64),  # 3: vis_f
+            np.empty(cap_w, dtype=np.uint64),  # 4: vis_b
+            np.empty(cap_n, dtype=np.int32),   # 5: qf
+            np.empty(cap_n, dtype=np.int32),   # 6: qb
+            np.empty(cap_w, dtype=np.uint64),  # 7: out_w_mask
+            np.empty(cap_w, dtype=np.uint64),  # 8: out_f_mask
+            np.empty(cap_n, dtype=np.int32),   # 9: walk_nodes
+            np.empty(cap_n, dtype=np.int32),   # 10: walk_cost
+            np.empty(cap_n, dtype=np.int8),    # 11: walk_fam
+            np.empty(cap_n, dtype=np.int32),   # 12: fly_nodes
+        )
+        _TLS.buf = buf
+    return buf
 
 
 def _patrol_level_buckets(model: SeasonModel) -> tuple[tuple[int, int], ...]:
@@ -79,9 +118,14 @@ class FastTeam:
     def clone(self) -> FastTeam:
         dup = FastTeam.__new__(FastTeam)
         dup.team_id, dup.unlocked, dup.tile_idx, dup.ap = self.team_id, self.unlocked, self.tile_idx, self.ap
-        dup.trial_count, dup.trial_buffs = self.trial_count, list(self.trial_buffs)
+        tb = self.trial_buffs
+        dup.trial_count, dup.trial_buffs = self.trial_count, (list(tb) if tb else [])
         q = self.buff_queues
-        dup.buff_queues = (list(q[BUFF_KIND_SWIFT]), list(q[BUFF_KIND_SUPPLY]), list(q[BUFF_KIND_WAR_MERIT]))
+        dup.buff_queues = (
+            (list(q[0]), list(q[1]), list(q[2]))
+            if (q[0] or q[1] or q[2])
+            else ([], [], [])
+        )
         return dup
 
 
@@ -89,16 +133,20 @@ class FastSim:
     """Zero-allocation bitboard micro-simulator with 100% sealed `RulesEngine` parity."""
 
     __slots__ = (
-        "model", "_patrol_min_occupied", "_patrol_buckets",
+        "model", "_kt", "_occ_w", "_occ_sync_mask", "_patrol_min_occupied", "_patrol_buckets",
         "day", "exp", "purchased_exp", "level", "food", "conquest_points", "scrolls",
         "daily_patrol_flags", "patrol_flags", "weekly_pool", "weekly_cycle", "weekly_claimed_total",
         "occupied_mask", "occupied_count", "activated_portal_mask",
-        "bagua_mask", "bagua_day", "konoha_mask", "traded_mask", "trained_mask",
+        "_bagua_mask", "_has_bagua", "bagua_day", "_konoha_mask", "_has_konoha",
+        "traded_mask", "trained_mask",
         "teams", "current_team_id", "total_otm", "camp_food_gained", "war_merit_bonus", "lines",
     )
 
     def __init__(self, model: SeasonModel) -> None:
         self.model = model
+        kt = get_kernel_tables(model)
+        self._kt: ModelKernelTables = kt
+        self._occ_w: np.ndarray | None = None
         self._patrol_min_occupied: int = getattr(model, "patrol_unlock_min_occupied", PATROL_UNLOCK_MIN_OCCUPIED)
         self._patrol_buckets = _patrol_level_buckets(model)
         self.day, self.exp, self.purchased_exp, self.level = 1, model.starting_exp, 0, model.starting_level
@@ -107,7 +155,12 @@ class FastSim:
         self.weekly_pool: tuple[int, ...] = model.weekly_fresh_pool
         self.weekly_cycle, self.weekly_claimed_total = model.cycle_of_day[1], 0
         self.occupied_mask, self.occupied_count = 1 << model.start_idx, 1
-        self.activated_portal_mask = self.bagua_mask = self.konoha_mask = self.traded_mask = self.trained_mask = 0
+        self._occ_sync_mask: int = -1
+        self.activated_portal_mask = self.traded_mask = self.trained_mask = 0
+        self._bagua_mask = 0
+        self._has_bagua = 0 >= model.bagua_required_count
+        self._konoha_mask = 0
+        self._has_konoha = bool(model.konoha_badge_bits_by_id) and (0 >= model.konoha_required_count)
         self.bagua_day: int | None = None
         self.teams: list[FastTeam] = [
             FastTeam(t_id, t_id == 0, model.start_idx, model.team0_start_actions if t_id == 0 else 0)
@@ -115,6 +168,32 @@ class FastSim:
         ]
         self.current_team_id = self.total_otm = self.camp_food_gained = self.war_merit_bonus = 0
         self.lines: list[str] = ["Day1"]
+
+    def _sync_occ_words(self) -> np.ndarray:
+        occ_w = self._occ_w
+        if occ_w is None:
+            occ_w = np.empty(self._kt.n_words, dtype=np.uint64)
+            self._occ_w = occ_w
+            mask_int_to_words(self.occupied_mask, self._kt.n_words, occ_w)
+            self._occ_sync_mask = self.occupied_mask
+        elif self._occ_sync_mask != self.occupied_mask:
+            mask_int_to_words(self.occupied_mask, self._kt.n_words, occ_w)
+            self._occ_sync_mask = self.occupied_mask
+        return occ_w
+
+    def _mark_occupied(self, idx: int, bit: int) -> None:
+        if not (self.occupied_mask & bit):
+            occ_w = self._occ_w
+            if occ_w is not None:
+                if self._occ_sync_mask != self.occupied_mask:
+                    mask_int_to_words(self.occupied_mask, self._kt.n_words, occ_w)
+                occ_w[idx >> 6] |= np.uint64(1) << np.uint64(idx & 63)
+                self.occupied_mask |= bit
+                self.occupied_count += 1
+                self._occ_sync_mask = self.occupied_mask
+            else:
+                self.occupied_mask |= bit
+                self.occupied_count += 1
 
     @property
     def season_over(self) -> bool:
@@ -125,12 +204,31 @@ class FastSim:
         return self.exp - self.purchased_exp
 
     @property
+    def bagua_mask(self) -> int:
+        return self._bagua_mask
+
+    @bagua_mask.setter
+    def bagua_mask(self, val: int) -> None:
+        self._bagua_mask = val
+        self._has_bagua = val.bit_count() >= self.model.bagua_required_count
+
+    @property
+    def konoha_mask(self) -> int:
+        return self._konoha_mask
+
+    @konoha_mask.setter
+    def konoha_mask(self, val: int) -> None:
+        self._konoha_mask = val
+        m = self.model
+        self._has_konoha = bool(m.konoha_badge_bits_by_id) and val.bit_count() >= m.konoha_required_count
+
+    @property
     def has_bagua(self) -> bool:
-        return self.bagua_mask.bit_count() >= self.model.bagua_required_count
+        return self._has_bagua
 
     @property
     def has_konoha(self) -> bool:
-        return bool(self.model.konoha_badge_bits_by_id) and self.konoha_mask.bit_count() >= self.model.konoha_required_count
+        return self._has_konoha
 
     def _unlocked_team(self, team_id: int) -> FastTeam | None:
         return self.teams[team_id] if 0 <= team_id < len(self.teams) and self.teams[team_id].unlocked else None
@@ -173,18 +271,24 @@ class FastSim:
 
     def _apply_occupy_effects(self, team: FastTeam, idx: int) -> None:
         m, bit = self.model, 1 << idx
-        if not (self.occupied_mask & bit):
-            self.occupied_mask, self.occupied_count = self.occupied_mask | bit, self.occupied_count + 1
+        self._mark_occupied(idx, bit)
         base_exp = m.occupy_base_exp[idx]
         if base_exp > 0:
             wm = m.resolve_wm_bonus_exp[idx] if team.has_buff(BUFF_KIND_WAR_MERIT) else 0
             self.exp, self.war_merit_bonus = self.exp + base_exp + wm, self.war_merit_bonus + wm
         if m.bagua_bit[idx]:
-            had = self.has_bagua
-            self.bagua_mask |= m.bagua_bit[idx]
-            if not had and self.has_bagua:
-                self.bagua_day = self.day
-        self.konoha_mask |= m.konoha_bit[idx]
+            bbit = m.bagua_bit[idx]
+            if not (self._bagua_mask & bbit):
+                had = self._has_bagua
+                self._bagua_mask |= bbit
+                if not had and self._bagua_mask.bit_count() >= m.bagua_required_count:
+                    self._has_bagua = True
+                    self.bagua_day = self.day
+        kbit = m.konoha_bit[idx]
+        if kbit and not (self._konoha_mask & kbit):
+            self._konoha_mask |= kbit
+            if not self._has_konoha and m.konoha_badge_bits_by_id and self._konoha_mask.bit_count() >= m.konoha_required_count:
+                self._has_konoha = True
         if m.grants_scroll[idx] and self.scrolls < m.max_scrolls:
             self.scrolls += 1
         tt = m.tile_type[idx]
@@ -206,64 +310,171 @@ class FastSim:
 
     def owned_bfs(self, source_idx: int) -> dict[int, int]:
         """BFS step counts over `occupied_mask` from `source_idx` (allows unowned frontier origin)."""
-        dist: dict[int, int] = {source_idx: 0}
-        queue: deque[int] = deque((source_idx,))
-        adj, occ = self.model.adj_indices, self.occupied_mask
-        while queue:
-            u = queue.popleft()
-            du = dist[u] + 1
-            for v in adj[u]:
-                if ((occ >> v) & 1) and v not in dist:
-                    dist[v] = du
-                    queue.append(v)
-        return dist
+        if self.occupied_count <= 48:
+            occ = self.occupied_mask
+            adj_m = self.model.adj_masks
+            vis = 1 << source_idx
+            res = {source_idx: 0}
+            q_u = [source_idx]
+            q_d = [0]
+            head = 0
+            while head < len(q_u):
+                u = q_u[head]
+                du = q_d[head] + 1
+                head += 1
+                rem = adj_m[u] & occ & ~vis
+                while rem:
+                    lsb = rem & -rem
+                    rem ^= lsb
+                    vis |= lsb
+                    nb = lsb.bit_length() - 1
+                    res[nb] = du
+                    q_u.append(nb)
+                    q_d.append(du)
+            return res
+        kt = self._kt
+        occ_w = self._sync_occ_words()
+        buf = _get_tls_scratch(kt.num_tiles, kt.n_words)
+        dist_buf, vis_w, q_buf = buf[2], buf[3][: kt.n_words], buf[5]
+        tail = kernel_owned_bfs(source_idx, occ_w, kt.adj_mat, kt.adj_deg, dist_buf, vis_w, q_buf)
+        nodes = q_buf[:tail]
+        return dict(zip(nodes.tolist(), dist_buf[nodes].tolist()))
+
+    def _py_reachable_moves(self, src: int, want_fly: bool) -> tuple[dict[int, tuple[int, str]], list[int]]:
+        occ = self.occupied_mask
+        m = self.model
+        adj_m = m.adj_masks
+        reent = m.is_reenterable_occupied
+        cost_unocc, cost_occ = self._move_costs()
+        food = self.food
+        src_occ = bool((occ >> src) & 1)
+        walks: dict[int, tuple[int, str]] = {}
+        fly_mask = 0
+        if src_occ:
+            unocc_src = adj_m[src] & ~occ
+            if want_fly:
+                fly_mask |= unocc_src
+            if food >= cost_unocc:
+                rem = unocc_src
+                while rem:
+                    lsb = rem & -rem
+                    rem ^= lsb
+                    walks[lsb.bit_length() - 1] = (cost_unocc, _FAM_CONT)
+        vis = 1 << src
+        q_u = [src]
+        q_d = [0]
+        head = 0
+        do_fly = want_fly and src_occ
+        while head < len(q_u):
+            u = q_u[head]
+            du = q_d[head] + 1
+            head += 1
+            rem = adj_m[u] & occ & ~vis
+            while rem:
+                lsb = rem & -rem
+                rem ^= lsb
+                vis |= lsb
+                nb = lsb.bit_length() - 1
+                q_u.append(nb)
+                q_d.append(du)
+                fc = cost_occ * du
+                if reent[nb]:
+                    if fc <= food:
+                        walks[nb] = (fc, _FAM_OTM)
+                    if do_fly:
+                        fly_mask |= lsb
+                unocc_nb = adj_m[nb] & ~occ
+                if do_fly:
+                    fly_mask |= unocc_nb
+                fc_nb = fc + cost_unocc
+                if fc_nb <= food:
+                    fr = unocc_nb
+                    while fr:
+                        fl = fr & -fr
+                        fr ^= fl
+                        f_idx = fl.bit_length() - 1
+                        prev = walks.get(f_idx)
+                        if prev is None or fc_nb < prev[0]:
+                            walks[f_idx] = (fc_nb, _FAM_OTM)
+        if not fly_mask:
+            return walks, []
+        flies: list[int] = []
+        while fly_mask:
+            lsb = fly_mask & -fly_mask
+            fly_mask ^= lsb
+            flies.append(lsb.bit_length() - 1)
+        return walks, flies
+
+    def reachable_moves_combined(self, team_id: int) -> tuple[dict[int, tuple[int, str]], list[int]]:
+        """Single-pass BFS returning `(walk_moves, flying_targets)` simultaneously."""
+        team = None if self.season_over else self._unlocked_team(team_id)
+        if team is None:
+            return {}, []
+        if self.occupied_count <= 48:
+            return self._py_reachable_moves(team.tile_idx, self.scrolls > 0)
+        kt = self._kt
+        occ_w = self._sync_occ_words()
+        cost_unocc, cost_occ = self._move_costs()
+        want_fly = 1 if self.scrolls > 0 else 0
+        buf = _get_tls_scratch(kt.num_tiles, kt.n_words)
+        nw = kt.n_words
+        w_cnt, f_cnt = kernel_reachable_walk_and_flying(
+            team.tile_idx, self.food, cost_unocc, cost_occ, want_fly,
+            occ_w, kt.is_reenterable, kt.adj_mat, kt.adj_deg,
+            buf[2], buf[3][:nw], buf[5], buf[7][:nw], buf[8][:nw],
+            buf[9], buf[10], buf[11], buf[12],
+        )
+        wn = buf[9][:w_cnt]
+        walks = {
+            u: (c, _FAM_CONT if f == 1 else _FAM_OTM)
+            for u, c, f in zip(wn.tolist(), buf[10][wn].tolist(), buf[11][wn].tolist())
+        }
+        flies = sorted(buf[12][:f_cnt].tolist()) if f_cnt > 0 else []
+        return walks, flies
 
     def reachable_walk_moves(self, team_id: int) -> dict[int, tuple[int, str]]:
         """Legal walking moves `dest_idx -> (food_cost, family_str)` filtered by `food >= cost`."""
         team = None if self.season_over else self._unlocked_team(team_id)
         if team is None:
             return {}
-        src, occ, food = team.tile_idx, self.occupied_mask, self.food
+        if self.occupied_count <= 48:
+            return self._py_reachable_moves(team.tile_idx, False)[0]
+        kt = self._kt
+        occ_w = self._sync_occ_words()
         cost_unocc, cost_occ = self._move_costs()
-        adj, reenter = self.model.adj_indices, self.model.is_reenterable_occupied
-        out: dict[int, tuple[int, str]] = {}
-        if ((occ >> src) & 1) and food >= cost_unocc:
-            for nb in adj[src]:
-                if not ((occ >> nb) & 1):
-                    out[nb] = (cost_unocc, _FAM_CONT)
-        for u, steps in self.owned_bfs(src).items():
-            if steps < 1:
-                continue
-            if reenter[u]:
-                c_re = cost_occ * steps
-                if food >= c_re:
-                    out[u] = (c_re, _FAM_OTM)
-            c_fr = cost_occ * steps + cost_unocc
-            if food < c_fr:
-                continue
-            for nb in adj[u]:
-                if nb != src and not ((occ >> nb) & 1):
-                    prev = out.get(nb)
-                    if prev is None or (prev[1] != _FAM_CONT and c_fr < prev[0]):
-                        out[nb] = (c_fr, _FAM_OTM)
-        return out
+        buf = _get_tls_scratch(kt.num_tiles, kt.n_words)
+        nw = kt.n_words
+        w_cnt, _ = kernel_reachable_walk_and_flying(
+            team.tile_idx, self.food, cost_unocc, cost_occ, 0,
+            occ_w, kt.is_reenterable, kt.adj_mat, kt.adj_deg,
+            buf[2], buf[3][:nw], buf[5], buf[7][:nw], buf[8][:nw],
+            buf[9], buf[10], buf[11], buf[12],
+        )
+        wn = buf[9][:w_cnt]
+        return {
+            u: (c, _FAM_CONT if f == 1 else _FAM_OTM)
+            for u, c, f in zip(wn.tolist(), buf[10][wn].tolist(), buf[11][wn].tolist())
+        }
 
     def legal_flying_targets(self, team_id: int) -> list[int]:
         """Legal Flying Raijin destinations within physically hex-connected owned tiles only."""
         team = None if (self.season_over or self.scrolls <= 0) else self._unlocked_team(team_id)
         if team is None or not ((self.occupied_mask >> team.tile_idx) & 1):
             return []
-        src, occ = team.tile_idx, self.occupied_mask
-        adj, reenter = self.model.adj_indices, self.model.is_reenterable_occupied
-        targets: set[int] = set()
-        for u in self.owned_bfs(src):
-            for nb in adj[u]:
-                if not ((occ >> nb) & 1):
-                    targets.add(nb)
-            if reenter[u]:
-                targets.add(u)
-        targets.discard(src)
-        return sorted(targets)
+        if self.occupied_count <= 48:
+            return self._py_reachable_moves(team.tile_idx, True)[1]
+        kt = self._kt
+        occ_w = self._sync_occ_words()
+        cost_unocc, cost_occ = self._move_costs()
+        buf = _get_tls_scratch(kt.num_tiles, kt.n_words)
+        nw = kt.n_words
+        _, f_cnt = kernel_reachable_walk_and_flying(
+            team.tile_idx, 0, cost_unocc, cost_occ, 1,
+            occ_w, kt.is_reenterable, kt.adj_mat, kt.adj_deg,
+            buf[2], buf[3][:nw], buf[5], buf[7][:nw], buf[8][:nw],
+            buf[9], buf[10], buf[11], buf[12],
+        )
+        return sorted(buf[12][:f_cnt].tolist()) if f_cnt > 0 else []
 
     def step_walk(self, team_id: int, dest_idx: int, *, family: str | None = None) -> bool:
         """Execute a legal `CONTINUOUS_EXPANSION` or `OWN_TERRITORY_MOVE` walk."""
@@ -278,17 +489,44 @@ class FastSim:
         if family in (None, _FAM_CONT) and ((occ >> src) & 1) and not dest_occ and dest_idx in m.adj_indices[src]:
             chosen_cost, chosen_family = cost_unocc, _FAM_CONT
         elif family in (None, _FAM_OTM):
-            reach = self.owned_bfs(src)
-            if dest_occ:
-                steps = reach.get(dest_idx, 0)
-                if steps >= 1 and m.is_reenterable_occupied[dest_idx]:
-                    otm_cost = chosen_cost = cost_occ * steps
-                    chosen_family = _FAM_OTM
+            if dest_occ and not m.is_reenterable_occupied[dest_idx]:
+                return False
+            if self.occupied_count <= 48:
+                adj_m = m.adj_masks
+                target_m = (1 << dest_idx) if dest_occ else (adj_m[dest_idx] & occ & ~(1 << src))
+                steps = 0
+                if target_m:
+                    vis = 1 << src
+                    q_u = [src]
+                    q_d = [0]
+                    head = 0
+                    while head < len(q_u):
+                        u = q_u[head]
+                        du = q_d[head] + 1
+                        head += 1
+                        rem = adj_m[u] & occ & ~vis
+                        if rem & target_m:
+                            steps = du
+                            break
+                        while rem:
+                            lsb = rem & -rem
+                            rem ^= lsb
+                            vis |= lsb
+                            q_u.append(lsb.bit_length() - 1)
+                            q_d.append(du)
             else:
-                best = min((reach[nb] for nb in m.adj_indices[dest_idx] if reach.get(nb, 0) >= 1), default=0)
-                if best >= 1:
-                    otm_cost = cost_occ * best
-                    chosen_cost, chosen_family = otm_cost + cost_unocc, _FAM_OTM
+                kt = self._kt
+                occ_w = self._sync_occ_words()
+                buf = _get_tls_scratch(kt.num_tiles, kt.n_words)
+                nw = kt.n_words
+                steps = kernel_otm_steps(
+                    src, dest_idx, occ_w, kt.adj_mat, kt.adj_deg,
+                    buf[3][:nw], buf[4][:nw], buf[5], buf[6],
+                )
+            if steps >= 1:
+                otm_cost = cost_occ * steps
+                chosen_cost = otm_cost if dest_occ else (otm_cost + cost_unocc)
+                chosen_family = _FAM_OTM
         if not chosen_family or self.food < chosen_cost:
             return False
         self.food -= chosen_cost
@@ -310,8 +548,8 @@ class FastSim:
         was_activated = bool(self.activated_portal_mask & grp_bit)
         if not was_activated:
             for ep, active in ((src, m.portal_activates_near), (dst, m.portal_activates_remote)):
-                if active and not (self.occupied_mask & (1 << ep)):
-                    self.occupied_mask, self.occupied_count = self.occupied_mask | (1 << ep), self.occupied_count + 1
+                if active:
+                    self._mark_occupied(ep, 1 << ep)
             self.activated_portal_mask |= grp_bit
         team.ap -= m.portal_action_cost
         team.tile_idx, self.current_team_id = dst, team_id
@@ -329,16 +567,49 @@ class FastSim:
         m = self.model
         if team is None or dest_idx < 0 or dest_idx >= m.num_tiles or dest_idx == team.tile_idx:
             return False
-        src, occ = team.tile_idx, self.occupied_mask
-        if not ((occ >> src) & 1):
-            return False
-        reach = self.owned_bfs(src)
-        legal = (
-            ((dest_idx in reach) and m.is_reenterable_occupied[dest_idx])
-            if ((occ >> dest_idx) & 1) else any(nb in reach for nb in m.adj_indices[dest_idx])
-        )
-        if not legal:
-            return False
+        src = team.tile_idx
+        if self.occupied_count <= 48:
+            occ = self.occupied_mask
+            if not ((occ >> src) & 1):
+                return False
+            if (occ >> dest_idx) & 1:
+                if not m.is_reenterable_occupied[dest_idx]:
+                    return False
+                target_m = 1 << dest_idx
+            else:
+                target_m = m.adj_masks[dest_idx] & occ
+                if not target_m:
+                    return False
+            ok_fly = bool(target_m & (1 << src))
+            if not ok_fly:
+                adj_m = m.adj_masks
+                vis = 1 << src
+                q_u = [src]
+                head = 0
+                while head < len(q_u):
+                    u = q_u[head]
+                    head += 1
+                    rem = adj_m[u] & occ & ~vis
+                    if rem & target_m:
+                        ok_fly = True
+                        break
+                    while rem:
+                        lsb = rem & -rem
+                        rem ^= lsb
+                        vis |= lsb
+                        q_u.append(lsb.bit_length() - 1)
+            if not ok_fly:
+                return False
+        else:
+            kt = self._kt
+            occ_w = self._sync_occ_words()
+            buf = _get_tls_scratch(kt.num_tiles, kt.n_words)
+            nw = kt.n_words
+            if not kernel_flying_legal(
+                src, dest_idx, occ_w, kt.is_reenterable, kt.adj_mat, kt.adj_deg,
+                buf[3][:nw], buf[4][:nw], buf[5], buf[6],
+            ):
+                return False
         self.scrolls -= 1
         team.tile_idx, self.current_team_id = dest_idx, team_id
         self.lines.append(f"SCROLL_TELEPORT T{team_id} {m.idx_to_tile[dest_idx]} {_FAM_FLY}")
@@ -383,8 +654,7 @@ class FastSim:
             base_exp = m.resolve_base_exp[idx]
             wm_bonus = m.resolve_wm_bonus_exp[idx] if (base_exp > 0 and team.has_buff(BUFF_KIND_WAR_MERIT)) else 0
             self.exp, self.war_merit_bonus, self.trained_mask = self.exp + base_exp + wm_bonus, self.war_merit_bonus + wm_bonus, self.trained_mask | bit
-            if not (self.occupied_mask & bit):
-                self.occupied_mask, self.occupied_count = self.occupied_mask | bit, self.occupied_count + 1
+            self._mark_occupied(idx, bit)
             self._consume_strategic(team)
             self._relevel()
         else:
@@ -483,12 +753,17 @@ class FastSim:
 
     def clone(self, copy_lines: bool = True) -> FastSim:
         dup = FastSim.__new__(FastSim)
-        dup.model, dup._patrol_min_occupied, dup._patrol_buckets = self.model, self._patrol_min_occupied, self._patrol_buckets
+        dup.model, dup._kt = self.model, self._kt
+        occ_w = self._occ_w
+        dup._occ_w = None if occ_w is None else occ_w.copy()
+        dup._occ_sync_mask = self._occ_sync_mask
+        dup._patrol_min_occupied, dup._patrol_buckets = self._patrol_min_occupied, self._patrol_buckets
         dup.day, dup.exp, dup.purchased_exp, dup.level, dup.food = self.day, self.exp, self.purchased_exp, self.level, self.food
         dup.conquest_points, dup.scrolls, dup.daily_patrol_flags, dup.patrol_flags = self.conquest_points, self.scrolls, self.daily_patrol_flags, self.patrol_flags
         dup.weekly_pool, dup.weekly_cycle, dup.weekly_claimed_total = self.weekly_pool, self.weekly_cycle, self.weekly_claimed_total
         dup.occupied_mask, dup.occupied_count, dup.activated_portal_mask = self.occupied_mask, self.occupied_count, self.activated_portal_mask
-        dup.bagua_mask, dup.bagua_day, dup.konoha_mask, dup.traded_mask, dup.trained_mask = self.bagua_mask, self.bagua_day, self.konoha_mask, self.traded_mask, self.trained_mask
+        dup._bagua_mask, dup._has_bagua, dup.bagua_day = self._bagua_mask, self._has_bagua, self.bagua_day
+        dup._konoha_mask, dup._has_konoha, dup.traded_mask, dup.trained_mask = self._konoha_mask, self._has_konoha, self.traded_mask, self.trained_mask
         dup.teams, dup.current_team_id, dup.total_otm = [t.clone() for t in self.teams], self.current_team_id, self.total_otm
         dup.camp_food_gained, dup.war_merit_bonus, dup.lines = self.camp_food_gained, self.war_merit_bonus, (list(self.lines) if copy_lines else [])
         return dup
@@ -503,9 +778,20 @@ class FastSim:
 
 
 def _split_day_chunks(lines: Iterable[str]) -> list[tuple[int | None, list[dict[str, Any]]]]:
+    cache_key: tuple[str, ...] | None = None
+    if isinstance(lines, (list, tuple)):
+        cache_key = tuple(lines)
+        cached = _PARSED_CHUNKS_CACHE.get(cache_key)
+        if cached is not None:
+            _PARSED_CHUNKS_CACHE.move_to_end(cache_key)
+            return cached
+        iter_lines: Iterable[str] = cache_key
+    else:
+        iter_lines = lines
+
     chunks: list[tuple[int | None, list[str]]] = []
     cur_day, cur_buf = None, []
-    for raw in lines:
+    for raw in iter_lines:
         s = raw.lstrip("\ufeff").strip()
         if not s:
             continue
@@ -517,7 +803,12 @@ def _split_day_chunks(lines: Iterable[str]) -> list[tuple[int | None, list[dict[
             cur_buf.append(raw)
     if cur_day is not None or cur_buf:
         chunks.append((cur_day, cur_buf))
-    return [(d, parse_txt_route_actions(buf)) for d, buf in chunks]
+    parsed = [(d, parse_txt_route_actions(buf)) for d, buf in chunks]
+    if cache_key is not None:
+        _PARSED_CHUNKS_CACHE[cache_key] = parsed
+        while len(_PARSED_CHUNKS_CACHE) > _PARSED_CHUNKS_MAX:
+            _PARSED_CHUNKS_CACHE.popitem(last=False)
+    return parsed
 
 
 def _is_redundant_portal_exit(prev: dict[str, Any] | None, tid: int, target: int, tp_map: dict[int, int]) -> bool:

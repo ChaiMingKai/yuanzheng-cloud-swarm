@@ -1,0 +1,48 @@
+{
+  "upstream": {
+    "repository": "ChaiMingKai/YUANZHENG-SOLVER",
+    "branch": "main",
+    "head_at_read": "76b59aebbb5240ad70b6d31d8bed36813738091f",
+    "read_only": true,
+    "map_json": "canonical/season_archive/season23.json",
+    "map_blob_sha": "74f805d607e15df565e795baf16dda8387cd7914",
+    "reward_pool_config_source": "canonical/economy.json",
+    "reward_pool_blob_sha": "9987ae68c7e83b48977300b28d0a488fe7feffe8"
+  },
+  "other_repo": {
+    "repository": "ChaiMingKai/naruto-hyrzol-dump",
+    "branch": "resource-update-3.84.114-20260910",
+    "source_bundle_lfs_pointer_path": "raw/Release/android/assetbundles/common/common_config_bytes",
+    "source_bundle_lfs_sha256": "01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834",
+    "size_bytes": 6755056,
+    "retrieval_observation": "GitHub connector returns a 132-byte LFS pointer rather than the 6.76 MB asset. TowerConfig gridIds not obtainable from pointer alone."
+  },
+  "S23_guide": {
+    "source": "https://shouyou.3dmgame.com/news/75999.html",
+    "mirror": "https://news.17173.com/content/03252026/170203667.shtml",
+    "publication_date": "2026-03-25",
+    "supports": [
+      "tower level 1 = 迅疾 / 5",
+      "tower level 2 = 兵粮 / 8",
+      "tower level 3 = 战勋 / 10"
+    ],
+    "conflicts_with_user_official_notice": [
+      "兵粮 40% vs 公告 50%"
+    ],
+    "proof_type": "INDEPENDENT_SEASON_GUIDE_NOT_SERVER_PACKET"
+  },
+  "S24_guide": {
+    "source": "https://news.18183.com/yxxw/202606/8965331.html",
+    "publication_date": "2026-06-26",
+    "supports": [
+      "S24 war-merit down to 40%",
+      "S24 Lv2 war-merit exists, so do not carry S23 tower level-to-gain into S24"
+    ]
+  },
+  "checks": {
+    "tile_count": 1726,
+    "fixed_pool_mapped": 1486,
+    "six_towers": true,
+    "source_blob_unchanged": true
+  }
+}

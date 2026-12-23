@@ -28,7 +28,8 @@ class _ModelBoundCache(NamedTuple):
     max_daily_food_up_to_lv: tuple[int, ...]; max_patrol_cnt_up_to_lv: tuple[int, ...]; patrol_buckets: tuple[tuple[int, int], ...]
     refresh_prefix: tuple[int, ...]; fresh_weekly_total: int; camp_suffix_max: tuple[int, ...]; scroll_boss_mask: int
     camp_mask: int; portal_ep_mask: int; exp_buckets: tuple[_TileBucket, ...]; non_exp_pos_ch_indices: tuple[int, ...]
-    adj_bitmask: tuple[int, ...]; leaf_static_sig: tuple[tuple[Any, ...], ...]
+    adj_bitmask: tuple[int, ...]; leaf_static_sig: tuple[tuple[Any, ...], ...]; has_any_static_twin: bool
+    all_patrol_base_by_cnt: tuple[int, ...]
 
 _MODEL_CACHE: dict[int, tuple[weakref.ReferenceType[SeasonModel], _ModelBoundCache]] = {}
 
@@ -74,7 +75,29 @@ def _get_model_cache(m: SeasonModel) -> _ModelBoundCache:
             bucket_masks[bkey] = bucket_masks.get(bkey, 0) | bit
         elif tt != TILE_PORTAL and m.base_challenge_food[u] > 0:
             non_exp_ch.append(u)
-    built = _ModelBoundCache(all_mask, tuple(comp_of), tuple(comp_masks), tuple(accumulate(m.daily_food_by_level, max)), tuple(accumulate(m.patrol_count_by_level, max)), tuple((p_masks[lv], p_pts[lv]) for lv in sorted(p_masks, reverse=True)), tuple(ref_pref), sum(m.weekly_fresh_pool), tuple(camp_suf), scroll_boss_mask, camp_mask, portal_ep_mask, tuple(_TileBucket(m_val, *bk) for bk, m_val in bucket_masks.items()), tuple(non_exp_ch), tuple(adj_bmask), tuple(leaf_sigs))
+    patrol_buckets = tuple((p_masks[lv], p_pts[lv]) for lv in sorted(p_masks, reverse=True))
+    max_patrol_cnt_up_to_lv = tuple(accumulate(m.patrol_count_by_level, max))
+    max_pc = max_patrol_cnt_up_to_lv[-1] if max_patrol_cnt_up_to_lv else 0
+    all_p_base = [0] * (max_pc + 1)
+    for pc in range(1, max_pc + 1):
+        rem_p, base_p = pc, 0
+        for lv_m, pts_p in patrol_buckets:
+            if rem_p <= 0:
+                break
+            take_p = min(lv_m.bit_count(), rem_p)
+            base_p += take_p * pts_p
+            rem_p -= take_p
+        all_p_base[pc] = base_p
+    seen_static_twins: set[tuple[int, tuple[Any, ...]]] = set()
+    has_static_twin = False
+    for u in range(n):
+        if m.portal_partner_idx[u] < 0:
+            sk = (adj_bmask[u], leaf_sigs[u])
+            if sk in seen_static_twins:
+                has_static_twin = True
+                break
+            seen_static_twins.add(sk)
+    built = _ModelBoundCache(all_mask, tuple(comp_of), tuple(comp_masks), tuple(accumulate(m.daily_food_by_level, max)), max_patrol_cnt_up_to_lv, patrol_buckets, tuple(ref_pref), sum(m.weekly_fresh_pool), tuple(camp_suf), scroll_boss_mask, camp_mask, portal_ep_mask, tuple(_TileBucket(m_val, *bk) for bk, m_val in bucket_masks.items()), tuple(non_exp_ch), tuple(adj_bmask), tuple(leaf_sigs), has_static_twin, tuple(all_p_base))
     try:
         _MODEL_CACHE[key] = (weakref.ref(m, lambda _r, k=key: _MODEL_CACHE.pop(k, None)), built)
     except TypeError:
@@ -110,6 +133,28 @@ def _top_k_sum_counted(pairs: list[tuple[int, int]], k_take: int) -> int:
             break
         total, rem = total + val * (take := min(cnt, rem)), rem - take
     return total
+
+def _build_patrol_reward_by_cnt(cache: _ModelBoundCache, m: SeasonModel, elig_mask: int, has_konoha: bool) -> tuple[int, ...]:
+    kon_pct = m.konoha_patrol_bonus_percent if has_konoha else 0
+    if elig_mask == cache.all_tiles_mask:
+        if kon_pct == 0:
+            return cache.all_patrol_base_by_cnt
+        return tuple(b + (b * kon_pct) // PERCENT_BASE if b > 0 else 0 for b in cache.all_patrol_base_by_cnt)
+    max_pc = cache.max_patrol_cnt_up_to_lv[-1] if cache.max_patrol_cnt_up_to_lv else 0
+    bucket_cnts = [((elig_mask & lv_mask).bit_count(), pts) for lv_mask, pts in cache.patrol_buckets]
+    out = [0] * (max_pc + 1)
+    for pc in range(1, max_pc + 1):
+        rem, base = pc, 0
+        for cnt, pts in bucket_cnts:
+            if rem <= 0:
+                break
+            if cnt > 0:
+                take = cnt if cnt < rem else rem
+                base += take * pts
+                rem -= take
+        out[pc] = base + (base * kon_pct) // PERCENT_BASE if (kon_pct > 0 and base > 0) else base
+    return tuple(out)
+
 
 def _max_patrol_reward(cache: _ModelBoundCache, m: SeasonModel, elig_mask: int, lv: int, has_konoha: bool) -> int:
     rem, base = cache.max_patrol_cnt_up_to_lv[max(1, min(lv, len(cache.max_patrol_cnt_up_to_lv) - 1))], 0
@@ -220,7 +265,8 @@ def admissible_upper_bound(sim: FastSim, budget: SearchBudget) -> int:
     if at_plateau:
         total_rollover_food, num_unlockable = rem_rollovers * cache.max_daily_food_up_to_lv[cur_lv_idx], 0
         total_ap_avail = cur_raw_ap + rem_rollovers * unlocked_cnt * rec + total_swift + free_camp_ap
-        max_conquest = sim.conquest_points + (max(0, sim.daily_patrol_flags) + rem_rollovers + max(0, sim.patrol_flags)) * _max_patrol_reward(cache, m, elig_patrol_mask, sim.level, can_ever_konoha)
+        patrol_by_cnt = _build_patrol_reward_by_cnt(cache, m, elig_patrol_mask, can_ever_konoha)
+        max_conquest = sim.conquest_points + (max(0, sim.daily_patrol_flags) + rem_rollovers + max(0, sim.patrol_flags)) * patrol_by_cnt[cache.max_patrol_cnt_up_to_lv[cur_pc_idx]]
     else:
         min_mv_u = min(m.move_unoccupied_food, m.bagua_move_unoccupied_food) if can_reach_bagua else m.move_unoccupied_food
         b_th_fast = _kth_largest_counted([(b.wm_bonus if total_wm > 0 else 0, c0 + c1) for b, c0, c1 in active_buckets], total_wm)
@@ -239,27 +285,70 @@ def admissible_upper_bound(sim: FastSim, budget: SearchBudget) -> int:
         fast_credit = uncap_camp_mask.bit_count() * max_camp_food + max_scrolls * min_mv_u + _top_k_sum_counted(sav_fast, total_supply)
         level_ub = [m.max_level] * (rem_rollovers + 1)
         total_rollover_food = total_ap_avail = num_unlockable = 0
-        max_conquest = sim.conquest_points
+        max_df_tbl = cache.max_daily_food_up_to_lv
+        max_df_len = len(max_df_tbl) - 1
+        ref_pref = cache.refresh_prefix
+        ref_cur = ref_pref[cur_day]
+        fresh_wk_tot = cache.fresh_weekly_total
+        base_exp_fixed = sim.exp + rem_purchase + portal_exp_ub
+        exp_per_lv = m.exp_per_level
+        max_lv = m.max_level
+        ap_cw0, ap_cv0, ap_vw0 = ap_p0
+        ap_cwb, ap_cvb, ap_vwb = ap_pb
+        fd_cw0, fd_cv0, fd_vw0 = fd_p0
+        fd_cwb, fd_cvb, fd_vwb = fd_pb
         for p_idx in range(passes):
-            cum_rf = [0, *accumulate(cache.max_daily_food_up_to_lv[max(1, min(level_ub[off], len(cache.max_daily_food_up_to_lv) - 1))] for off in range(rem_rollovers))]
-            total_rollover_food = cum_rf[rem_rollovers]
+            cum_rf = [0] * (rem_rollovers + 1)
+            acc_rf = 0
+            for off in range(rem_rollovers):
+                lv_o = level_ub[off]
+                acc_rf += max_df_tbl[max_df_len if lv_o > max_df_len else (1 if lv_o < 1 else lv_o)]
+                cum_rf[off + 1] = acc_rf
+            total_rollover_food = acc_rf
             unlock_offs = [uo for _, ulv in locked_unlocks if (uo := next((off for off in range(rem_rollovers + 1) if level_ub[off] >= ulv), -1)) >= 0]
             num_unlockable = len(unlock_offs)
             total_ap_avail = cur_raw_ap + rem_rollovers * unlocked_cnt * rec + sum(m.new_team_spawn_actions + (rem_rollovers - uo) * rec for uo in unlock_offs) + total_swift + free_camp_ap
-            patrol_pts = max(0, sim.daily_patrol_flags) * _max_patrol_reward(cache, m, elig_patrol_mask, level_ub[0], can_ever_konoha) + sum(
-                _max_patrol_reward(cache, m, elig_patrol_mask, level_ub[off], can_ever_konoha) for off in range(1, rem_rollovers + 1))
-            max_conquest = sim.conquest_points + patrol_pts + (sim.patrol_flags * _max_patrol_reward(cache, m, elig_patrol_mask, max(level_ub), can_ever_konoha) if sim.patrol_flags > 0 else 0)
             if p_idx + 1 >= passes:
                 break
             changed = False
+            base_ap = cur_raw_ap + total_swift + free_camp_ap
+            base_fd = sim.food + fast_credit
             for off in range(rem_rollovers + 1):
-                ap_d = cur_raw_ap + off * unlocked_cnt * rec + sum(m.new_team_spawn_actions + (off - uo) * rec for uo in unlock_offs if uo <= off) + total_swift + free_camp_ap
-                fd_d, wk_d = sim.food + cum_rf[off] + fast_credit, cur_weekly + (cache.refresh_prefix[cur_day + off] - cache.refresh_prefix[cur_day]) * cache.fresh_weekly_total
-                ub_d = min(_query_prefix_knapsack(*ap_p0, ap_d), wm_const_fast + _query_prefix_knapsack(*ap_pb, ap_d), _query_prefix_knapsack(*fd_p0, fd_d), wm_const_fast + _query_prefix_knapsack(*fd_pb, fd_d))
-                if (nlv := min(level_ub[off], m.level_for_exp(sim.exp + rem_purchase + wk_d + portal_exp_ub + ub_d))) < level_ub[off]:
-                    level_ub[off], changed = nlv, True
+                ap_d = base_ap + off * unlocked_cnt * rec
+                for uo in unlock_offs:
+                    if uo <= off:
+                        ap_d += m.new_team_spawn_actions + (off - uo) * rec
+                fd_d = base_fd + cum_rf[off]
+                wk_d = cur_weekly + (ref_pref[cur_day + off] - ref_cur) * fresh_wk_tot
+                u1 = _query_prefix_knapsack(ap_cw0, ap_cv0, ap_vw0, ap_d)
+                u2 = wm_const_fast + _query_prefix_knapsack(ap_cwb, ap_cvb, ap_vwb, ap_d)
+                u3 = _query_prefix_knapsack(fd_cw0, fd_cv0, fd_vw0, fd_d)
+                u4 = wm_const_fast + _query_prefix_knapsack(fd_cwb, fd_cvb, fd_vwb, fd_d)
+                ub_d = u1 if u1 < u2 else u2
+                if u3 < ub_d:
+                    ub_d = u3
+                if u4 < ub_d:
+                    ub_d = u4
+                nlv = (base_exp_fixed + wk_d + ub_d) // exp_per_lv + 1
+                if nlv > max_lv:
+                    nlv = max_lv
+                if nlv < level_ub[off]:
+                    level_ub[off] = nlv
+                    changed = True
             if not changed:
                 break
+        patrol_by_cnt = _build_patrol_reward_by_cnt(cache, m, elig_patrol_mask, can_ever_konoha)
+        pc_tbl = cache.max_patrol_cnt_up_to_lv
+        pc_len = len(pc_tbl) - 1
+        lv0 = level_ub[0]
+        patrol_pts = (max(0, sim.daily_patrol_flags) * patrol_by_cnt[pc_tbl[pc_len if lv0 > pc_len else (1 if lv0 < 1 else lv0)]])
+        for off in range(1, rem_rollovers + 1):
+            lvo = level_ub[off]
+            patrol_pts += patrol_by_cnt[pc_tbl[pc_len if lvo > pc_len else (1 if lvo < 1 else lvo)]]
+        if sim.patrol_flags > 0:
+            lvm = max(level_ub)
+            patrol_pts += sim.patrol_flags * patrol_by_cnt[pc_tbl[pc_len if lvm > pc_len else (1 if lvm < 1 else lvm)]]
+        max_conquest = sim.conquest_points + patrol_pts
 
     merch_cap = (max_conquest // m.merchant_price) if m.merchant_price > 0 else m.num_tiles
     trial_cap = unlocked_trial_rem + num_unlockable * m.max_trial_buffs_per_team if m.track_trial_buffs else m.num_tiles
@@ -365,6 +454,8 @@ class DominanceTable:
 def canonicalize_leaf_order(model: SeasonModel, occupied_mask: int, candidate_indices: Iterable[int]) -> list[int]:
     """Keep canonical representatives among exact twin unoccupied tiles in deterministic order."""
     cache, n = _get_model_cache(model), model.num_tiles
+    if not cache.has_any_static_twin:
+        return sorted({int(c) for c in candidate_indices if 0 <= int(c) < n})
     occ, seen_twins, out = occupied_mask & cache.all_tiles_mask, set(), []
     for idx in sorted({int(c) for c in candidate_indices if 0 <= int(c) < n}):
         if ((occ >> idx) & 1) or model.portal_partner_idx[idx] >= 0:

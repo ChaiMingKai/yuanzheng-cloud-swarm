@@ -51,8 +51,8 @@ TYPE_NAMES_EN = {
     901: "Trial-of-experience ground",
 }
 
-DEFAULT_S25_START_GRID = 5733  # SERVER_DYNAMIC_DEFAULT_CANDIDATE
 S25_HUMAN_START_GRID = 5442  # VERIFIED_FROM_S25_HUMAN_SCREENSHOT
+DEFAULT_S25_START_GRID = S25_HUMAN_START_GRID
 S25_HUMAN_START_NEIGHBORS = frozenset({5342, 5441, 5443, 5541})
 DEFAULT_S25_TOWER_BUFFS = {
     5045: "迅疾",  # tower_id 133, Lv1 (SERVER_DYNAMIC_DEFAULT_CANDIDATE)
@@ -412,11 +412,17 @@ def load_archive_expedition_data(
     if start_tid is None and prof is not None and prof.start_grid is not None:
         start_tid = int(prof.start_grid)
     if start_tid is None:
-        start_tid = (
-            1039 if season_id == 23
-            else DEFAULT_S25_START_GRID if season_id == 25
-            else DEFAULT_S26_START_GRID
-        )
+        if season_id == 23:
+            start_tid = 1039
+        elif season_id == 25:
+            start_tid = S25_HUMAN_START_GRID
+        elif season_id == 26:
+            start_tid = DEFAULT_S26_START_GRID
+        else:
+            raise ValueError(
+                f"Season {season_id} has no configured start_grid; "
+                "pass start_grid_override or set opening_state.start_grid."
+            )
 
     levels = copy.deepcopy(s24.levels)
     levels["exp_per_level"] = season["exp_per_level"]
@@ -610,20 +616,9 @@ def detect_route_weekly_plan(lines: list[str] | tuple[str, ...]) -> WeeklyReward
 
 
 def detect_s25_route_start_grid(lines: list[str] | tuple[str, ...] | str) -> int:
-    """Auto-detect S25 start grid (`5442` human start vs `5733` legacy default) from the first MOVE target."""
-    if isinstance(lines, str):
-        lines = lines.splitlines()
-    for raw in lines:
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = line.split()
-        if parts[0] == "MOVE" and len(parts) >= 3:
-            target = int(parts[2])
-            if target in S25_HUMAN_START_NEIGHBORS:
-                return S25_HUMAN_START_GRID
-            return DEFAULT_S25_START_GRID
-    return DEFAULT_S25_START_GRID
+    """Return the verified S25 start grid (`5442`)."""
+    del lines
+    return S25_HUMAN_START_GRID
 
 
 def season_rule_policy(season_id: int) -> tuple[RulePolicy, str]:

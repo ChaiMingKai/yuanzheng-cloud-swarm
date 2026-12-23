@@ -267,7 +267,7 @@ def _quotes(eng, s, kind):
 
 @pytest.mark.parametrize("bagua,step,frontier", [(False, 10, 50), (True, 8, 40)])
 def test_frontier_detour_and_move_only_budget(live, bagua, step, frontier):
-    a, c, b = 5632, 5733, 5633
+    a, c, b = 5342, 5442, 5441
     s = live.initial_state(starting_food=frontier)
     s.team(0).action_times = 0
     if bagua:
@@ -581,26 +581,26 @@ def test_tower_fifo_and_no_magnitude_stacking(live):
 
 
 def test_weekly_and_split_purchases(live):
-    s = _at(live, 5632, food=100, buffs=[(WAR_MERIT, 2)])
+    s = _at(live, 5342, food=100, buffs=[(WAR_MERIT, 2)])
     assert "purchased_exp" not in s.to_dict()
     s = apply_buy_level(live, s, 0, 1800)
     weekly = Action(ActionKind.CLAIM_WEEKLY, amount=100)
     s = live.apply(s, weekly).state
     assert s.level == 20 and s.team(0).war_merit == 2
-    assert (s.team(1).tile_id, s.team(1).action_times) == (5632, 6)
-    s = live.apply(s, Action(ActionKind.MOVE, 1, 5634)).state
+    assert (s.team(1).tile_id, s.team(1).action_times) == (5342, 6)
+    s = live.apply(s, Action(ActionKind.MOVE, 1, 5541)).state
     assert s.current_team_id == 1
     s = apply_buy_level(live, s, 1, 4000)
-    assert s.level == 60 and (s.team(2).tile_id, s.team(2).action_times) == (5634, 6)
+    assert s.level == 60 and (s.team(2).tile_id, s.team(2).action_times) == (5541, 6)
     assert s.exp == 5900 and s.purchased_exp == 5800 and s.pure_exp == 100
     assert GameState.from_dict(json.loads(s.to_json())).to_dict() == s.to_dict()
     assert GameState.from_dict(live.initial_state().to_dict()).purchased_exp == 0
     s = apply_buy_level(live, live.initial_state(), 0, 1900)
     assert s.team(1).tile_id == s.team(0).tile_id
-    s = live.apply(s, Action(ActionKind.MOVE, 1, 5632)).state
+    s = live.apply(s, Action(ActionKind.MOVE, 1, 5342)).state
     s = apply_buy_level(live, s, 1, 3900)
     s = live.apply(s, weekly).state
-    assert s.level == 60 and s.team(2).tile_id == 5632
+    assert s.level == 60 and s.team(2).tile_id == 5342
 
 
 def test_team_selection_and_level_cap(live):

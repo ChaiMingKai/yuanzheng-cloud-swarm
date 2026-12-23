@@ -1,0 +1,294 @@
+name: Cloud Parallel Search
+
+on:
+  workflow_dispatch:
+    inputs:
+      season_id:
+        description: "Season ID (e.g. 25 or 26)"
+        required: true
+        default: "25"
+        type: string
+      purchase_exp:
+        description: "Day-1 warrant purchase EXP (0 for Lv1, 19000 for Lv190)"
+        required: true
+        default: "0"
+        type: string
+      start_grid:
+        description: "Optional start tile override (leave blank for season start: S25=5442, S26=4730)"
+        required: false
+        default: ""
+        type: string
+      starting_food:
+        description: "Optional Day-1 starting food override (leave blank for season default)"
+        required: false
+        default: ""
+        type: string
+      playable_days:
+        description: "Optional playable days override (leave blank for season default)"
+        required: false
+        default: ""
+        type: string
+      stage1_minutes:
+        description: "Stage 1 per-shard search minutes (recommended 15-60)"
+        required: true
+        default: "20"
+        type: string
+      stage2_minutes:
+        description: "Stage 2 aggregate crossover & LNS refinement minutes (recommended 15-30)"
+        required: true
+        default: "15"
+        type: string
+      num_shards:
+        description: "Parallel Stage 1 shards (default 16, max 20 for public GitHub Actions)"
+        required: true
+        default: "16"
+        type: string
+      stall_switch_seconds:
+        description: "Switch topology / macro destroy after N seconds without net gain"
+        required: true
+        default: "180"
+        type: string
+      stall_exit_seconds:
+        description: "Early-exit shard safely after N seconds without gain post-restart"
+        required: true
+        default: "480"
+        type: string
+      warm_start_route:
+        description: "Optional repo route path for warm start (leave blank for pure D0 zero-seed)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  NUMBA_CACHE_DIR: ${{ github.workspace }}/.numba_cache
+  SOLVER_CP_WORKERS: "2"
+  SOLVER_KERNEL_THREADS: "4"
+
+jobs:
+  preflight:
+    name: Stage 0 - Smoke Gate & Cache Warmup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      shards_json: ${{ steps.plan.outputs.shards_json }}
+      num_shards: ${{ steps.plan.outputs.num_shards }}
+      stage1_seconds: ${{ steps.plan.outputs.stage1_seconds }}
+      stage2_seconds: ${{ steps.plan.outputs.stage2_seconds }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Validate inputs and compute shard matrix
+        id: plan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          n = int("${{ inputs.num_shards }}")
+          if n < 1 or n > 20:
+              raise SystemExit(f"num_shards must be in 1..20, got {n}")
+          s1_s = max(10, int(round(float("${{ inputs.stage1_minutes }}") * 60.0)))
+          s2_s = max(10, int(round(float("${{ inputs.stage2_minutes }}") * 60.0)))
+          warm = "${{ inputs.warm_start_route }}".strip()
+          if warm and not os.path.isfile(warm):
+              raise SystemExit(f"warm_start_route not found in repo: {warm}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"shards_json={json.dumps(list(range(n)))}\n")
+              fh.write(f"num_shards={n}\n")
+              fh.write(f"stage1_seconds={s1_s}\n")
+              fh.write(f"stage2_seconds={s2_s}\n")
+          PY
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Restore/save Numba JIT cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NUMBA_CACHE_DIR }}
+          key: numba-${{ runner.os }}-py312-${{ hashFiles('solver/_fast_kernel.py', 'requirements.txt') }}
+          restore-keys: |
+            numba-${{ runner.os }}-py312-
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip -q
+          python -m pip install -q -r requirements.txt
+
+      - name: Run fast preflight smoke gate & Numba warmup
+        run: |
+          python -B -m pytest -q \
+            tests/test_repo_hygiene.py \
+            tests/test_architecture_isolation.py
+          python -B -m solver priors
+          python -B -c "from solver.model import SeasonModel, ScenarioSpec; from solver._fast_kernel import build_day_checkpoints, encode_route_lines, eval_skip_candidates_batch, get_kernel_tables, kernel_replay_stream, make_bfs_scratch, make_state_pack; m=SeasonModel.from_scenario(ScenarioSpec(26, 0)); lines=['DAY 1', 'END_DAY']; enc=encode_route_lines(m, lines); kt=get_kernel_tables(m); kernel_replay_stream(enc.ops, enc.tids, enc.args, -1, kt, make_state_pack(kt), make_bfs_scratch(kt)); ck,_,_=build_day_checkpoints(m, enc); eval_skip_candidates_batch(m, enc, ck, [(1, (0,))], parallel=False); eval_skip_candidates_batch(m, enc, ck, [(1, (0,))], parallel=True); print('NUMBA_CACHE_WARMED')"
+
+  explore:
+    name: Stage 1 - Explore Shard ${{ matrix.shard }}
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJson(needs.preflight.outputs.shards_json) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Restore Numba JIT cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.NUMBA_CACHE_DIR }}
+          key: numba-${{ runner.os }}-py312-${{ hashFiles('solver/_fast_kernel.py', 'requirements.txt') }}
+          restore-keys: |
+            numba-${{ runner.os }}-py312-
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install -q -r requirements.txt
+
+      - name: Run shard ${{ matrix.shard }}/${{ needs.preflight.outputs.num_shards }}
+        shell: bash
+        run: |
+          ARGS=(
+            solve
+            --season "${{ inputs.season_id }}"
+            --purchase-exp "${{ inputs.purchase_exp }}"
+            --budget cloud
+            --shard-index "${{ matrix.shard }}"
+            --shard-count "${{ needs.preflight.outputs.num_shards }}"
+            --priors auto
+            --seed "${{ matrix.shard }}"
+            --seconds "${{ needs.preflight.outputs.stage1_seconds }}"
+            --stall-switch-seconds "${{ inputs.stall_switch_seconds }}"
+            --stall-exit-seconds "${{ inputs.stall_exit_seconds }}"
+            --top-k 5
+            --out-dir "shard_out/shard_${{ matrix.shard }}"
+          )
+          if [ -n "${{ inputs.start_grid }}" ]; then
+            ARGS+=(--start-grid "${{ inputs.start_grid }}")
+          fi
+          if [ -n "${{ inputs.starting_food }}" ]; then
+            ARGS+=(--starting-food "${{ inputs.starting_food }}")
+          fi
+          if [ -n "${{ inputs.playable_days }}" ]; then
+            ARGS+=(--playable-days "${{ inputs.playable_days }}")
+          fi
+          if [ -n "${{ inputs.warm_start_route }}" ]; then
+            ARGS+=(--seed-mode warm_start --seed-route "${{ inputs.warm_start_route }}")
+          else
+            ARGS+=(--seed-mode zero_seed)
+          fi
+          python -B -m solver "${ARGS[@]}"
+
+      - name: Upload shard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard_out/shard_${{ matrix.shard }}
+          if-no-files-found: warn
+          retention-days: 7
+
+  aggregate:
+    name: Stage 2 - Aggregate, Crossover & Verify
+    needs: [preflight, explore]
+    if: always() && needs.preflight.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download all completed Stage 1 shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: collected_shards
+          merge-multiple: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Restore Numba JIT cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.NUMBA_CACHE_DIR }}
+          key: numba-${{ runner.os }}-py312-${{ hashFiles('solver/_fast_kernel.py', 'requirements.txt') }}
+          restore-keys: |
+            numba-${{ runner.os }}-py312-
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install -q -r requirements.txt
+
+      - name: Run cross-topology aggregate, LNS refinement & strict double verification
+        shell: bash
+        run: |
+          ARGS=(
+            aggregate
+            --inputs collected_shards
+            --season "${{ inputs.season_id }}"
+            --purchase-exp "${{ inputs.purchase_exp }}"
+            --budget cloud
+            --seconds "${{ needs.preflight.outputs.stage2_seconds }}"
+            --top-peaks 8
+            --out-dir final_champion
+            --summary-md final_champion/leaderboard.md
+          )
+          if [ -n "${{ inputs.start_grid }}" ]; then
+            ARGS+=(--start-grid "${{ inputs.start_grid }}")
+          fi
+          if [ -n "${{ inputs.starting_food }}" ]; then
+            ARGS+=(--starting-food "${{ inputs.starting_food }}")
+          fi
+          if [ -n "${{ inputs.playable_days }}" ]; then
+            ARGS+=(--playable-days "${{ inputs.playable_days }}")
+          fi
+          python -B -m solver "${ARGS[@]}"
+
+      - name: Publish leaderboard and 5-item loss audit to Step Summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f final_champion/leaderboard.md ]; then
+            cat final_champion/leaderboard.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Aggregate did not produce final_champion/leaderboard.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload verified champion bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: champion-s${{ inputs.season_id }}-buy${{ inputs.purchase_exp }}
+          path: final_champion
+          retention-days: 30

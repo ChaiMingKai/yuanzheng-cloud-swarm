@@ -22,9 +22,8 @@
     }
   },
   "opening_state": {
-    "start_grid": null,
-    "start_grid_status": "SERVER_DYNAMIC_DEFAULT_CANDIDATE",
-    "start_grid_default_candidate": 5733,
+    "start_grid": 5442,
+    "start_grid_status": "VERIFIED_FROM_S25_HUMAN_SCREENSHOT",
     "day1_sample_route": [],
     "starting_actions": 6,
     "daily_action_recovery": 6,

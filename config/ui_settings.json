@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "layers": {
+  "level": false,
+  "tile_id": false,
+  "coords": false,
+  "neighbors": false,
+  "teleport": false,
+  "boss": false,
+  "camp": false,
+  "tower": false,
+  "tower_range": false,
+  "medal": false,
+  "trial": false,
+  "merchant": false,
+  "accessory": false,
+  "legal": false,
+  "tablet": false,
+  "lilian": false,
+  "barrier": false,
+  "other": false,
+  "occupied": true
+ }
+}

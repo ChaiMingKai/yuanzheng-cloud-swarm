@@ -1,17 +1,21 @@
-"""Unified CLI entry point for Expedition route search, warm-start LNS, shard merge, and verification."""
+"""Unified CLI entry point for Expedition route search, cloud sharding, aggregation, and verification."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+from pathlib import Path
 import sys
 import time
-from pathlib import Path
 from typing import Any
 
 from rules_engine import WEEKLY_POLICIES, detect_route_weekly_plan, verify_universal_route
 from solver.budget import SearchBudget, resolve_cp_workers
 from solver.model import RouteCandidate, ScenarioSpec, SeasonModel
+from solver.priors.registry import default_registry
+from solver.search_core.aggregate import aggregate_shard_routes
+from solver.search_core.lns_engine import run_anytime_search
+from solver.search_core.telemetry import build_route_telemetry
 from solver.verify import double_verify_route_file, verify_solver_route
 
 
@@ -23,6 +27,24 @@ def _parse_shard(raw: str) -> tuple[int, int]:
     if total < 1 or idx < 0 or idx >= total:
         raise argparse.ArgumentTypeError(f"Shard {idx} out of 0..{total - 1}")
     return idx, total
+
+
+def _resolve_shard(ns: argparse.Namespace) -> tuple[int, int]:
+    s_idx, s_cnt = ns.shard
+    if ns.shard_count is not None:
+        s_cnt = int(ns.shard_count)
+    if ns.shard_index is not None:
+        s_idx = int(ns.shard_index)
+    if s_cnt < 1 or s_idx < 0 or s_idx >= s_cnt:
+        raise ValueError(f"Invalid shard configuration: shard_index={s_idx}, shard_count={s_cnt}")
+    return s_idx, s_cnt
+
+
+def _parse_priors_arg(raw: str | None) -> list[str] | None:
+    if not raw or raw.strip().lower() == "auto":
+        return None
+    names = [p.strip() for p in raw.split(",") if p.strip() and p.strip().lower() != "auto"]
+    return names or None
 
 
 def _add_scenario_args(
@@ -146,9 +168,11 @@ def _load_seed_pool(
 
 
 def _cmd_solve(ns: argparse.Namespace) -> int:
-    from solver.lns import run_anytime_search
+    t0 = time.perf_counter()
+    scen = _scenario_from_ns(ns)
+    s_idx, s_cnt = _resolve_shard(ns)
+    prior_names = _parse_priors_arg(ns.priors)
 
-    t0, scen, (s_idx, s_cnt) = time.perf_counter(), _scenario_from_ns(ns), ns.shard
     budget = SearchBudget.preset(ns.budget, cp_workers=resolve_cp_workers())
     if ns.scale is not None:
         budget = budget.scaled(ns.scale)
@@ -158,7 +182,46 @@ def _cmd_solve(ns: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     model = SeasonModel.from_scenario(scen)
-    init_pool = _load_seed_pool(model, ns.seed_route, ns.resume_checkpoint)
+    seed_mode = ns.seed_mode
+    if seed_mode is None:
+        seed_mode = "warm_start" if (ns.seed_route or ns.resume_checkpoint is not None) else "zero_seed"
+    if seed_mode == "zero_seed":
+        init_pool: list[RouteCandidate] = []
+    else:
+        init_pool = _load_seed_pool(model, ns.seed_route, ns.resume_checkpoint)
+        if not init_pool and (ns.seed_route or ns.resume_checkpoint is not None):
+            raise ValueError("seed-mode=warm_start requested, but zero valid seed routes loaded")
+
+    live_txt = out_dir / f"live_best_s{s_idx}.txt"
+    live_json = out_dir / "live_best.json"
+
+    def _on_new_best(cand: RouteCandidate) -> None:
+        try:
+            body = "\n".join(cand.lines) + "\n"
+            tmp_txt = out_dir / f".live_best_s{s_idx}.tmp"
+            tmp_txt.write_text(body, encoding="utf-8")
+            tmp_txt.replace(live_txt)
+            tmp_json = out_dir / ".live_best.json.tmp"
+            tmp_json.write_text(
+                json.dumps(
+                    {
+                        "file": live_txt.name,
+                        "pure_exp": cand.pure_exp,
+                        "food_left": cand.food_left,
+                        "total_otm": cand.total_otm,
+                        "tag": cand.tag,
+                        "shard": f"{s_idx}/{s_cnt}",
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            tmp_json.replace(live_json)
+        except OSError:
+            pass
+
+    run_trace: dict[str, Any] = {}
     cands = run_anytime_search(
         model,
         budget,
@@ -166,6 +229,11 @@ def _cmd_solve(ns: argparse.Namespace) -> int:
         shard_index=s_idx,
         shard_count=s_cnt,
         seed=ns.seed,
+        prior_names=prior_names,
+        stall_switch_seconds=ns.stall_switch_seconds,
+        stall_exit_seconds=ns.stall_exit_seconds,
+        telemetry_out=run_trace,
+        on_new_best=_on_new_best,
     )
     if not cands:
         raise RuntimeError("run_anytime_search returned zero valid routes")
@@ -177,40 +245,89 @@ def _cmd_solve(ns: argparse.Namespace) -> int:
     rpath.write_text(rtext + "\n", encoding="utf-8")
     rep = double_verify_route_file(rpath, scen, verbose=False)
 
-    # Export up to 3 distinct verified elite candidates into `<out_dir>/candidates/` for cloud harvest
+    from solver.fast_sim import replay_route_lines
+
     elite_dir = out_dir / "candidates"
     saved_elites: list[str] = []
     seen_txt = {rtext}
+    top_k = max(1, int(ns.top_k))
     for e_idx, ec in enumerate(sorted(cands, key=lambda c: c.rank_key, reverse=True)):
-        if len(saved_elites) >= 3:
+        if len(saved_elites) >= top_k:
             break
         etext = "\n".join(ec.lines)
         if etext in seen_txt:
             continue
+        try:
+            esim = replay_route_lines(model, ec.lines)
+            if not esim.season_over or esim.purchased_exp != model.purchase_exp:
+                continue
+        except ValueError:
+            continue
         elite_dir.mkdir(parents=True, exist_ok=True)
         epath = elite_dir / f"S{scen.season_id}_buy{scen.purchase_exp}_{ec.pure_exp}_s{s_idx}_e{e_idx}.txt"
         epath.write_text(etext + "\n", encoding="utf-8")
-        try:
-            double_verify_route_file(epath, scen, verbose=False)
-            seen_txt.add(etext)
-            saved_elites.append(str(epath.relative_to(out_dir).as_posix()))
-        except ValueError:
-            epath.unlink(missing_ok=True)
+        seen_txt.add(etext)
+        saved_elites.append(str(epath.relative_to(out_dir).as_posix()))
 
+    elapsed_s = round(time.perf_counter() - t0, 2)
     extra = {
         "shard": f"{s_idx}/{s_cnt}",
         "seed": ns.seed,
+        "seed_mode": seed_mode,
         "seed_pool_size": len(init_pool),
+        "priors_requested": prior_names or "auto",
         "saved_elites": saved_elites,
-        "elapsed_seconds": round(time.perf_counter() - t0, 2),
+        "elapsed_seconds": elapsed_s,
+        "stall_switches": run_trace.get("stall_switches", 0),
+        "stop_reason": run_trace.get("stop_reason", "completed"),
     }
     _write_champion(out_dir, rname, rtext, rep, extra)
+    for tmp_f in (live_txt, live_json):
+        try:
+            if tmp_f.exists():
+                tmp_f.unlink()
+        except OSError:
+            pass
+
+    telemetry_doc = build_route_telemetry(
+        model,
+        best,
+        admissible_ub=run_trace.get("admissible_ub"),
+        budget=budget,
+        milestones=run_trace.get("milestones", []),
+        extra={
+            "file": rname,
+            "action_sha256": hashlib.sha256(rtext.encode("utf-8")).hexdigest(),
+            "shard": f"{s_idx}/{s_cnt}",
+            "seed": ns.seed,
+            "seed_mode": seed_mode,
+            "used_priors": run_trace.get("used_priors", []),
+            "stall_switches": run_trace.get("stall_switches", 0),
+            "stop_reason": run_trace.get("stop_reason", "completed"),
+            "elapsed_seconds": elapsed_s,
+            "verified": True,
+        },
+    )
+    (out_dir / "telemetry.json").write_text(
+        json.dumps(telemetry_doc, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    if ns.telemetry_json is not None:
+        ns.telemetry_json.parent.mkdir(parents=True, exist_ok=True)
+        ns.telemetry_json.write_text(
+            json.dumps(telemetry_doc, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
     (out_dir / "summary.json").write_text(
         json.dumps(
             {
                 "file": rname,
                 **extra,
                 **rep,
+                "admissible_ub": telemetry_doc["admissible_ub"],
+                "gap_to_ub": telemetry_doc["gap_to_ub"],
+                "avg_exp_per_food": telemetry_doc["avg_exp_per_food"],
                 "candidate_count": len(cands),
                 "candidates": [
                     {
@@ -230,10 +347,65 @@ def _cmd_solve(ns: argparse.Namespace) -> int:
         encoding="utf-8",
     )
     print(
-        f"SOLVED S{scen.season_id} shard={s_idx}/{s_cnt} "
-        f"PureEXP={rep['pure_exp']} Food={rep['food_left']} OTM={rep['total_otm_food']} "
-        f"WM={rep['war_merit_bonus']} Bagua=D{rep['bagua_day']} -> {rpath}"
+        f"SOLVED S{scen.season_id} shard={s_idx}/{s_cnt} mode={seed_mode} "
+        f"PureEXP={rep['pure_exp']} (UB={telemetry_doc['admissible_ub']}, Gap={telemetry_doc['gap_to_ub']}) "
+        f"Food={rep['food_left']} OTM={rep['total_otm_food']} WM={rep['war_merit_bonus']} "
+        f"Bagua=D{rep['bagua_day']} Stop={extra['stop_reason']} -> {rpath}"
     )
+    return 0
+
+
+def _cmd_aggregate(ns: argparse.Namespace) -> int:
+    scen = _scenario_from_ns(ns)
+    budget = SearchBudget.preset(ns.budget, cp_workers=resolve_cp_workers())
+    if ns.scale is not None:
+        budget = budget.scaled(ns.scale)
+    out_dir = ns.out_dir or (Path("solver_outputs") / f"s{scen.season_id}_buy{scen.purchase_exp}_aggregate")
+    res = aggregate_shard_routes(
+        scen,
+        [Path(x) for x in ns.inputs],
+        out_dir,
+        budget,
+        seconds=ns.seconds,
+        seed=ns.seed,
+        top_peaks=ns.top_peaks,
+        min_jaccard=ns.min_jaccard,
+        summary_md_path=ns.summary_md,
+        telemetry_json_path=ns.telemetry_json,
+    )
+    print(
+        f"AGGREGATED S{scen.season_id} ({res['harvested_unique_routes']} unique routes) -> "
+        f"PureEXP={res['pure_exp']} (UB={res['admissible_ub']}, Gap={res['gap_to_ub']}, "
+        f"+{res['gain_over_harvest']} vs raw harvest) Food={res['food_left']} "
+        f"OTM={res['total_otm']} Bagua=D{res['bagua_day']} -> {out_dir / res['file']}"
+    )
+    return 0
+
+
+def _cmd_priors(ns: argparse.Namespace) -> int:
+    reg = default_registry()
+    rows = [
+        {
+            "name": p.spec.name,
+            "scope": p.spec.scope,
+            "is_control": p.spec.is_control,
+            "description": p.spec.description,
+            "genes": [g.to_dict() for g in p.spec.default_genes],
+        }
+        for p in reg.list_priors()
+    ]
+    if ns.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    else:
+        for row in rows:
+            ctrl = " [CONTROL]" if row["is_control"] else ""
+            print(f"- {row['name']} ({row['scope']}){ctrl}: {row['description']}")
+            for g in row["genes"]:
+                print(
+                    f"    gene={g['name']} bagua_first={g['bagua_first']} bg_agg={g['bagua_aggression']} "
+                    f"otm_pen={g['otm_cleanliness']} wm_thr={g['preserve_high_wm_threshold']} "
+                    f"camp_w={g['camp_priority_weight']} spread={g['team_spread_mode']}"
+                )
     return 0
 
 
@@ -310,26 +482,74 @@ def _cmd_verify(ns: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m solver",
-        description="Expedition Unified Solver CLI (Cold-Start & Warm-Start LNS + Crossover)",
+        description="Expedition Unified Solver CLI (3-Layer Zero-Seed Search, Cloud Sharding & Aggregation)",
     )
     sub = parser.add_subparsers(dest="command")
-    p_solve = sub.add_parser("solve", help="Run cold-start or warm-start anytime LNS route optimization")
+
+    p_solve = sub.add_parser("solve", help="Run zero-seed or warm-start anytime search on one shard")
     _add_scenario_args(p_solve)
     p_solve.add_argument("--budget", choices=("smoke", "ci", "standard", "cloud"), default="standard")
     p_solve.add_argument("--scale", type=float, default=None)
     p_solve.add_argument("--seconds", type=float, default=None)
-    p_solve.add_argument("--shard", type=_parse_shard, default=(0, 1))
+    p_solve.add_argument("--shard", type=_parse_shard, default=(0, 1), help="Shard spec i/N (legacy form)")
+    p_solve.add_argument("--shard-index", type=int, default=None, help="0-based shard index")
+    p_solve.add_argument("--shard-count", type=int, default=None, help="Total number of parallel shards")
+    p_solve.add_argument(
+        "--priors",
+        type=str,
+        default="auto",
+        help="Comma-separated Layer 3 prior plugin names, or 'auto' for shard-orthogonal dispatch",
+    )
+    p_solve.add_argument(
+        "--seed-mode",
+        choices=("zero_seed", "warm_start"),
+        default=None,
+        help="Force pure zero_seed (ignores --seed-route) or warm_start",
+    )
     p_solve.add_argument("--seed", type=int, default=0)
+    p_solve.add_argument(
+        "--stall-switch-seconds",
+        type=float,
+        default=None,
+        help="Switch to unexplored prior / macro destroy restart after N seconds without improvement",
+    )
+    p_solve.add_argument(
+        "--stall-exit-seconds",
+        type=float,
+        default=None,
+        help="Safely save outputs and exit early after N seconds without improvement post-restart",
+    )
+    p_solve.add_argument("--telemetry-json", type=Path, default=None, help="Additional path to emit structured telemetry JSON")
+    p_solve.add_argument("--top-k", type=int, default=5, help="Max diverse verified elite candidates exported per shard")
     p_solve.add_argument(
         "--seed-route",
         action="append",
         default=[],
-        help="Warm-start .txt route, champion.json, directory, or comma-separated list of elite routes (repeatable)",
+        help="Warm-start .txt route, champion.json, directory, or comma-separated list (repeatable)",
     )
     p_solve.add_argument("--resume-checkpoint", type=Path, default=None)
     p_solve.add_argument("--out-dir", type=Path, default=None)
 
-    p_merge = sub.add_parser("merge", help="Double-verify and merge cloud shard .txt routes")
+    p_agg = sub.add_parser(
+        "aggregate",
+        help="Harvest multi-shard routes, select distinct topological peaks, run crossover + LNS, and double-verify",
+    )
+    p_agg.add_argument("--inputs", nargs="+", required=True, help="Shard directories, .txt files, or champion/telemetry JSONs")
+    _add_scenario_args(p_agg)
+    p_agg.add_argument("--budget", choices=("smoke", "ci", "standard", "cloud"), default="standard")
+    p_agg.add_argument("--scale", type=float, default=None)
+    p_agg.add_argument("--seconds", type=float, default=60.0)
+    p_agg.add_argument("--seed", type=int, default=0)
+    p_agg.add_argument("--top-peaks", type=int, default=8)
+    p_agg.add_argument("--min-jaccard", type=float, default=0.02)
+    p_agg.add_argument("--out-dir", type=Path, default=None)
+    p_agg.add_argument("--summary-md", type=Path, default=None)
+    p_agg.add_argument("--telemetry-json", type=Path, default=None)
+
+    p_priors = sub.add_parser("priors", help="List dynamically discovered Layer 3 prior plugins and their genes")
+    p_priors.add_argument("--json", action="store_true")
+
+    p_merge = sub.add_parser("merge", help="Double-verify and merge cloud shard .txt routes (no refinement)")
     p_merge.add_argument("--inputs", nargs="+", required=True)
     _add_scenario_args(p_merge)
     p_merge.add_argument("--out-dir", type=Path, default=None)
@@ -340,7 +560,13 @@ def main(argv: list[str] | None = None) -> int:
     p_verify.add_argument("--verify-trial-loadout", action="store_true")
 
     ns = parser.parse_args(argv)
-    handlers = {"solve": _cmd_solve, "merge": _cmd_merge, "verify": _cmd_verify}
+    handlers = {
+        "solve": _cmd_solve,
+        "aggregate": _cmd_aggregate,
+        "priors": _cmd_priors,
+        "merge": _cmd_merge,
+        "verify": _cmd_verify,
+    }
     if ns.command in handlers:
         return handlers[ns.command](ns)
     parser.print_help()

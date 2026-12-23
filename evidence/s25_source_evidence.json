@@ -1,0 +1,39 @@
+{
+  "source": {
+    "repo": "ChaiMingKai/YUANZHENG-SOLVER",
+    "branch": "main",
+    "head": "76b59aebbb5240ad70b6d31d8bed36813738091f",
+    "archive_path": "canonical/season_archive/season25.json",
+    "git_blob_sha": "545f982377fe76ba5cbb6c4c7761e692ffa2eabf",
+    "static_buff_catalog_path": "canonical/buffs.json",
+    "buff_blob_sha": "eaa0785c569336638eb5ae8306acd60cd30e88d9",
+    "static_economy_path": "canonical/economy.json",
+    "economy_blob_sha": "9987ae68c7e83b48977300b28d0a488fe7feffe8"
+  },
+  "external_reference": {
+    "official_app_s25": "https://apps.apple.com/cn/app/id1369855098?eventid=6810553950",
+    "current_version_release": "https://m.3839.com/gamehistorylog/97948.htm",
+    "s23_level_gain_guide": "https://news.17173.com/content/03252026/170203667.shtml",
+    "s24_tower_change_guide": "https://news.18183.com/yxxw/202606/8965331.html"
+  },
+  "source_lfs": {
+    "repo": "ChaiMingKai/naruto-hyrzol-dump",
+    "ref": "resource-update-3.84.114-20260910",
+    "path": "raw/Release/android/assetbundles/common/common_config_bytes",
+    "lfs_oid_sha256": "01bae078f0de5b698b2990211a0203e05a7d6f03d94aae23fd27554c91baf834",
+    "raw_bytes": 6755056,
+    "retrieval": "GITHUB_CONNECTOR_RETURNED_LFS_POINTER_ONLY_NO_TOWERGRIDIDS"
+  },
+  "evidence_classes": {
+    "row_values": "VERIFIED_ORIGINAL_GIT_BLOB",
+    "rewards": "STATIC_POOL_ID_JOIN",
+    "buff_descriptions": "S24_ERA_CLIENT_BUFF_CONFIG_SAME_ID",
+    "camp_stages": "USER_SUPPLIED_NOTICE",
+    "tower_target_gridIds": "UNKNOWN",
+    "tower_strategic_gain": "UNKNOWN_SERVER_DYNAMIC",
+    "tower_gain_steps": "UNKNOWN_SERVER_DYNAMIC",
+    "per_tile_final_exp": "UNKNOWN_SERVER_DYNAMIC"
+  },
+  "read_only": true,
+  "no_github_edits": true
+}

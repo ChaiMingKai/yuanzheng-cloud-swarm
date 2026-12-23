@@ -1,0 +1,13 @@
+{
+ "_README": [
+  "User-editable runtime defaults for the solver.",
+  "This file holds RUN settings only -- never game rules.",
+  "All canonical game rules, tile values, costs, and weekly pools live in canonical/ and season_data/."
+ ],
+ "checkpoint_interval_seconds": 300,
+ "progress_refresh_seconds": 2.0,
+ "ram_warning_gb": 8.0,
+ "ram_stop_gb": 0,
+ "output_directory": "solver_outputs",
+ "default_weekly_policy": "GUARANTEED"
+}

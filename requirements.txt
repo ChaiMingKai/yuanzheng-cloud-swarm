@@ -3,9 +3,10 @@ pillow>=10.0
 numpy>=1.24
 protobuf>=4.21
 
-# Solver optimization backends (HiGHS + CP-SAT)
+# Solver optimization backends (HiGHS + CP-SAT + Numba JIT)
 scipy>=1.9
 ortools>=9.8; python_version < "3.14"
+numba>=0.59
 networkx>=3.0
 
 # Testing
