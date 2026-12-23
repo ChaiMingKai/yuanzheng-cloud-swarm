@@ -64,8 +64,14 @@ def test_cli_priors_and_zero_seed_solve_with_telemetry_and_stall_exit(tmp_path):
         "source_prior",
         "source_operator",
         "stop_reason",
+        "full_routes_evaluated",
+        "kernel_batch_evals",
+        "portfolio_unique_count",
     ):
         assert key in telem, f"Missing telemetry key: {key}"
+    assert telem["full_routes_evaluated"] >= 1
+    assert telem["kernel_batch_evals"] >= 0
+    assert telem["portfolio_unique_count"] >= 1
     assert telem["admissible_ub"] >= telem["pure_exp"] > 50000
     assert telem["gap_to_ub"] == telem["admissible_ub"] - telem["pure_exp"]
     assert telem["avg_exp_per_food"] > 0.0
@@ -125,11 +131,15 @@ def test_multi_shard_solve_and_aggregate_pipeline_e2e(tmp_path):
     assert telem["harvested_unique_routes"] >= 2
     assert telem["pure_exp"] >= 55000
     assert telem["gain_over_harvest"] >= 0
+    assert telem["full_routes_evaluated"] >= 2
+    assert telem["kernel_batch_evals"] >= 0
+    assert telem["portfolio_unique_count"] >= 2
     assert telem["peaks"]
 
     md_text = summary_md.read_text(encoding="utf-8")
     assert "5-Item Loss Audit" in md_text
     assert "PureEXP" in md_text and "Admissible UB" in md_text and "EXP/Food" in md_text
+    assert "full_routes_evaluated=" in md_text and "kernel_batch_evals=" in md_text
 
     champ_path = agg_out / telem["file"]
     rep = verify_universal_route(

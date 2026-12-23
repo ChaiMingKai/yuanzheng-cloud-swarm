@@ -2,6 +2,13 @@
 
 Multi-season deterministic rules engine, interactive Tk simulator, and strictly isolated 3-layer map-agnostic route optimizer for **忍界远征** (Seasons 23 through 26+).
 
+## 项目目标（求解器打底 → AI 分析突破）
+
+本项目采用“**通用求解器打底 + AI 诊断分析突破**”的两阶段工作流：
+
+1. **求解器打底**：在纯零参考（D0）、不硬编码赛季坐标/天数的前提下，通过三层隔离优化器与云端并行搜索，稳定产出接近极限的高分底座路线、多样化拓扑山头以及 5 项损耗体检数据（OTM、营地、战勋、兵粮、商人/低效格）。
+2. **AI 分析突破**：基于求解器产出的底座路线与体检数据，由 AI 深入诊断结构性失分瓶颈，设计跨山谷重构或新的通用策略插件/宏算子，并在严格规则引擎双验下持续突破高分上限。
+
 ## 求解约定
 
 <a id="day-zero"></a>

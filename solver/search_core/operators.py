@@ -31,7 +31,7 @@ from solver._fast_kernel import (
     words_to_mask_int,
 )
 from solver.budget import SearchBudget
-from solver.fast_sim import FastSim, replay_route_lines
+from solver.fast_sim import FastSim, FastTeam, replay_route_lines
 from solver.model import (
     BUFF_KIND_SUPPLY,
     BUFF_KIND_SWIFT,
@@ -39,11 +39,14 @@ from solver.model import (
     RouteCandidate,
     SeasonModel,
     TILE_BARRIER,
+    TILE_BATTLE,
+    TILE_BOSS,
     TILE_CAMP,
     TILE_MERCHANT,
     TILE_PORTAL,
     TILE_TRAINING,
     TILE_TRIAL,
+    TILE_WATCHTOWER,
 )
 from solver.search_core.surgical import (
     _realized_marginal_eff,
@@ -147,12 +150,12 @@ def _spine_last_pocket_order(
         if not unvis:
             stack.pop()
             continue
-        non_merch = [nb for nb in unvis if m.tile_type[nb] != TILE_MERCHANT]
-        pool = non_merch if non_merch else unvis
+        # Strict Warnsdorff rule (min remaining degree first) with Merchant/Camp tiebreak
         nxt = min(
-            pool,
+            unvis,
             key=lambda v: (
                 rem_deg[v],
+                0 if m.tile_type[v] in (TILE_MERCHANT, TILE_CAMP) else 1,
                 -m.resolve_base_exp[v],
                 rng.random() if rng is not None else v,
             ),
@@ -185,9 +188,8 @@ def _spine_last_pocket_order(
     sub_size: dict[int, int] = {}
     for u in reversed(post_ord):
         chs = children[u]
-        tip_b = 3 if m.tile_type[u] == TILE_MERCHANT else 0
         if not chs:
-            height[u] = 1 + tip_b
+            height[u] = 1
             sub_size[u] = 1
         else:
             height[u] = 1 + max(height[ch] for ch in chs)
@@ -202,7 +204,15 @@ def _spine_last_pocket_order(
         if len(chs) == 1:
             st_emit.append(chs[0])
         elif len(chs) > 1:
-            ordered_chs = sorted(chs, key=lambda c: (height[c], sub_size[c], c))
+            ordered_chs = sorted(
+                chs,
+                key=lambda c: (
+                    height[c],
+                    0 if m.tile_type[c] in (TILE_MERCHANT, TILE_CAMP) else 1,
+                    sub_size[c],
+                    c,
+                ),
+            )
             for ch in reversed(ordered_chs):
                 st_emit.append(ch)
     return out_seq
@@ -287,7 +297,7 @@ def _execute_partitioned_tail(
         return sim.to_candidate(tag=tag) if sim.purchased_exp == m.purchase_exp else None
 
     # Multi-source graph Voronoi across owned terrain + portals with optional boundary jitter
-    crew_sets: dict[int, set[int]] = {t.team_id: set() for t in unlocked}
+    crew_sets: dict[int, set[int]] = {t.team_id: set() for t in sim.teams}
     pq: list[tuple[float, int, int]] = []
     assigned: set[int] = set()
     pdist = m.portal_dist
@@ -999,6 +1009,1018 @@ def cross_topology_crossover(
     return best_x
 
 
+# ---------------------------------------------------------------------------
+# Operator 4: Post-Bagua / Mid-Season Unbiased Macro Solid-Hull Resweep
+# ---------------------------------------------------------------------------
+
+
+def _unbiased_marginal_food_shadow(sim: FastSim) -> float:
+    """Pure-model fractional food-knapsack shadow price over remaining actionable tiles."""
+    m = sim.model
+    has_bg = sim.has_bagua
+    mv_f = m.bagua_move_unoccupied_food if has_bg else m.move_unoccupied_food
+    ch_arr = m.post_bagua_challenge_food if has_bg else m.base_challenge_food
+    done = sim.occupied_mask | sim.traded_mask | sim.trained_mask
+    rem_days = max(0, m.season_days - sim.day)
+    top_lv = max(1, len(m.daily_food_by_level) - 1)
+    proj_lv = min(top_lv, max(sim.level, m.level_for_exp(sim.exp + rem_days * 450)))
+    rem_camp = sum(
+        m.camp_food_by_day[min(m.season_days, sim.day)]
+        for c in m.camp_indices
+        if _tile_is_actionable(sim, c)
+    )
+    budget_f = float(sim.food + rem_days * m.daily_food_for_level(proj_lv) + rem_camp)
+    items: list[tuple[float, float]] = []
+    for u in range(m.num_tiles):
+        if (done >> u) & 1:
+            continue
+        tt = m.tile_type[u]
+        if tt in (TILE_BARRIER, TILE_PORTAL, TILE_CAMP, TILE_TRAINING):
+            continue
+        c_u = float(mv_f + (0 if tt == TILE_MERCHANT else ch_arr[u]))
+        e_u = float(m.resolve_base_exp[u])
+        if e_u > 0.0 and c_u > 0.0:
+            items.append((e_u / c_u, c_u))
+    if not items:
+        return 0.30
+    items.sort(key=lambda x: x[0], reverse=True)
+    rem = budget_f
+    for r_i, c_i in items:
+        if rem <= c_i:
+            return max(0.05, min(0.85, r_i))
+        rem -= c_i
+    return max(0.05, min(0.85, items[-1][0]))
+
+
+def _unbiased_supply_saved(m: SeasonModel, u: int, *, has_bagua: bool) -> int:
+    tt = m.tile_type[u]
+    if tt in (TILE_BARRIER, TILE_PORTAL, TILE_MERCHANT, TILE_TRAINING, TILE_CAMP):
+        return 0
+    return max(
+        0,
+        m.challenge_food(u, has_bagua=has_bagua, has_supply=False)
+        - m.challenge_food(u, has_bagua=has_bagua, has_supply=True),
+    )
+
+
+def _build_unbiased_solid_hull(
+    sim: FastSim,
+    f_shadow: float,
+    *,
+    budget_slack: float = 0.97,
+    peel_ratio: float = 0.92,
+    rng: random.Random | None = None,
+) -> tuple[set[int], set[int]]:
+    """Build a pure-model Lv1/Lv2-peeled exact-budget connected solid hull from `sim`."""
+    m = sim.model
+    n = m.num_tiles
+    adj = m.adj_indices
+    ttypes = m.tile_type
+    partners = m.portal_partner_idx
+    occ = sim.occupied_mask
+    done = occ | sim.traded_mask | sim.trained_mask
+    has_bg = sim.has_bagua
+    mv_f = m.bagua_move_unoccupied_food if has_bg else m.move_unoccupied_food
+    ch_arr = m.post_bagua_challenge_food if has_bg else m.base_challenge_food
+
+    rem_days = max(0, m.season_days - sim.day)
+    top_lv = max(1, len(m.daily_food_by_level) - 1)
+    proj_lv = min(top_lv, max(sim.level, m.level_for_exp(sim.exp + rem_days * 480)))
+    rem_camp = sum(
+        m.camp_food_by_day[min(m.season_days, sim.day + 4)]
+        for c in m.camp_indices
+        if _tile_is_actionable(sim, c)
+    )
+    open_sup_ch = sum(
+        m.watchtower_by_idx[w].charges
+        for w in m.watchtower_indices
+        if m.watchtower_by_idx[w].buff_kind == BUFF_KIND_SUPPLY and _tile_is_actionable(sim, w)
+    )
+    max_ord_sup = max(
+        (_unbiased_supply_saved(m, u, has_bagua=has_bg) for u in range(n) if ttypes[u] == TILE_BATTLE),
+        default=50,
+    )
+    rem_food = float(
+        sim.food + rem_days * m.daily_food_for_level(proj_lv) + rem_camp + open_sup_ch * max_ord_sup
+    ) * budget_slack
+
+    dist_o = [-1] * n
+    qo: deque[int] = deque()
+    for u in range(n):
+        if (occ >> u) & 1:
+            dist_o[u] = 0
+            qo.append(u)
+    while qo:
+        u = qo.popleft()
+        if ttypes[u] == TILE_PORTAL and (po := partners[u]) >= 0 and dist_o[po] < 0:
+            dist_o[po] = dist_o[u] + 1
+            qo.append(po)
+        for v in adj[u]:
+            if ttypes[v] != TILE_BARRIER and dist_o[v] < 0:
+                dist_o[v] = dist_o[u] + 1
+                qo.append(v)
+
+    all_reach = {
+        u
+        for u in range(n)
+        if dist_o[u] > 0 and not ((done >> u) & 1) and ttypes[u] != TILE_BARRIER
+    }
+    if not all_reach:
+        return set(), set()
+
+    portal_eps = {ep for pair in m.portal_pairs for ep in pair}
+    lv1_cut = f_shadow * 0.88
+    sub_cut = f_shadow * peel_ratio
+    pruned = set(all_reach)
+
+    def _raw_eff(u: int) -> float:
+        if ttypes[u] != TILE_BATTLE:
+            return 10.0
+        return float(m.resolve_base_exp[u]) / float(max(1, mv_f + ch_arr[u]))
+
+    low_set = {
+        u
+        for u in pruned
+        if ttypes[u] == TILE_BATTLE and not m.bagua_bit[u] and u not in portal_eps and _raw_eff(u) < lv1_cut
+    }
+    if low_set:
+        alive_p = occ
+        for u in pruned:
+            alive_p |= 1 << u
+        q_pl: deque[int] = deque(sorted(low_set, key=lambda x: sum(1 for nb in adj[x] if (alive_p >> nb) & 1)))
+        in_qp: set[int] = set(low_set)
+        while q_pl:
+            u = q_pl.popleft()
+            in_qp.discard(u)
+            if u not in pruned:
+                continue
+            tm = alive_p & ~(1 << u)
+            nbs = [nb for nb in adj[u] if (tm >> nb) & 1]
+            ok_rm = len(nbs) <= 1
+            if not ok_rm:
+                nb_s = set(nbs)
+                vl = {nbs[0]}
+                sl = [nbs[0]]
+                while sl:
+                    x = sl.pop()
+                    for y in adj[x]:
+                        if y in nb_s and y not in vl:
+                            vl.add(y)
+                            sl.append(y)
+                if len(vl) == len(nbs):
+                    ok_rm = True
+                else:
+                    need = set(nbs[1:])
+                    vb = {nbs[0]}
+                    qb = deque([nbs[0]])
+                    steps = 0
+                    while qb and need and steps < 220:
+                        steps += 1
+                        cu = qb.popleft()
+                        for nb2 in adj[cu]:
+                            if ((tm >> nb2) & 1) and nb2 not in vb:
+                                vb.add(nb2)
+                                need.discard(nb2)
+                                qb.append(nb2)
+                        if ttypes[cu] == TILE_PORTAL and (po := partners[cu]) >= 0:
+                            if ((tm >> po) & 1) and po not in vb:
+                                vb.add(po)
+                                need.discard(po)
+                                qb.append(po)
+                    ok_rm = not need
+            if ok_rm:
+                pruned.remove(u)
+                alive_p = tm
+                for nb in adj[u]:
+                    if nb in low_set and nb in pruned and nb not in in_qp:
+                        in_qp.add(nb)
+                        q_pl.append(nb)
+
+    keep = set(pruned)
+    alive = occ
+    for u in keep:
+        alive |= 1 << u
+    cost = [0.0] * n
+    eff = [10.0] * n
+    protected: set[int] = set()
+    for u in keep:
+        tt = ttypes[u]
+        if tt == TILE_PORTAL:
+            cost[u] = float(mv_f)
+            protected.add(u)
+        elif tt in (TILE_CAMP, TILE_BOSS, TILE_TRAINING) or (m.bagua_bit[u] and not (sim.bagua_mask & m.bagua_bit[u])):
+            cost[u] = float(mv_f + (0 if tt == TILE_TRAINING else ch_arr[u]))
+            protected.add(u)
+        elif tt == TILE_WATCHTOWER:
+            cost[u] = float(mv_f + ch_arr[u])
+            if m.watchtower_by_idx[u].buff_kind in (BUFF_KIND_WAR_MERIT, BUFF_KIND_SUPPLY):
+                protected.add(u)
+            else:
+                eff[u] = float(m.resolve_base_exp[u]) / float(max(1, mv_f + ch_arr[u]))
+        elif tt == TILE_MERCHANT:
+            cost[u] = float(mv_f)
+            eff[u] = float(m.resolve_base_exp[u]) / float(max(1, mv_f))
+            protected.add(u)
+        else:
+            cost[u] = float(mv_f + ch_arr[u])
+            eff[u] = float(m.resolve_base_exp[u]) / float(max(1, mv_f + ch_arr[u]))
+
+    good_or_occ = {
+        u for u in range(n) if ((occ >> u) & 1) or (u in keep and ttypes[u] == TILE_BATTLE and eff[u] >= sub_cut)
+    }
+    br_c = [1e12] * n
+    br_e = [0.0] * n
+    pqm: list[tuple[float, int]] = []
+    for u in good_or_occ:
+        br_c[u] = 0.0
+        br_e[u] = 0.0
+        pqm.append((0.0, u))
+    heapq.heapify(pqm)
+    while pqm:
+        dc, cu = heapq.heappop(pqm)
+        if dc > br_c[cu]:
+            continue
+        for nb in adj[cu]:
+            if nb not in keep:
+                continue
+            sc_n = 0.0 if ttypes[nb] == TILE_MERCHANT else cost[nb]
+            se_n = 0.0 if ttypes[nb] == TILE_MERCHANT else float(m.resolve_base_exp[nb])
+            nc = dc + sc_n
+            if nc < br_c[nb]:
+                br_c[nb] = nc
+                br_e[nb] = br_e[cu] + se_n
+                heapq.heappush(pqm, (nc, nb))
+    for u_m in m.merchant_indices:
+        if u_m in keep:
+            tmc = cost[u_m] + br_c[u_m]
+            tme = float(m.resolve_base_exp[u_m]) + br_e[u_m]
+            if br_c[u_m] >= 1e11 or (tme / max(1.0, tmc)) < f_shadow * 1.03:
+                protected.discard(u_m)
+                eff[u_m] = sub_cut * 0.99
+
+    tot_f = sum(cost[u] for u in keep if ttypes[u] != TILE_PORTAL)
+    deg = [sum(1 for nb in adj[u] if (alive >> nb) & 1) if u in keep else 0 for u in range(n)]
+    cut_deg = [-1] * n
+    max_b_eff = max((eff[u] for u in keep if ttypes[u] == TILE_BATTLE), default=f_shadow)
+    top_seeds = [u for u in keep if (u in protected) or (ttypes[u] == TILE_BATTLE and eff[u] >= max_b_eff * 0.955)]
+    dtop = [60] * n
+    qt: deque[int] = deque(top_seeds)
+    for us in top_seeds:
+        dtop[us] = 0
+    while qt:
+        cu = qt.popleft()
+        if dtop[cu] >= 59:
+            continue
+        for nb in adj[cu]:
+            if nb in keep and dtop[nb] > dtop[cu] + 1:
+                dtop[nb] = dtop[cu] + 1
+                qt.append(nb)
+
+    jit = [rng.uniform(-0.0004, 0.0004) if rng is not None else 0.0 for _ in range(n)]
+    pq: list[tuple[float, int, int]] = []
+    for u in keep:
+        if u not in protected:
+            sc_u = eff[u] + 0.0045 * (float(deg[u]) / 6.0) - 0.0002 * float(dtop[u]) + jit[u]
+            heapq.heappush(pq, (sc_u, deg[u], u))
+
+    while pq:
+        _, ds, u = heapq.heappop(pq)
+        if u not in keep or u in protected or deg[u] != ds:
+            continue
+        if tot_f <= rem_food and eff[u] >= sub_cut:
+            break
+        nbs = [nb for nb in adj[u] if (alive >> nb) & 1]
+        k = len(nbs)
+        ok_nc = k <= 1
+        if not ok_nc:
+            nb_s = set(nbs)
+            vl = {nbs[0]}
+            sl = [nbs[0]]
+            while sl:
+                x = sl.pop()
+                for y in adj[x]:
+                    if y in nb_s and y not in vl:
+                        vl.add(y)
+                        sl.append(y)
+            if len(vl) == k:
+                ok_nc = True
+            elif cut_deg[u] != k:
+                tm = alive & ~(1 << u)
+                need = set(nbs[1:])
+                vb = {nbs[0]}
+                qb = deque([nbs[0]])
+                while qb and need:
+                    cu = qb.popleft()
+                    for nb2 in adj[cu]:
+                        if ((tm >> nb2) & 1) and nb2 not in vb:
+                            vb.add(nb2)
+                            need.discard(nb2)
+                            qb.append(nb2)
+                    if ttypes[cu] == TILE_PORTAL and (po := partners[cu]) >= 0:
+                        if ((tm >> po) & 1) and po not in vb:
+                            vb.add(po)
+                            need.discard(po)
+                            qb.append(po)
+                if not need:
+                    ok_nc = True
+                else:
+                    cut_deg[u] = k
+        if ok_nc:
+            keep.remove(u)
+            alive &= ~(1 << u)
+            tot_f -= cost[u]
+            for nb in adj[u]:
+                if nb in keep and nb not in protected:
+                    deg[nb] -= 1
+                    sc_n = eff[nb] + 0.0045 * (float(deg[nb]) / 6.0) - 0.0002 * float(dtop[nb]) + jit[nb]
+                    heapq.heappush(pq, (sc_n, deg[nb], nb))
+
+    return keep, pruned
+
+
+def _execute_resweep_solid_hull(
+    sim_in: FastSim,
+    hull_set: set[int],
+    pruned_set: set[int],
+    f_shadow: float,
+    *,
+    defer_frac: float = 0.45,
+    boundary_jitter: float = 0.8,
+    rng: random.Random | None = None,
+    tag: str = "op_macro_resweep",
+    deadline: float | None = None,
+) -> RouteCandidate | None:
+    """Execute a pure-model multi-team Merchant-First Warnsdorff resweep with tunable Watchtower timing."""
+    m = sim_in.model
+    sim = sim_in.clone()
+    unlocked = [t for t in sim.teams if t.unlocked]
+    if not unlocked:
+        return None
+    n = m.num_tiles
+    rem_days = max(0, m.season_days - sim.day)
+    max_ord_sup = max(
+        (_unbiased_supply_saved(m, u, has_bagua=sim.has_bagua) for u in range(n) if m.tile_type[u] == TILE_BATTLE),
+        default=50,
+    )
+    max_ord_wm = max(
+        (int(m.resolve_wm_bonus_exp[u]) for u in range(n) if m.tile_type[u] == TILE_BATTLE),
+        default=20,
+    )
+    # High-WM Boss/Training threshold derived strictly from model (`>= 2.5x` max ordinary battle WM bonus)
+    hwm_cut = max(1, int(round(float(max_ord_wm) * 2.5)))
+    sup_t0 = max(1, int(round(float(max_ord_sup) * 0.96)))
+    wm_t0 = max(1, int(round(float(max_ord_wm) * 0.96)))
+
+    wm_wt_all = [u for u in m.watchtower_indices if m.watchtower_by_idx[u].buff_kind == BUFF_KIND_WAR_MERIT]
+    sup_wt_all = [u for u in m.watchtower_indices if m.watchtower_by_idx[u].buff_kind == BUFF_KIND_SUPPLY]
+    hwm_all = [u for u in (*m.boss_indices, *m.training_indices) if int(m.resolve_wm_bonus_exp[u]) >= hwm_cut]
+    managed_sp = set(wm_wt_all) | set(sup_wt_all) | set(hwm_all)
+    resolvable = {
+        u
+        for u in hull_set
+        if m.tile_type[u] not in (TILE_PORTAL, TILE_BARRIER)
+        and u not in managed_sp
+        and _tile_is_actionable(sim, u)
+    }
+    if not resolvable:
+        sim = _harvest_endgame_frontier(sim)
+        return sim.to_candidate(tag=tag) if sim.purchased_exp == m.purchase_exp else None
+    top_ord = {
+        u
+        for u in range(n)
+        if m.tile_type[u] == TILE_BATTLE and _unbiased_supply_saved(m, u, has_bagua=True) >= sup_t0
+    }
+
+    ap_cap = {t.team_id: t.ap + rem_days * m.daily_action_recovery + 12 for t in unlocked}
+    crew_sets: dict[int, set[int]] = {t.team_id: set() for t in sim.teams}
+    pq: list[tuple[float, int, int]] = []
+    assigned: set[int] = set()
+    tbias = {t.team_id: (rng.uniform(-boundary_jitter, boundary_jitter) if (rng and boundary_jitter > 0) else 0.0) for t in unlocked}
+    for t in unlocked:
+        bfs_t = sim.owned_bfs(t.tile_idx)
+        bfs_t.setdefault(t.tile_idx, 0)
+        for uo, d_otm in bfs_t.items():
+            for nb in m.adj_indices[uo]:
+                if nb in resolvable:
+                    heapq.heappush(pq, (float(d_otm) * 0.60 + tbias[t.team_id], t.team_id, nb))
+    while pq and len(assigned) < len(resolvable):
+        pr, tid, u = heapq.heappop(pq)
+        if u in assigned or len(crew_sets[tid]) >= ap_cap[tid]:
+            continue
+        assigned.add(u)
+        crew_sets[tid].add(u)
+        lp = float(len(crew_sets[tid])) / float(max(1, ap_cap[tid])) * 16.0
+        for nb in m.adj_indices[u]:
+            if nb in resolvable and nb not in assigned:
+                jit = rng.uniform(0.0, boundary_jitter * 0.35) if (rng and boundary_jitter > 0) else 0.0
+                heapq.heappush(pq, (pr + 1.0 + lp * 0.12 + jit, tid, nb))
+    for u in resolvable - assigned:
+        same_t = [t for t in unlocked if m.component_id[t.tile_idx] == m.component_id[u]]
+        if same_t:
+            crew_sets[min(same_t, key=lambda tm: len(crew_sets[tm.team_id])).team_id].add(u)
+
+    plan_queues: dict[int, deque[int]] = {
+        t.team_id: deque(_compile_connected_queues(m, t.tile_idx, sim.occupied_mask, crew_sets[t.team_id], rng=rng))
+        for t in unlocked
+    }
+    unclaimed = resolvable - {u for q in plan_queues.values() for u in q}
+    init_occ = sim.occupied_count
+    tot_hull = max(1, len(resolvable))
+    portal_hops: dict[int, int] = {t.team_id: 0 for t in unlocked}
+    claim_pos: dict[int, tuple[int, int]] = {}
+    was_buf: dict[int, bool] = {t.team_id: False for t in unlocked}
+    bridged_sp: set[int] = set()
+    prot_bridge: set[int] = set()
+
+    def _claim_nearest_resweep_pocket(team_obj: FastTeam, avoid_mask: int, max_claim: int = 120) -> list[int]:
+        cur_c = m.component_id[team_obj.tile_idx]
+        wc_map = sim.reachable_walk_moves(team_obj.team_id)
+        avail = {
+            u for u in resolvable
+            if m.component_id[u] == cur_c and _tile_is_actionable(sim, u) and not ((avoid_mask >> u) & 1)
+        }
+        if not avail:
+            return []
+        o_heads = {q[0] for otid, q in plan_queues.items() if otid != team_obj.team_id and q}
+        best_s: tuple[int, int, int] | None = None
+        for u in avail:
+            if u in wc_map:
+                cs = (wc_map[u][0], 1 if u in o_heads else 0, u)
+                if best_s is None or cs < best_s:
+                    best_s = cs
+        if best_s is None:
+            return []
+        su = best_s[2]
+        pk: set[int] = {su}
+        qp: deque[int] = deque([su])
+        while qp and len(pk) < max_claim:
+            cu = qp.popleft()
+            for nb in m.adj_indices[cu]:
+                if nb in avail and nb not in pk:
+                    pk.add(nb)
+                    qp.append(nb)
+                    if len(pk) >= max_claim:
+                        break
+        return _spine_last_pocket_order(m, pk, su, rng=rng)
+
+    def _deduct_resweep_queues(owner_tid: int, claimed_seq: list[int]) -> None:
+        if not claimed_seq:
+            return
+        cs = set(claimed_seq)
+        unclaimed.difference_update(cs)
+        for otid, oq in plan_queues.items():
+            if otid == owner_tid:
+                continue
+            crew_sets.setdefault(otid, set()).difference_update(cs)
+            if oq and any(x in cs for x in oq):
+                plan_queues[otid] = deque(x for x in oq if x not in cs)
+
+    while not sim.season_over:
+        if deadline is not None and time.perf_counter() >= deadline:
+            break
+        progressed = True
+        guard = 0
+        portals_today: set[tuple[int, int]] = set()
+        while progressed and guard < 256:
+            guard += 1
+            progressed = False
+            if (
+                (sim.daily_patrol_flags > 0 or sim.patrol_flags > 0)
+                and sim.conquest_points < m.merchant_price
+                and sim.occupied_count >= m.patrol_unlock_min_occupied
+            ):
+                sim.patrol()
+            unocc_f, c_occ = (
+                (m.bagua_move_unoccupied_food, m.bagua_move_occupied_food)
+                if sim.has_bagua
+                else (m.move_unoccupied_food, m.move_occupied_food)
+            )
+            prog = float(max(0, sim.occupied_count - init_occ)) / float(tot_hull)
+            open_wm = [w for w in wm_wt_all if _tile_is_actionable(sim, w)]
+            open_sup = [w for w in sup_wt_all if _tile_is_actionable(sim, w)]
+            open_hwm = [u for u in hwm_all if _tile_is_actionable(sim, u)]
+            exp_hwm = [u for u in open_hwm if any((sim.occupied_mask >> nb) & 1 for nb in m.adj_indices[u])]
+            open_top = sum(1 for u in top_ord if _tile_is_actionable(sim, u))
+            exp_top = sum(1 for u in top_ord if _tile_is_actionable(sim, u) and any((sim.occupied_mask >> nb) & 1 for nb in m.adj_indices[u]))
+            need_top = sum(m.watchtower_by_idx[w].charges for w in open_sup) + max(
+                0, sum(m.watchtower_by_idx[w].charges for w in open_wm) - len(open_hwm)
+            )
+
+            late_s = sim.day >= max(1, m.season_days - 18)
+            urg_s = sim.day >= max(1, m.season_days - 9)
+            exp_hwm_s = set(exp_hwm)
+            wm_half: dict[int, list[int]] = {w: [] for w in open_wm}
+            for uh in open_hwm:
+                if open_wm:
+                    wm_half[min(open_wm, key=lambda w: int(m.portal_dist[w, uh]))].append(uh)
+            ready_wm_s = {
+                w
+                for w in open_wm
+                if urg_s
+                or (
+                    all(uh in exp_hwm_s for uh in wm_half.get(w, ()))
+                    and (late_s or prog >= defer_frac or open_top <= need_top + 45)
+                )
+            }
+            sup_ready = bool(open_sup) and (
+                late_s or open_top <= need_top + 45 or (prog >= defer_frac and exp_top >= min(8, max(1, open_top)))
+            )
+            wm_ready = bool(ready_wm_s)
+            any_wm = any(tm.unlocked and tm.has_buff(BUFF_KIND_WAR_MERIT) for tm in sim.teams)
+            any_sup = any(tm.unlocked and tm.has_buff(BUFF_KIND_SUPPLY) for tm in sim.teams)
+            res_wm = (
+                sum(1 << u for u in open_hwm if not m.bagua_bit[u])
+                if (sim.day <= m.season_days - 4 and (any_wm or open_wm))
+                else 0
+            )
+            hold_wt = sum(1 << w for w in open_wm if w not in ready_wm_s) | (sum(1 << w for w in open_sup) if not sup_ready else 0)
+
+            if sim.day >= max(1, m.season_days - 24):
+                unbuf_l = [tm for tm in sim.teams if tm.unlocked and not tm.has_buff(BUFF_KIND_WAR_MERIT) and not tm.has_buff(BUFF_KIND_SUPPLY)]
+                for uw in (*open_hwm, *open_wm, *open_sup):
+                    if uw in bridged_sp or any((sim.occupied_mask >> nb) & 1 for nb in m.adj_indices[uw]):
+                        continue
+                    same_u = [tm for tm in unbuf_l if m.component_id[tm.tile_idx] == m.component_id[uw]]
+                    if not same_u:
+                        continue
+                    bridged_sp.add(uw)
+                    own_t = min(same_u, key=lambda tm: int(m.hex_dist[tm.tile_idx, uw])).team_id
+                    md = [-1] * n
+                    mp = [-1] * n
+                    q_br: deque[int] = deque()
+                    for ui in range(n):
+                        if (sim.occupied_mask >> ui) & 1 and m.component_id[ui] == m.component_id[uw]:
+                            md[ui] = 0
+                            q_br.append(ui)
+                    hit_nb = -1
+                    while q_br:
+                        cu = q_br.popleft()
+                        if cu in m.adj_indices[uw] and cu != uw:
+                            hit_nb = cu
+                            break
+                        for nb in m.adj_indices[cu]:
+                            if md[nb] < 0 and m.tile_type[nb] not in (TILE_BARRIER, TILE_PORTAL) and nb != uw:
+                                md[nb] = md[cu] + 1
+                                mp[nb] = cu
+                                q_br.append(nb)
+                    if hit_nb >= 0:
+                        cx = hit_nb
+                        q_own = plan_queues.setdefault(own_t, deque())
+                        while cx >= 0 and not ((sim.occupied_mask >> cx) & 1):
+                            if cx != uw:
+                                q_own.appendleft(cx)
+                                hull_set.add(cx)
+                                prot_bridge.add(cx)
+                            cx = mp[cx]
+
+            for t in sorted(
+                (tm for tm in sim.teams if tm.unlocked),
+                key=lambda tm: (-(2 if tm.has_buff(BUFF_KIND_WAR_MERIT) else (1 if tm.has_buff(BUFF_KIND_SUPPLY) else 0)), -tm.ap, tm.team_id),
+            ):
+                tid = t.team_id
+                if sim.can_resolve_current_tile(tid) and sim.resolve_current_tile(tid):
+                    progressed = True
+                    continue
+
+                is_b_now = t.has_buff(BUFF_KIND_WAR_MERIT) or t.has_buff(BUFF_KIND_SUPPLY)
+                if was_buf.get(tid, False) and not is_b_now:
+                    was_buf[tid] = False
+                    qo = plan_queues.get(tid)
+                    if qo:
+                        while qo and not _tile_is_actionable(sim, qo[0]):
+                            qo.popleft()
+                        if qo and qo[0] not in m.adj_indices[t.tile_idx]:
+                            unclaimed.update(u for u in qo if _tile_is_actionable(sim, u))
+                            plan_queues[tid] = deque()
+                            cre = _claim_nearest_resweep_pocket(t, res_wm | hold_wt, max_claim=110)
+                            if cre:
+                                _deduct_resweep_queues(tid, cre)
+                                plan_queues[tid].extend(cre)
+                                crew_sets.setdefault(tid, set()).update(cre)
+                if is_b_now:
+                    was_buf[tid] = True
+
+                # 1. Buffed team: Scroll-Boss-First WM (Two-Tower Partitioned!) & Top-Tier Supply sweep
+                if (t.has_buff(BUFF_KIND_WAR_MERIT) or t.has_buff(BUFF_KIND_SUPPLY)) and (sim.food >= unocc_f or sim.scrolls > 0):
+                    has_wm_b = t.has_buff(BUFF_KIND_WAR_MERIT)
+                    has_sup_b = t.has_buff(BUFF_KIND_SUPPLY)
+                    if sim.scrolls > 0:
+                        w_b, f_bl = sim.reachable_moves_combined(tid)
+                        f_b = set(f_bl)
+                    else:
+                        w_b, f_b = sim.reachable_walk_moves(tid), set()
+                    all_d = set(w_b) | f_b
+                    loc_hwm = []
+                    if has_wm_b:
+                        for d in all_d:
+                            if not (_tile_is_actionable(sim, d) and int(m.resolve_wm_bonus_exp[d]) >= hwm_cut and _team_can_admit(m, t, d)):
+                                continue
+                            if d in w_b:
+                                od = 0 if w_b[d][1] == "CONTINUOUS_EXPANSION" else max(0, w_b[d][0] - unocc_f)
+                                if od > 9 * c_occ and open_wm:
+                                    d_ow = min(int(m.portal_dist[w, d]) for w in open_wm)
+                                    if d_ow * c_occ * 1.25 < od:
+                                        continue
+                            loc_hwm.append(d)
+                    best_fly_b = -1
+                    if has_wm_b and sim.scrolls > 0 and loc_hwm:
+                        fc = []
+                        for d in loc_hwm:
+                            if d in f_b:
+                                wo = (0 if w_b[d][1] == "CONTINUOUS_EXPANSION" else max(0, w_b[d][0] - unocc_f)) if d in w_b else 999999
+                                if wo >= 4 * c_occ:
+                                    chain_b = 10000 if (m.grants_scroll[d] and sim.scrolls < m.max_scrolls) else 0
+                                    fc.append((chain_b + wo, int(m.resolve_wm_bonus_exp[d]), d))
+                        if fc:
+                            fc.sort(reverse=True)
+                            best_fly_b = fc[0][2]
+                    best_b: tuple[float, int, str] | None = None
+                    allow_fb = (
+                        (not has_wm_b)
+                        or (not open_hwm)
+                        or (not exp_hwm and bool(open_wm))
+                        or (sim.day >= m.season_days - 9)
+                        or (bool(open_wm) and (t.ap + m.daily_action_recovery) > m.max_action_storage)
+                    )
+                    for tier in ((0, 1) if allow_fb else (0,)):
+                        for db in all_d:
+                            ttb = m.tile_type[db]
+                            if ttb in (TILE_PORTAL, TILE_BARRIER, TILE_CAMP, TILE_MERCHANT, TILE_WATCHTOWER) or not _tile_is_actionable(sim, db) or not _team_can_admit(m, t, db):
+                                continue
+                            if not has_wm_b and ((res_wm >> db) & 1):
+                                continue
+                            if has_sup_b and ttb == TILE_TRAINING:
+                                continue
+                            if ttb == TILE_TRIAL and m.track_trial_buffs and m.trial_buff_id[db] is not None and t.trial_count >= m.max_trial_buffs_per_team:
+                                continue
+                            wmb = int(m.resolve_wm_bonus_exp[db]) if has_wm_b else 0
+                            supsv = _unbiased_supply_saved(m, db, has_bagua=sim.has_bagua) if has_sup_b else 0
+                            if tier == 0:
+                                if has_wm_b and loc_hwm:
+                                    if db not in loc_hwm:
+                                        continue
+                                elif has_wm_b and wmb < wm_t0:
+                                    continue
+                                if has_sup_b and not has_wm_b and supsv < sup_t0:
+                                    continue
+                            chb = 0 if ttb == TILE_TRAINING else m.challenge_food(db, has_bagua=sim.has_bagua, has_supply=has_sup_b)
+                            if db == best_fly_b and sim.scrolls > 0 and db in f_b and sim.food >= chb:
+                                is_sc = bool(m.grants_scroll[db] and sim.scrolls < m.max_scrolls)
+                                has_cl_h = (not is_sc) and any(d2 in w_b and max(0, w_b[d2][0] - unocc_f) <= 3 * c_occ for d2 in loc_hwm if d2 != db)
+                                if not has_cl_h:
+                                    mcb, kindb = 0, "fly"
+                                elif db in w_b and max(0, w_b[db][0] - unocc_f) <= 20 * c_occ and sim.food >= w_b[db][0] + chb:
+                                    mcb, kindb = w_b[db][0], w_b[db][1]
+                                else:
+                                    continue
+                            elif db in w_b:
+                                wcb, wfb = w_b[db]
+                                otmb = 0 if wfb == "CONTINUOUS_EXPANSION" else max(0, wcb - unocc_f)
+                                if otmb <= (24 if (has_wm_b and wmb >= hwm_cut) else 8) * c_occ and sim.food >= wcb + chb:
+                                    mcb, kindb = wcb, wfb
+                                elif sim.scrolls > 0 and db in f_b and wmb >= hwm_cut and sim.food >= chb:
+                                    mcb, kindb = 0, "fly"
+                                else:
+                                    continue
+                            elif sim.scrolls > 0 and db in f_b and wmb >= hwm_cut and sim.food >= chb:
+                                mcb, kindb = 0, "fly"
+                            else:
+                                continue
+                            egb = float(m.resolve_exp(db, has_war_merit=has_wm_b))
+                            if has_sup_b and not has_wm_b:
+                                scb = egb - float(mcb + chb) * f_shadow + float(supsv - max(0, mcb - unocc_f)) * f_shadow * 2.8 + (14.0 if mcb == unocc_f else 0.0)
+                            else:
+                                scb = egb - float(mcb + chb) * f_shadow + float(wmb) * 2.5 + float(supsv) * f_shadow * 3.0 - float(max(0, mcb - unocc_f)) * 5.0
+                            if m.grants_scroll[db] and sim.scrolls == 0:
+                                scb += 800.0
+                            if best_b is None or scb > best_b[0]:
+                                best_b = (scb, db, kindb)
+                        if best_b is not None:
+                            break
+                    if best_b is not None:
+                        ok_bf = (
+                            (sim.step_scroll(tid, best_b[1]) and sim.resolve_current_tile(tid))
+                            if best_b[2] == "fly"
+                            else (sim.step_walk(tid, best_b[1], family=best_b[2]) and sim.resolve_current_tile(tid))
+                        )
+                        if ok_bf:
+                            progressed = True
+                            continue
+                    if has_wm_b and open_hwm and not open_wm and sim.day < m.season_days - 10:
+                        continue
+
+                # 2. Unbuffed: Ready Watchtower Pop + 0-OTM Opportunistic Gems
+                if not t.has_buff(BUFF_KIND_WAR_MERIT) and not t.has_buff(BUFF_KIND_SUPPLY):
+                    rwts = (
+                        ([w for w in open_wm if w in ready_wm_s and m.component_id[w] == m.component_id[t.tile_idx]] if (wm_ready and not any_wm) else [])
+                        + ([w for w in open_sup if m.component_id[w] == m.component_id[t.tile_idx]] if (sup_ready and not any_sup) else [])
+                    )
+                    if (not any_sup) and open_sup and exp_top >= min(8, max(1, open_top)) and defer_frac <= 0.65:
+                        for ws in open_sup:
+                            if m.component_id[ws] == m.component_id[t.tile_idx] and ws not in rwts:
+                                rwts.append(ws)
+                    if rwts:
+                        ww = sim.reachable_walk_moves(tid)
+                        bw: tuple[int, int, str] | None = None
+                        for wu in rwts:
+                            if wu in ww and _team_can_admit(m, t, wu):
+                                wcw, wfw = ww[wu]
+                                chw = m.challenge_food(wu, has_bagua=sim.has_bagua, has_supply=False)
+                                is_opp_s = (wu in open_sup) and (not sup_ready)
+                                max_wo = (2 if is_opp_s else (32 if urg_s else (12 if late_s or open_top <= need_top + 40 else 4))) * c_occ
+                                if wcw <= unocc_f + max_wo and sim.food >= wcw + chw:
+                                    if bw is None or wcw < bw[0]:
+                                        bw = (wcw, wu, wfw)
+                        if bw is not None and sim.step_walk(tid, bw[1], family=bw[2]) and sim.resolve_current_tile(tid):
+                            progressed = True
+                            continue
+                    if (sim.occupied_mask >> t.tile_idx) & 1:
+                        aspec = -1
+                        for nb in m.adj_indices[t.tile_idx]:
+                            if not _tile_is_actionable(sim, nb) or not _team_can_admit(m, t, nb) or ((hold_wt >> nb) & 1) or ((res_wm >> nb) & 1):
+                                continue
+                            ttn = m.tile_type[nb]
+                            if ttn == TILE_CAMP and sim.food >= unocc_f:
+                                aspec = nb
+                                break
+                            if ttn == TILE_MERCHANT and sim.food >= unocc_f:
+                                if sim.conquest_points < m.merchant_price and (sim.daily_patrol_flags > 0 or sim.patrol_flags > 0):
+                                    sim.patrol()
+                                if sim.conquest_points >= m.merchant_price:
+                                    aspec = nb
+                                    break
+                        if aspec >= 0 and sim.step_walk(tid, aspec, family="CONTINUOUS_EXPANSION") and sim.resolve_current_tile(tid):
+                            progressed = True
+                            continue
+
+                # 3. Clean Warnsdorff Queue + Zero-OTM Dominance
+                q_t = plan_queues.setdefault(tid, deque())
+                while q_t and not _tile_is_actionable(sim, q_t[0]):
+                    q_t.popleft()
+                avoid_q = (res_wm if not t.has_buff(BUFF_KIND_WAR_MERIT) else 0) | hold_wt
+                rq = 0
+                while q_t and ((avoid_q >> q_t[0]) & 1) and rq < len(q_t):
+                    q_t.append(q_t.popleft())
+                    rq += 1
+                q_blocked = bool(q_t) and bool((avoid_q >> q_t[0]) & 1)
+
+                if not q_t or q_blocked:
+                    cur_c = m.component_id[t.tile_idx]
+                    lrem = {u for u in unclaimed if m.component_id[u] == cur_c and _tile_is_actionable(sim, u) and not ((avoid_q >> u) & 1)}
+                    if lrem:
+                        nseq = _compile_connected_queues(m, t.tile_idx, sim.occupied_mask, lrem, rng=rng)
+                        if nseq:
+                            plan_queues[tid].extend(nseq)
+                            unclaimed.difference_update(nseq)
+                            progressed = True
+                            continue
+                    if claim_pos.get(tid) != (sim.day, t.tile_idx):
+                        claim_pos[tid] = (sim.day, t.tile_idx)
+                        cseq = _claim_nearest_resweep_pocket(t, avoid_q, max_claim=120)
+                        if cseq:
+                            _deduct_resweep_queues(tid, cseq)
+                            plan_queues.setdefault(tid, deque()).extend(cseq)
+                            crew_sets.setdefault(tid, set()).update(cseq)
+                            progressed = True
+                            continue
+                    if m.portal_pairs and t.ap >= m.portal_action_cost and portal_hops.get(tid, 0) < 1:
+                        walks_p = sim.reachable_walk_moves(tid)
+                        has_loc = any(
+                            u in hull_set and m.tile_type[u] not in (TILE_PORTAL, TILE_BARRIER)
+                            and _tile_is_actionable(sim, u) and not ((avoid_q >> u) & 1) and wcu <= unocc_f + 5 * c_occ
+                            for u, (wcu, _) in walks_p.items()
+                        )
+                        if not has_loc:
+                            bp: tuple[int, int, str] | None = None
+                            for pe, (wcp, wfp) in walks_p.items():
+                                if wcp <= unocc_f + 10 * c_occ and m.tile_type[pe] == TILE_PORTAL and (po := m.portal_partner_idx[pe]) >= 0:
+                                    gp = m.portal_group_idx[pe]
+                                    if (tid, gp) in portals_today or sim.food < wcp:
+                                        continue
+                                    co = m.component_id[po]
+                                    if co != cur_c:
+                                        cnt = sum(1 for u in resolvable if m.component_id[u] == co and _tile_is_actionable(sim, u))
+                                        if cnt >= 4 and (bp is None or cnt > bp[0]):
+                                            bp = (cnt, pe, wfp)
+                            if bp is not None and sim.step_walk(tid, bp[1], family=bp[2]) and sim.step_portal(tid):
+                                portals_today.add((tid, m.portal_group_idx[bp[1]]))
+                                portal_hops[tid] = portal_hops.get(tid, 0) + 1
+                                progressed = True
+                                continue
+                    if sim.food >= unocc_f + 40 and (t.ap + t.buff_remaining(BUFF_KIND_SWIFT)) > 0:
+                        wg = sim.reachable_walk_moves(tid)
+                        bg: tuple[float, int, str] | None = None
+                        for mo in (10 * c_occ, 24 * c_occ, 55 * c_occ):
+                            for dg, (wcg, fg) in wg.items():
+                                ttg = m.tile_type[dg]
+                                if ttg in (TILE_PORTAL, TILE_BARRIER) or not _tile_is_actionable(sim, dg) or not _team_can_admit(m, t, dg) or ((avoid_q >> dg) & 1):
+                                    continue
+                                if ttg == TILE_MERCHANT and sim.conquest_points < m.merchant_price:
+                                    continue
+                                if ttg == TILE_TRIAL and m.track_trial_buffs and m.trial_buff_id[dg] is not None and t.trial_count >= m.max_trial_buffs_per_team:
+                                    continue
+                                if max(0, wcg - unocc_f) > mo:
+                                    continue
+                                chg = 0 if ttg in (TILE_MERCHANT, TILE_TRAINING) else m.challenge_food(dg, has_bagua=sim.has_bagua, has_supply=False)
+                                if sim.food < wcg + chg:
+                                    continue
+                                rat = float(m.resolve_base_exp[dg]) / float(max(1, wcg + chg)) + (0.004 if dg in pruned_set else 0.0)
+                                if bg is None or rat > bg[0]:
+                                    bg = (rat, dg, fg)
+                            if bg is not None:
+                                break
+                        if bg is not None and sim.step_walk(tid, bg[1], family=bg[2]) and sim.resolve_current_tile(tid):
+                            progressed = True
+                            continue
+                    continue
+
+                dest = q_t[0]
+                if not _team_can_admit(m, t, dest):
+                    continue
+                tt = m.tile_type[dest]
+                if tt == TILE_MERCHANT and sim.conquest_points < m.merchant_price:
+                    if len(q_t) > 1:
+                        q_t.append(q_t.popleft())
+                    continue
+                if tt == TILE_TRIAL and m.track_trial_buffs and m.trial_buff_id[dest] is not None and t.trial_count >= m.max_trial_buffs_per_team:
+                    q_t.popleft()
+                    progressed = True
+                    continue
+                ch = 0 if tt in (TILE_MERCHANT, TILE_TRAINING) else m.challenge_food(dest, has_bagua=sim.has_bagua, has_supply=False)
+                if ((sim.occupied_mask >> t.tile_idx) & 1) and dest in m.adj_indices[t.tile_idx]:
+                    if sim.food >= unocc_f + ch and sim.step_walk(tid, dest, family="CONTINUOUS_EXPANSION") and sim.resolve_current_tile(tid):
+                        q_t.popleft()
+                        progressed = True
+                        continue
+                else:
+                    ww = sim.reachable_walk_moves(tid)
+                    wc_d = ww[dest][0] if dest in ww else (unocc_f + 30 * c_occ)
+                    if wc_d >= unocc_f + 3 * c_occ and ((sim.occupied_mask >> t.tile_idx) & 1):
+                        d_eff = float(m.resolve_base_exp[dest]) / float(max(1, wc_d + ch))
+                        best_z: tuple[float, int] | None = None
+                        for nbz in m.adj_indices[t.tile_idx]:
+                            if nbz not in hull_set:
+                                continue
+                            ttz = m.tile_type[nbz]
+                            if ttz in (TILE_PORTAL, TILE_BARRIER) or not _tile_is_actionable(sim, nbz) or not _team_can_admit(m, t, nbz) or ((avoid_q >> nbz) & 1):
+                                continue
+                            if ttz == TILE_MERCHANT and sim.conquest_points < m.merchant_price:
+                                continue
+                            if ttz == TILE_TRIAL and m.track_trial_buffs and m.trial_buff_id[nbz] is not None and t.trial_count >= m.max_trial_buffs_per_team:
+                                continue
+                            chz = 0 if ttz in (TILE_MERCHANT, TILE_TRAINING) else m.challenge_food(nbz, has_bagua=sim.has_bagua, has_supply=False)
+                            if sim.food < unocc_f + chz:
+                                continue
+                            ez = float(m.resolve_base_exp[nbz]) / float(max(1, unocc_f + chz))
+                            if ez > d_eff:
+                                rdz = sum(1 for nb2 in m.adj_indices[nbz] if nb2 in hull_set and _tile_is_actionable(sim, nb2))
+                                scz = ez * 100.0 - float(rdz) * 1.5
+                                if best_z is None or scz > best_z[0]:
+                                    best_z = (scz, nbz)
+                        if best_z is not None and sim.step_walk(tid, best_z[1], family="CONTINUOUS_EXPANSION") and sim.resolve_current_tile(tid):
+                            progressed = True
+                            continue
+                    if dest in ww:
+                        wc = ww[dest][0]
+                        is_mk = dest in prot_bridge or tt in (TILE_CAMP, TILE_TRAINING, TILE_BOSS, TILE_WATCHTOWER)
+                        if sim.scrolls > 0 and (not open_hwm) and wc >= unocc_f + 7 * c_occ and sim.food >= ch:
+                            _, fly_e = sim.reachable_moves_combined(tid)
+                            if dest in fly_e and sim.step_scroll(tid, dest) and sim.resolve_current_tile(tid):
+                                q_t.popleft()
+                                progressed = True
+                                continue
+                        if wc > unocc_f + (16 if is_mk else 11) * c_occ:
+                            q_t.popleft()
+                            progressed = True
+                            continue
+                        if sim.food >= wc + ch and sim.step_walk(tid, dest, family=ww[dest][1]) and sim.resolve_current_tile(tid):
+                            q_t.popleft()
+                            progressed = True
+                            continue
+                    elif not any((sim.occupied_mask >> nb) & 1 for nb in m.adj_indices[dest]):
+                        q_t.popleft()
+                        progressed = True
+
+        if sim.day >= m.season_days and sim.food >= min(m.move_unoccupied_food, m.bagua_move_unoccupied_food):
+            sim = _harvest_endgame_frontier(sim)
+            break
+        if sim.weekly_pool:
+            nall = m.level_for_exp(sim.exp + sum(sim.weekly_pool))
+            if (
+                (sim.day >= m.season_days)
+                or ((sim.day + 1) in m.weekly_refresh_days)
+                or any(tid_u > 0 and sim.level < ulv <= nall for tid_u, ulv in m.team_unlock_levels)
+                or (m.daily_food_for_level(nall) > m.daily_food_for_level(sim.level))
+            ):
+                best_t = max(
+                    (tm for tm in sim.teams if tm.unlocked),
+                    key=lambda tm: (int(m.hex_dist[m.start_idx, tm.tile_idx]), -tm.team_id),
+                    default=sim.teams[0],
+                )
+                sim.select_team(best_t.team_id)
+                for amt in sorted(sim.weekly_pool):
+                    sim.claim_weekly(amt)
+        if sim.daily_patrol_flags > 0:
+            sim.patrol()
+        sim.end_day()
+
+    if not sim.season_over:
+        sim = _harvest_endgame_frontier(sim)
+    if not sim.season_over:
+        sim.close_season()
+    return sim.to_candidate(tag=tag) if sim.purchased_exp == m.purchase_exp else None
+
+
+def post_bagua_macro_resweep(
+    model: SeasonModel,
+    candidate: RouteCandidate,
+    budget: SearchBudget,
+    *,
+    cut_day: int | None = None,
+    rng: random.Random | None = None,
+    deadline: float | None = None,
+) -> RouteCandidate | None:
+    """Cross-valley post-Bagua / pre-Watchtower solid-hull macro resweep (Layer 2, zero L3 imports).
+
+    Cuts at `bagua_day + 1` (and/or the earliest post-Camp-Stage-2 / pre-Watchtower pivot derived
+    dynamically from `model`), rebuilds a Lv1/Lv2-peeled exact-budget solid hull purely from
+    `SeasonModel`, and sweeps across multiple Watchtower deferral fractions `(0.0, 0.30, 0.55, 0.72)`
+    and Voronoi boundary seeds to escape high-OTM local basins."""
+    if model.season_days < 6:
+        return None
+    eff_rng = rng or random.Random(0)
+    all_ev = extract_route_resolutions(model, candidate.lines)
+
+    cut_days: list[int] = []
+    if cut_day is not None:
+        cut_days.append(max(2, min(model.season_days - 3, int(cut_day))))
+    else:
+        wt_set = {
+            w
+            for w in model.watchtower_indices
+            if model.watchtower_by_idx[w].buff_kind in (BUFF_KIND_WAR_MERIT, BUFF_KIND_SUPPLY)
+        }
+        first_wt_day = min((dy for dy, _, idx, _ in all_ev if idx in wt_set), default=None)
+        if first_wt_day is not None and 2 <= first_wt_day <= model.season_days - 4:
+            cut_days.append(first_wt_day)
+        if len(model.camp_stages) >= 2:
+            st2_cut = max(2, min(model.season_days - 4, int(model.camp_stages[1].day_end) + 1))
+            if st2_cut not in cut_days:
+                cut_days.append(st2_cut)
+        if candidate.bagua_day is not None:
+            bg_cut = max(2, min(model.season_days - 4, candidate.bagua_day + 1))
+            if bg_cut not in cut_days:
+                cut_days.append(bg_cut)
+        if not cut_days:
+            cut_days.append(max(2, min(model.season_days - 3, model.season_days // 4)))
+
+    defer_choices = (0.30, 0.55, 0.72, 0.0)
+    best_out: RouteCandidate | None = None
+    trial_cap = max(2, min(4, budget.macro_candidates_per_iter))
+    trials_run = 0
+    defer_offset = eff_rng.randrange(len(defer_choices))
+
+    for d_c in cut_days:
+        if trials_run >= trial_cap or (deadline is not None and time.perf_counter() >= deadline):
+            break
+        try:
+            sim_pre = replay_route_lines(model, candidate.lines, stop_before_day=d_c)
+        except ValueError:
+            continue
+        f_sh = _unbiased_marginal_food_shadow(sim_pre)
+        for t_i in range(2):
+            if trials_run >= trial_cap or (deadline is not None and time.perf_counter() >= deadline):
+                break
+            d_frac = defer_choices[(defer_offset + trials_run) % len(defer_choices)]
+            slack_v = 0.965 + 0.018 * float(t_i)
+            hull_s, pruned_s = _build_unbiased_solid_hull(
+                sim_pre, f_sh, budget_slack=slack_v, peel_ratio=0.96, rng=eff_rng
+            )
+            if len(hull_s) < 4:
+                continue
+            cand_r = _execute_resweep_solid_hull(
+                sim_pre,
+                hull_s,
+                pruned_s,
+                f_sh,
+                defer_frac=d_frac,
+                boundary_jitter=0.6 + 0.5 * float(t_i),
+                rng=eff_rng,
+                tag=f"op_resweep_d{d_c}_t{int(round(d_frac * 100))}",
+                deadline=None,
+            )
+            trials_run += 1
+            if cand_r is not None and (best_out is None or cand_r.rank_key > best_out.rank_key):
+                best_out = cand_r
+
+    if best_out is not None and (deadline is None or time.perf_counter() < deadline):
+        opt_r = optimize_route_otm_and_scrolls(model, best_out, budget=budget, deadline=deadline)
+        pol_r = surgical_leaf_swap_and_graft(model, opt_r, budget=budget, rng=eff_rng, deadline=deadline)
+        if pol_r.rank_key > best_out.rank_key:
+            best_out = replace(pol_r, tag=best_out.tag)
+    return best_out
+
+
 def recombine_routes(
     model: SeasonModel,
     parent_a: RouteCandidate,
@@ -1019,6 +2041,7 @@ __all__ = [
     "corridor_block_destroy_repair",
     "cross_topology_crossover",
     "jaccard_distance",
+    "post_bagua_macro_resweep",
     "recombine_routes",
     "route_topology_fingerprint",
     "territory_boundary_repartition",

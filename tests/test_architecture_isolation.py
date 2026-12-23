@@ -17,6 +17,7 @@ from solver.priors.registry import PriorRegistry, default_registry
 from solver.search_core.operators import (
     corridor_block_destroy_repair,
     cross_topology_crossover,
+    post_bagua_macro_resweep,
     territory_boundary_repartition,
 )
 
@@ -44,6 +45,7 @@ LAYER2_FORBIDDEN_PREFIXES: tuple[str, ...] = (
     "solver.priors._milp_beam_engine",
     "solver.priors._surplus_engine",
     "solver.priors._frontload_engine",
+    "solver.priors._full_team_hull_engine",
 )
 
 
@@ -262,3 +264,8 @@ def test_three_universal_graph_operators_produce_strictly_legal_routes():
     assert op3 is not None
     rep3 = verify_against_engine(model, op3.lines)
     assert rep3["season_over"] is True and rep3["pure_exp"] == op3.pure_exp
+
+    op4 = post_bagua_macro_resweep(model, p_a, budget, cut_day=8, rng=rng)
+    assert op4 is not None
+    rep4 = verify_against_engine(model, op4.lines)
+    assert rep4["season_over"] is True and rep4["pure_exp"] == op4.pure_exp

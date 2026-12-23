@@ -256,6 +256,14 @@ _SHARED_POOL: ThreadPoolExecutor | None = None
 _SHARED_POOL_WORKERS = 0
 _ROUTE_CACHE_LOCK = threading.Lock()
 _ROUTE_CACHE_MAX = 64
+_KERNEL_COUNTER_LOCK = threading.Lock()
+_KERNEL_BATCH_EVALS: int = 0
+
+
+def get_kernel_batch_eval_count() -> int:
+    """Return cumulative thread-safe count of bitboard batch candidate evaluations."""
+    with _KERNEL_COUNTER_LOCK:
+        return int(_KERNEL_BATCH_EVALS)
 
 
 def get_kernel_workers() -> int:
@@ -2439,6 +2447,9 @@ def eval_skip_candidates_batch(
     out_otm = np.zeros(nb, dtype=np.int32)
     if nb == 0:
         return out_ok, out_exp, out_food, out_otm
+    global _KERNEL_BATCH_EVALS
+    with _KERNEL_COUNTER_LOCK:
+        _KERNEL_BATCH_EVALS += nb
 
     inline_w = np.zeros(kt.n_words, dtype=np.uint64)
     inline_min_day = np.ones(kt.num_tiles, dtype=np.int32)
@@ -2505,6 +2516,9 @@ def eval_mutated_stream_batch(
     out_otm = np.zeros(nb, dtype=np.int32)
     if nb == 0:
         return out_ok, out_exp, out_food, out_otm
+    global _KERNEL_BATCH_EVALS
+    with _KERNEL_COUNTER_LOCK:
+        _KERNEL_BATCH_EVALS += nb
 
     empty_w = np.zeros(kt.n_words, dtype=np.uint64)
     empty_md = np.ones(kt.num_tiles, dtype=np.int32)
@@ -2590,6 +2604,7 @@ __all__ = [
     "DayCheckpoints",
     "get_kernel_workers",
     "get_shared_pool",
+    "get_kernel_batch_eval_count",
     "get_kernel_tables",
     "make_state_pack",
     "make_bfs_scratch",

@@ -9,6 +9,7 @@ import random
 import time
 from typing import Any, Sequence
 
+from solver._fast_kernel import get_kernel_batch_eval_count
 from solver.budget import SearchBudget
 from solver.fast_sim import replay_route_lines
 from solver.model import RouteCandidate, ScenarioSpec, SeasonModel
@@ -17,6 +18,7 @@ from solver.search_core.operators import (
     corridor_block_destroy_repair,
     cross_topology_crossover,
     jaccard_distance,
+    post_bagua_macro_resweep,
     route_topology_fingerprint,
     territory_boundary_repartition,
 )
@@ -28,11 +30,20 @@ from solver.search_core.telemetry import (
 from solver.verify import double_verify_route_file
 
 
-def _collect_route_files_and_meta(inputs: Sequence[Path]) -> tuple[list[Path], dict[str, dict[str, Any]], list[dict[str, Any]]]:
+def _collect_route_files_and_meta(
+    inputs: Sequence[Path],
+) -> tuple[list[Path], dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
     seen: set[Path] = set()
     route_files: list[Path] = []
     meta_by_sha: dict[str, dict[str, Any]] = {}
     shard_milestones: list[dict[str, Any]] = []
+    seen_telem_keys: set[tuple[str, str]] = set()
+    stage1_evals: dict[str, int] = {
+        "stage1_full_routes_evaluated": 0,
+        "stage1_kernel_batch_evals": 0,
+        "stage1_portfolio_unique_count": 0,
+        "stage1_shards_reported": 0,
+    }
 
     for raw in inputs:
         p = Path(raw)
@@ -45,16 +56,16 @@ def _collect_route_files_and_meta(inputs: Sequence[Path]) -> tuple[list[Path], d
                     seen.add(rp)
                     route_files.append(rp)
             elif p.suffix.lower() == ".json":
-                _ingest_json_meta(p, seen, route_files, meta_by_sha, shard_milestones)
+                _ingest_json_meta(p, seen, route_files, meta_by_sha, shard_milestones, seen_telem_keys, stage1_evals)
         elif p.is_dir():
             for jp in sorted(p.rglob("*.json")):
-                _ingest_json_meta(jp, seen, route_files, meta_by_sha, shard_milestones)
+                _ingest_json_meta(jp, seen, route_files, meta_by_sha, shard_milestones, seen_telem_keys, stage1_evals)
             for fp in sorted(p.rglob("*.txt")):
                 rp = fp.resolve()
                 if rp not in seen:
                     seen.add(rp)
                     route_files.append(rp)
-    return route_files, meta_by_sha, shard_milestones
+    return route_files, meta_by_sha, shard_milestones, stage1_evals
 
 
 def _ingest_json_meta(
@@ -63,6 +74,8 @@ def _ingest_json_meta(
     route_files: list[Path],
     meta_by_sha: dict[str, dict[str, Any]],
     shard_milestones: list[dict[str, Any]],
+    seen_telem_keys: set[tuple[str, str]],
+    stage1_evals: dict[str, int],
 ) -> None:
     try:
         doc = json.loads(jp.read_text(encoding="utf-8"))
@@ -77,6 +90,14 @@ def _ingest_json_meta(
             "source_operator": doc.get("source_operator") or doc.get("tag"),
             "shard": doc.get("shard"),
         }
+    if any(k in doc for k in ("full_routes_evaluated", "kernel_batch_evals", "portfolio_unique_count")):
+        t_key = (str(doc.get("shard") or jp.parent.name), str(sha or jp.resolve()))
+        if t_key not in seen_telem_keys:
+            seen_telem_keys.add(t_key)
+            stage1_evals["stage1_shards_reported"] += 1
+            stage1_evals["stage1_full_routes_evaluated"] += int(doc.get("full_routes_evaluated") or 0)
+            stage1_evals["stage1_kernel_batch_evals"] += int(doc.get("kernel_batch_evals") or 0)
+            stage1_evals["stage1_portfolio_unique_count"] += int(doc.get("portfolio_unique_count") or 0)
     ms_list = doc.get("milestones")
     if isinstance(ms_list, list):
         shard_tag = str(doc.get("shard") or jp.parent.name)
@@ -152,8 +173,11 @@ def aggregate_shard_routes(
     out_dir.mkdir(parents=True, exist_ok=True)
     model = SeasonModel.from_scenario(scenario)
     global_ub = compute_global_admissible_ub(model, budget)
+    k_eval_start = get_kernel_batch_eval_count()
+    stage2_full_routes_evaluated = 0
+    lns_trace: dict[str, Any] = {}
 
-    route_files, meta_by_sha, shard_milestones = _collect_route_files_and_meta(inputs)
+    route_files, meta_by_sha, shard_milestones, stage1_evals = _collect_route_files_and_meta(inputs)
     if not route_files:
         raise ValueError(f"No .txt routes found under inputs: {[str(x) for x in inputs]}")
 
@@ -203,9 +227,12 @@ def aggregate_shard_routes(
     ]
     all_candidates: dict[str, RouteCandidate] = dict(dedup_pool)
 
-    def _register_cand(c: RouteCandidate | None) -> RouteCandidate | None:
+    def _register_cand(c: RouteCandidate | None, *, count_eval: bool = True) -> RouteCandidate | None:
+        nonlocal stage2_full_routes_evaluated
         if c is None:
             return None
+        if count_eval:
+            stage2_full_routes_evaluated += 1
         sha_c = hashlib.sha256("\n".join(c.lines).encode("utf-8")).hexdigest()
         prev_best_rk = max(x.rank_key for x in all_candidates.values())
         if sha_c not in all_candidates or c.rank_key > all_candidates[sha_c].rank_key:
@@ -267,18 +294,27 @@ def aggregate_shard_routes(
                 done_calls += 1
 
         top_op_peaks = peaks[:3]
-        total_op_calls = max(1, len(top_op_peaks) * 2)
+        total_op_calls = max(1, len(top_op_peaks) * 3)
         done_ops = 0
         for pk in top_op_peaks:
             now_o = time.perf_counter()
             if now_o >= xover_dl:
                 break
-            op_slice = max(1.0, (xover_dl - now_o) / float(max(1, total_op_calls - done_ops)))
+            op_slice0 = max(1.0, (xover_dl - now_o) / float(max(1, total_op_calls - done_ops)))
             _register_cand(
-                territory_boundary_repartition(
-                    model, pk, budget, rng=rng, deadline=min(xover_dl, time.perf_counter() + op_slice)
+                post_bagua_macro_resweep(
+                    model, pk, budget, rng=rng, deadline=min(xover_dl, time.perf_counter() + op_slice0)
                 )
             )
+            done_ops += 1
+            now_o1 = time.perf_counter()
+            if now_o1 < xover_dl:
+                op_slice1 = max(1.0, (xover_dl - now_o1) / float(max(1, total_op_calls - done_ops)))
+                _register_cand(
+                    territory_boundary_repartition(
+                        model, pk, budget, rng=rng, deadline=min(xover_dl, time.perf_counter() + op_slice1)
+                    )
+                )
             done_ops += 1
             now_o2 = time.perf_counter()
             if now_o2 < xover_dl:
@@ -295,7 +331,6 @@ def aggregate_shard_routes(
         if rem_lns >= 0.4:
             seed_elites = select_diverse_peaks(model, list(all_candidates.values()), max_peaks=max(4, top_peaks), min_jaccard=min_jaccard)
             lns_budget = budget.with_overrides(total_seconds=rem_lns)
-            lns_trace: dict[str, Any] = {}
             refined = run_anytime_search(
                 model,
                 lns_budget,
@@ -303,8 +338,9 @@ def aggregate_shard_routes(
                 seed=seed + 7919,
                 telemetry_out=lns_trace,
             )
+            stage2_full_routes_evaluated += int(lns_trace.get("full_routes_evaluated", 0))
             for rc in refined:
-                _register_cand(rc)
+                _register_cand(rc, count_eval=False)
 
     final_peaks = select_diverse_peaks(
         model, list(all_candidates.values()), max_peaks=max(1, top_peaks), min_jaccard=min_jaccard
@@ -343,6 +379,12 @@ def aggregate_shard_routes(
         leaderboard_entries.append(telem)
 
     elapsed_total = round(time.perf_counter() - t0, 2)
+    stage2_kernel_evals = max(0, get_kernel_batch_eval_count() - k_eval_start)
+    stage2_portfolio_unique = len(all_candidates)
+    total_full_routes_eval = stage1_evals["stage1_full_routes_evaluated"] + stage2_full_routes_evaluated
+    total_kernel_batch_evals = stage1_evals["stage1_kernel_batch_evals"] + stage2_kernel_evals
+    total_portfolio_unique = max(stage2_portfolio_unique, stage1_evals["stage1_portfolio_unique_count"])
+
     champ_entry = {
         "file": champ_name,
         "action_sha256": hashlib.sha256(champ_text.encode("utf-8")).hexdigest(),
@@ -350,6 +392,9 @@ def aggregate_shard_routes(
         "peak_count": len(final_peaks),
         "gain_over_harvest": champion.pure_exp - initial_best.pure_exp,
         "elapsed_seconds": elapsed_total,
+        "full_routes_evaluated": int(total_full_routes_eval),
+        "kernel_batch_evals": int(total_kernel_batch_evals),
+        "portfolio_unique_count": int(total_portfolio_unique),
         **champ_rep,
     }
     (out_dir / "champion.json").write_text(
@@ -365,6 +410,16 @@ def aggregate_shard_routes(
         "gain_over_harvest": champion.pure_exp - initial_best.pure_exp,
         "elapsed_seconds": elapsed_total,
         "verified": True,
+        "full_routes_evaluated": int(total_full_routes_eval),
+        "kernel_batch_evals": int(total_kernel_batch_evals),
+        "portfolio_unique_count": int(total_portfolio_unique),
+        "stage1_shards_reported": int(stage1_evals["stage1_shards_reported"]),
+        "stage1_full_routes_evaluated": int(stage1_evals["stage1_full_routes_evaluated"]),
+        "stage1_kernel_batch_evals": int(stage1_evals["stage1_kernel_batch_evals"]),
+        "stage1_portfolio_unique_count": int(stage1_evals["stage1_portfolio_unique_count"]),
+        "stage2_full_routes_evaluated": int(stage2_full_routes_evaluated),
+        "stage2_kernel_batch_evals": int(stage2_kernel_evals),
+        "stage2_portfolio_unique_count": int(stage2_portfolio_unique),
         "peaks": leaderboard_entries,
         "shard_milestones": shard_milestones[:50],
     }
@@ -378,6 +433,7 @@ def aggregate_shard_routes(
         milestones=agg_milestones,
         notes=[
             f"Scanned **{len(route_files)}** route files -> **{harvested_count}** unique valid routes -> **{len(final_peaks)}** distinct topological peaks.",
+            f"Exact evaluation telemetry: **full_routes_evaluated={total_full_routes_eval:,}** (Stage 1: {stage1_evals['stage1_full_routes_evaluated']:,} across {stage1_evals['stage1_shards_reported']} shards + Stage 2: {stage2_full_routes_evaluated:,}), **kernel_batch_evals={total_kernel_batch_evals:,}** (Stage 1: {stage1_evals['stage1_kernel_batch_evals']:,} + Stage 2: {stage2_kernel_evals:,}), **portfolio_unique_count={total_portfolio_unique:,}**.",
             f"Champion strictly verified via sealed `RulesEngine` (`allow_gaps=False`, `track_trial_buffs=True`): **PureEXP={champ_rep['pure_exp']:,}**, Food={champ_rep['food_left']}, OTM={champ_rep['total_otm_food']:,}, Gain vs best raw shard: **+{champion.pure_exp - initial_best.pure_exp}**.",
             f"Aggregate wall time: **{elapsed_total}s** | Champion file: `{champ_name}`.",
         ],

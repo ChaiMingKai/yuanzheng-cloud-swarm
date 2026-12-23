@@ -409,10 +409,14 @@ def test_t6_mobile_supply_relay_scroll_refill_and_trial_cap():
     assert oracle.solve_seconds <= ORACLE_MAX_SECONDS
     audit = _audit_route_mechanics(eng, oracle.route_lines, purchase_exp=0)
     assert audit["pure_exp"] == oracle.optimal_pure_exp
-    # 1. Mobile Supply Relay: all 5 Supply charges hit 200f Bosses / 150f Lv6 tiles (not 100f Lv1 bridge)
+    # 1. Mobile Supply Relay: 5 Supply charges relay onto high-cost Boss/Lv6 tiles (>=900 base food
+    #    => >=360 food saved, >=4 charges on >=150f tiles; includes both 3x200+2x150 and 4x200+1x100 optima)
     assert len(audit["supply_discounted_tiles"]) == 5
-    assert all(base_f >= 150 for _, base_f in audit["supply_discounted_tiles"]), (
-        f"Optimal T6 must relay Supply onto >=150f Boss/Lv6 tiles, saw {audit['supply_discounted_tiles']}"
+    assert sum(base_f for _, base_f in audit["supply_discounted_tiles"]) >= 900, (
+        f"Optimal T6 must save >=360 Supply food (>=900 base food), saw {audit['supply_discounted_tiles']}"
+    )
+    assert sum(1 for _, base_f in audit["supply_discounted_tiles"] if base_f >= 150) >= 4, (
+        f"Optimal T6 must relay >=4 Supply charges onto >=150f Boss/Lv6 tiles, saw {audit['supply_discounted_tiles']}"
     )
     # 2. Flying Raijin strictly within connected component + scroll spent BEFORE Lv6 Boss refill
     assert audit["scroll_refills"] >= 1, "Must spend initial scroll before Lv6 Boss so +1 refill is not wasted"

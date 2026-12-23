@@ -27,6 +27,7 @@ from solver._fast_kernel import (
     ST_WM_BONUS,
     encode_route_lines,
     fast_daily_otm_hotspots,
+    get_kernel_batch_eval_count,
     get_kernel_tables,
     kernel_replay_stream,
     make_bfs_scratch,
@@ -41,6 +42,7 @@ from solver.search_core.operators import (
     corridor_block_destroy_repair,
     cross_topology_crossover,
     jaccard_distance,
+    post_bagua_macro_resweep,
     route_topology_fingerprint,
     territory_boundary_repartition,
 )
@@ -431,6 +433,8 @@ def run_anytime_search(
     eff_seed = (seed * PERCENT_BASE) + shard_index * (1 + shard_count)
     rng = random.Random(eff_seed)
     global_ub = _global_admissible_ub(model, budget)
+    k_eval_start = get_kernel_batch_eval_count()
+    full_routes_evaluated = 0
     portfolio: dict[tuple[str, ...], RouteCandidate] = {}
     milestones: list[dict[str, Any]] = []
     used_priors: set[str] = set()
@@ -441,8 +445,11 @@ def run_anytime_search(
     best_seen_key: tuple[int, int, int] | None = None
 
     def _record(cand: RouteCandidate | None, tag: str | None = None) -> RouteCandidate | None:
-        nonlocal best_seen_key, last_improve_ts, last_switch_ts
-        if cand is None or (verified := _verify_on_fast_sim(model, cand, tag=tag)) is None:
+        nonlocal best_seen_key, last_improve_ts, last_switch_ts, full_routes_evaluated
+        if cand is None:
+            return None
+        full_routes_evaluated += 1
+        if (verified := _verify_on_fast_sim(model, cand, tag=tag)) is None:
             return None
         key = tuple(verified.lines)
         if key not in portfolio or verified.rank_key > portfolio[key].rank_key:
@@ -476,6 +483,8 @@ def run_anytime_search(
         if (rem_after_ckpt := deadline - time.perf_counter()) > 1.0 / float(PERCENT_BASE):
             init_share = rem_after_ckpt / float(max(2, budget.bound_relaxation_passes // 2 + 1))
             init_sec = max(1.0 / float(PERCENT_BASE), min(init_share, budget.master_milp_seconds * 2.0))
+            if model.num_tiles > 200 and rem_after_ckpt > 12.0:
+                init_sec = max(init_sec, min(rem_after_ckpt * 0.28, 28.0))
             m_budget = replace(
                 budget.with_overrides(total_seconds=init_sec),
                 master_milp_seconds=min(init_sec * 0.5, budget.master_milp_seconds),
@@ -526,7 +535,7 @@ def run_anytime_search(
 
     if not had_seed and best.pure_exp < global_ub and (rem_init := deadline - time.perf_counter()) > 1.0 / float(PERCENT_BASE):
         if model.num_tiles > 200:
-            surg_init_dl = time.perf_counter() + min(rem_init * 0.25, 0.8)
+            surg_init_dl = time.perf_counter() + (min(rem_init * 0.14, 4.5) if rem_init > 20.0 else min(rem_init * 0.25, 1.2))
             for s_i, sc_c in enumerate(sorted(portfolio.values(), key=lambda c: c.rank_key, reverse=True)[:3]):
                 if time.perf_counter() >= surg_init_dl:
                     break
@@ -536,6 +545,13 @@ def run_anytime_search(
                 )
                 if (v_lf := _record(c_lf, tag="cold_surg")) is not None and v_lf.rank_key > best.rank_key:
                     best = current = v_lf
+            if (rem_rs := deadline - time.perf_counter()) > 3.0:
+                rs_dl = time.perf_counter() + min(rem_rs * 0.25, 3.2)
+                rs_init = post_bagua_macro_resweep(
+                    model, best, budget, rng=random.Random(eff_seed + 503), deadline=rs_dl
+                )
+                if (v_rs := _record(rs_init, tag=rs_init.tag if rs_init else None)) is not None and v_rs.rank_key > best.rank_key:
+                    best = current = v_rs
         else:
             sub_b = _clamp_subproblem_budget(budget, min(rem_init * 0.5, budget.subproblem_seconds))
             v0 = _record(
@@ -628,7 +644,7 @@ def run_anytime_search(
                 for fc in fresh:
                     vf = _record(fc, tag=fc.tag)
                     if vf is not None:
-                        q_f = min(switch_dl, time.perf_counter() + 1.0)
+                        q_f = min(switch_dl, time.perf_counter() + 1.2)
                         sf = surgical_leaf_swap_and_graft(
                             model,
                             optimize_route_otm_and_scrolls(model, vf, budget=budget, deadline=q_f),
@@ -638,15 +654,26 @@ def run_anytime_search(
                         )
                         vsf = _record(sf, tag=f"stall_sw_{stall_switches}")
                         chosen_f = vsf if (vsf is not None and vsf.rank_key > vf.rank_key) else vf
+                        # Also test a post-Bagua solid-hull resweep on strong fresh Day 1-14 openings!
+                        if time.perf_counter() < switch_dl and chosen_f.pure_exp >= best.pure_exp - 900:
+                            rs_f = post_bagua_macro_resweep(
+                                model, chosen_f, budget, rng=rng, deadline=min(switch_dl, time.perf_counter() + 1.5)
+                            )
+                            if (vrs := _record(rs_f, tag=f"stall_resweep_{stall_switches}")) is not None and vrs.rank_key > chosen_f.rank_key:
+                                chosen_f = vrs
                         current = chosen_f
                         if chosen_f.rank_key > best.rank_key:
                             best = chosen_f
             else:
-                # Heavy macro destroy restart via territory repartition or corridor block destroy
+                # Heavy macro destroy restart via post-Bagua resweep, corridor destroy, or repartition
                 restarted = (
-                    corridor_block_destroy_repair(model, current, budget, rng=rng, deadline=switch_dl)
-                    if stall_switches % 2 == 1
-                    else territory_boundary_repartition(model, current, budget, rng=rng, deadline=switch_dl)
+                    post_bagua_macro_resweep(model, current, budget, rng=rng, deadline=switch_dl)
+                    if stall_switches % 3 == 0
+                    else (
+                        corridor_block_destroy_repair(model, current, budget, rng=rng, deadline=switch_dl)
+                        if stall_switches % 3 == 1
+                        else territory_boundary_repartition(model, current, budget, rng=rng, deadline=switch_dl)
+                    )
                 )
                 if (vr := _record(restarted, tag=f"stall_restart_{stall_switches}")) is not None:
                     current = vr
@@ -705,11 +732,11 @@ def run_anytime_search(
             elif _accept_candidate(current, verified, temp, rng):
                 current = verified
 
-        # On large maps: run high-speed graph macro operators + bitboard surgical refinement EVERY agile round!
+        # On large maps: run high-speed graph macro operators + Day 1-14 opening exploration + bitboard surgery!
         if model.num_tiles > 100 and (rem_op := lns_deadline - time.perf_counter()) > 0.25:
             op_budget_s = min(rem_op * 0.65, max(1.0, agile_slice))
             op_dl = time.perf_counter() + op_budget_s
-            op_slot = (it + shard_index) % 4
+            op_slot = (it + shard_index) % 5
             op_cand: RouteCandidate | None = None
             if op_slot == 0:
                 op_cand = territory_boundary_repartition(model, current, budget, rng=rng, deadline=op_dl)
@@ -721,12 +748,15 @@ def run_anytime_search(
                 if partner is not None:
                     cut_d = rng.randint(max(2, model.season_days // 6), max(3, (model.season_days * 4) // 5))
                     op_cand = cross_topology_crossover(model, best, partner, budget, cut_day=cut_d, rng=rng, deadline=op_dl)
+            elif op_slot == 3 and model.season_days >= 10:
+                rs_op_dl = min(lns_deadline, time.perf_counter() + min(rem_op * 0.72, max(2.2, agile_slice)))
+                op_cand = post_bagua_macro_resweep(model, current, budget, rng=rng, deadline=rs_op_dl)
             else:
-                # Fresh bitboard surgical leaf/pair swap + OTM/scroll compression + randomized gene exploration
-                if is_large_map and not had_seed and (it % 4 == 3) and all_avail_priors:
+                # Fresh Day 1-14 opening & gene exploration + bitboard surgical leaf/pair swap
+                if is_large_map and not had_seed and all_avail_priors:
                     pick_p = all_avail_priors[(shard_index + it) % len(all_avail_priors)]
                     used_priors.add(pick_p)
-                    g_b = replace(budget, master_portfolio_size=1, total_seconds=max(0.4, op_dl - time.perf_counter()))
+                    g_b = replace(budget, master_portfolio_size=1, total_seconds=max(0.4, (op_dl - time.perf_counter()) * 0.5))
                     for fc in generate_portfolio_from_registry(
                         model,
                         g_b,
@@ -737,8 +767,19 @@ def run_anytime_search(
                         deadline=op_dl,
                     ):
                         vf = _record(fc, tag=fc.tag)
-                        if vf is not None and vf.rank_key > best.rank_key:
-                            best = current = vf
+                        if vf is not None:
+                            if vf.rank_key > best.rank_key:
+                                best = current = vf
+                            elif vf.pure_exp >= best.pure_exp - 700 and time.perf_counter() < op_dl:
+                                sf_open = surgical_leaf_swap_and_graft(
+                                    model,
+                                    optimize_route_otm_and_scrolls(model, vf, budget=budget, deadline=op_dl),
+                                    budget=budget,
+                                    rng=rng,
+                                    deadline=op_dl,
+                                )
+                                if (vsfo := _record(sf_open, tag=f"{fc.tag}+surg")) is not None and vsfo.rank_key > best.rank_key:
+                                    best = current = vsfo
                 if time.perf_counter() < op_dl:
                     op_cand = surgical_leaf_swap_and_graft(
                         model,
@@ -766,6 +807,7 @@ def run_anytime_search(
             best = polished
 
     if telemetry_out is not None:
+        kernel_batch_evals = max(0, get_kernel_batch_eval_count() - k_eval_start)
         telemetry_out.clear()
         telemetry_out.update(
             {
@@ -775,6 +817,8 @@ def run_anytime_search(
                 "stop_reason": stop_reason,
                 "used_priors": sorted(used_priors),
                 "milestones": milestones,
+                "full_routes_evaluated": int(full_routes_evaluated),
+                "kernel_batch_evals": int(kernel_batch_evals),
                 "portfolio_unique_count": len(portfolio),
             }
         )

@@ -11,3 +11,4 @@ networkx>=3.0
 
 # Testing
 pytest>=8.0
+PyYAML>=6.0

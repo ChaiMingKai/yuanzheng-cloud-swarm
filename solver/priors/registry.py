@@ -349,14 +349,51 @@ def generate_portfolio_from_registry(
 
 
 def perturb_gene(gene: PriorGene, rng_val: float, variant_idx: int) -> PriorGene:
-    """Create a deterministic gene perturbation for multi-sample / stall-switch exploration."""
-    delta = (rng_val - 0.5) * 0.036
+    """Create a deterministic gene perturbation for multi-sample / stall-switch & opening exploration."""
+    # Deterministic secondary quasi-random projections in [0, 1) from (rng_val, variant_idx)
+    r1 = float(rng_val)
+    r2 = (r1 * 1.61803398875 + float(variant_idx) * 0.38196601125) % 1.0
+    r3 = (r1 * 2.41421356237 + float(variant_idx) * 0.29289321881) % 1.0
+    delta = (r1 - 0.5) * 0.036
+
+    new_buy_delay = gene.buy_delay_steps
+    if gene.buy_delay_steps > 0:
+        shift_b = int(round((r2 - 0.5) * 6.0))
+        new_buy_delay = max(1, min(14, gene.buy_delay_steps + shift_b))
+
+    new_extra_list: list[tuple[str, float]] = []
+    for k, v in gene.extra:
+        fv = float(v)
+        if k == "tower_defer_frac":
+            nv = max(0.0, min(0.85, fv + (r2 - 0.5) * 0.40))
+        elif k == "camp_branch_cap":
+            nv = max(350.0, min(1300.0, fv + (r3 - 0.5) * 320.0))
+        elif k == "low_eff_cutoff_ratio":
+            nv = max(0.75, min(0.99, fv + (r2 - 0.5) * 0.04))
+        elif k == "merchant_magnet":
+            nv = max(40.0, min(160.0, fv + (r3 - 0.5) * 45.0))
+        elif k == "steiner_mode":
+            nv = float((int(round(fv)) + variant_idx) % 3)
+        elif k == "camp_blitz_mode":
+            nv = float((int(round(fv)) + variant_idx) % 3)
+        elif k == "sync_wm_bagua":
+            nv = 1.0 if ((int(round(fv)) + (1 if r3 > 0.78 else 0)) % 2 == 1) else 0.0
+        elif k == "relay_steps_t1" and new_buy_delay > 0:
+            nv = float(max(0, min(10, int(round(fv + (r3 - 0.5) * 4.0)))))
+        else:
+            nv = fv
+        new_extra_list.append((k, nv))
+
     return replace(
         gene,
         name=f"{gene.name}_v{variant_idx}",
         food_shadow_offset=max(-0.045, min(0.045, gene.food_shadow_offset + delta)),
-        milestone_horizon_frac=max(0.0, min(0.65, gene.milestone_horizon_frac + (rng_val - 0.5) * 0.14)),
-        otm_cleanliness=max(1.2, gene.otm_cleanliness * (0.85 + 0.30 * rng_val)),
+        milestone_horizon_frac=max(0.0, min(0.65, gene.milestone_horizon_frac + (r1 - 0.5) * 0.14)),
+        otm_cleanliness=max(1.2, gene.otm_cleanliness * (0.85 + 0.30 * r1)),
+        camp_priority_weight=max(0.0, gene.camp_priority_weight * (0.82 + 0.36 * r2)),
+        buy_delay_steps=new_buy_delay,
+        tail_food_slack=max(1.04, min(1.22, gene.tail_food_slack + (r3 - 0.5) * 0.06)),
+        extra=tuple(new_extra_list),
     )
 
 
