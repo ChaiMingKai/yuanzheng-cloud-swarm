@@ -1228,35 +1228,84 @@ def _build_unbiased_solid_hull(
     good_or_occ = {
         u for u in range(n) if ((occ >> u) & 1) or (u in keep and ttypes[u] == TILE_BATTLE and eff[u] >= sub_cut)
     }
-    br_c = [1e12] * n
-    br_e = [0.0] * n
-    pqm: list[tuple[float, int]] = []
-    for u in good_or_occ:
-        br_c[u] = 0.0
-        br_e[u] = 0.0
-        pqm.append((0.0, u))
-    heapq.heapify(pqm)
-    while pqm:
-        dc, cu = heapq.heappop(pqm)
-        if dc > br_c[cu]:
-            continue
-        for nb in adj[cu]:
-            if nb not in keep:
+    # Joint Merchant-Cluster Steiner Protection (evaluates shared-bridge Merchant clusters jointly)
+    open_merchs = {u_m for u_m in m.merchant_indices if u_m in keep}
+    tree_roots = set(good_or_occ)
+    rem_m = open_merchs - tree_roots
+    merch_parent: dict[int, int] = {}
+    merch_bc: dict[int, float] = {}
+    merch_be: dict[int, float] = {}
+    while rem_m:
+        br_c = [1e12] * n
+        br_e = [0.0] * n
+        par_m = [-1] * n
+        src_m = [-1] * n
+        pqm: list[tuple[float, int]] = []
+        for u in tree_roots:
+            br_c[u] = 0.0
+            src_m[u] = u
+            pqm.append((0.0, u))
+        heapq.heapify(pqm)
+        hit = -1
+        while pqm:
+            dc, cu = heapq.heappop(pqm)
+            if dc > br_c[cu]:
                 continue
-            sc_n = 0.0 if ttypes[nb] == TILE_MERCHANT else cost[nb]
-            se_n = 0.0 if ttypes[nb] == TILE_MERCHANT else float(m.resolve_base_exp[nb])
-            nc = dc + sc_n
-            if nc < br_c[nb]:
-                br_c[nb] = nc
-                br_e[nb] = br_e[cu] + se_n
-                heapq.heappush(pqm, (nc, nb))
-    for u_m in m.merchant_indices:
-        if u_m in keep:
-            tmc = cost[u_m] + br_c[u_m]
-            tme = float(m.resolve_base_exp[u_m]) + br_e[u_m]
-            if br_c[u_m] >= 1e11 or (tme / max(1.0, tmc)) < f_shadow * 1.03:
-                protected.discard(u_m)
-                eff[u_m] = sub_cut * 0.99
+            if cu in rem_m:
+                hit = cu
+                break
+            for nb in adj[cu]:
+                if nb not in keep:
+                    continue
+                sc_n = 0.0 if nb in tree_roots else (0.0 if ttypes[nb] == TILE_MERCHANT else cost[nb])
+                se_n = 0.0 if nb in tree_roots else (0.0 if ttypes[nb] == TILE_MERCHANT else float(m.resolve_base_exp[nb]))
+                nc = dc + sc_n
+                if nc < br_c[nb]:
+                    br_c[nb] = nc
+                    br_e[nb] = br_e[cu] + se_n
+                    par_m[nb] = cu
+                    src_m[nb] = src_m[cu]
+                    heapq.heappush(pqm, (nc, nb))
+        if hit < 0:
+            break
+        if src_m[hit] != hit:
+            merch_parent[hit] = src_m[hit]
+        merch_bc[hit] = cost[hit] + br_c[hit]
+        merch_be[hit] = float(m.resolve_base_exp[hit]) + br_e[hit]
+        cur_m = hit
+        while cur_m >= 0 and cur_m not in tree_roots:
+            tree_roots.add(cur_m)
+            cur_m = par_m[cur_m]
+        rem_m.discard(hit)
+
+    ch_m: dict[int, list[int]] = {u_m: [] for u_m in open_merchs}
+    for u_m, p_m in merch_parent.items():
+        if p_m in ch_m and p_m != u_m:
+            ch_m[p_m].append(u_m)
+    memo_m: dict[int, tuple[float, float]] = {}
+
+    def _sub_m_roi(u_m: int, vis_m: set[int]) -> tuple[float, float]:
+        if u_m in memo_m:
+            return memo_m[u_m]
+        vis_m.add(u_m)
+        te = merch_be.get(u_m, float(m.resolve_base_exp[u_m]))
+        tc = merch_bc.get(u_m, cost[u_m])
+        for c_m in ch_m.get(u_m, ()):
+            if c_m in vis_m:
+                continue
+            ce, cc = _sub_m_roi(c_m, vis_m)
+            if ce / max(1.0, cc) >= f_shadow * 1.005:
+                te += ce
+                tc += cc
+        vis_m.discard(u_m)
+        memo_m[u_m] = (te, tc)
+        return te, tc
+
+    for u_m in open_merchs:
+        te, tc = _sub_m_roi(u_m, set())
+        if u_m not in merch_bc or (te / max(1.0, tc)) < f_shadow * 1.005:
+            protected.discard(u_m)
+            eff[u_m] = sub_cut * 0.98
 
     tot_f = sum(cost[u] for u in keep if ttypes[u] != TILE_PORTAL)
     deg = [sum(1 for nb in adj[u] if (alive >> nb) & 1) if u in keep else 0 for u in range(n)]
@@ -1429,8 +1478,79 @@ def _execute_resweep_solid_hull(
     portal_hops: dict[int, int] = {t.team_id: 0 for t in unlocked}
     claim_pos: dict[int, tuple[int, int]] = {}
     was_buf: dict[int, bool] = {t.team_id: False for t in unlocked}
+    team_popped_wt: dict[int, int] = {t.team_id: -1 for t in sim.teams}
     bridged_sp: set[int] = set()
     prot_bridge: set[int] = set()
+
+    def _resweep_exact_scroll_tsp(
+        team_obj: FastTeam,
+        targets: list[int],
+        w_map: dict[int, tuple[int, str]],
+        f_set: set[int],
+        uf: int,
+        co: int,
+    ) -> tuple[int, str] | None:
+        if not targets:
+            return None
+        has_s = team_obj.has_buff(BUFF_KIND_SUPPLY)
+        rem_c = team_obj.buff_remaining(BUFF_KIND_WAR_MERIT)
+        if len(targets) > 7:
+            targets = sorted(
+                targets,
+                key=lambda u: (
+                    0 if m.grants_scroll[u] else 1,
+                    w_map[u][0] if u in w_map else int(m.hex_dist[team_obj.tile_idx, u]) * co,
+                ),
+            )[:7]
+        k = len(targets)
+        max_take = min(k, max(1, rem_c))
+        gr = [1 if m.grants_scroll[u] else 0 for u in targets]
+        ch_l = [0 if m.tile_type[u] == TILE_TRAINING else m.challenge_food(u, has_bagua=sim.has_bagua, has_supply=has_s) for u in targets]
+        inf_v = 10**9
+        w0 = [
+            (0 if w_map[u][1] == "CONTINUOUS_EXPANSION" else max(0, w_map[u][0] - uf))
+            if (u in w_map and sim.food >= w_map[u][0] + ch_l[i])
+            else inf_v
+            for i, u in enumerate(targets)
+        ]
+        f0 = [(u in f_set and sim.food >= ch_l[i]) for i, u in enumerate(targets)]
+        pw = [[int(m.hex_dist[targets[i], targets[j]]) * co for j in range(k)] for i in range(k)]
+        ms = m.max_scrolls
+        isc = sim.scrolls
+        dp: dict[tuple[int, int, int], tuple[int, int, int]] = {}
+        for i in range(k):
+            bt = 1 << i
+            if w0[i] < inf_v:
+                st = (bt, i, min(ms, isc + gr[i]))
+                if st not in dp or w0[i] < dp[st][0]:
+                    dp[st] = (w0[i], i, 0)
+            if isc > 0 and f0[i]:
+                st = (bt, i, min(ms, isc - 1 + gr[i]))
+                if st not in dp or 0 < dp[st][0]:
+                    dp[st] = (0, i, 1)
+        cur_l = dp
+        for _ in range(1, max_take):
+            nxt_l: dict[tuple[int, int, int], tuple[int, int, int]] = {}
+            for (mk, ls, sc_n), (csf, fi, ffl) in cur_l.items():
+                for j in range(k):
+                    if (mk >> j) & 1:
+                        continue
+                    nmk = mk | (1 << j)
+                    stw = (nmk, j, min(ms, sc_n + gr[j]))
+                    cw = csf + pw[ls][j]
+                    if stw not in nxt_l or cw < nxt_l[stw][0]:
+                        nxt_l[stw] = (cw, fi, ffl)
+                    if sc_n > 0:
+                        stf = (nmk, j, min(ms, sc_n - 1 + gr[j]))
+                        if stf not in nxt_l or csf < nxt_l[stf][0]:
+                            nxt_l[stf] = (csf, fi, ffl)
+            if not nxt_l:
+                break
+            cur_l = nxt_l
+        if not cur_l:
+            return None
+        _, (_, fi, ffl) = min(cur_l.items(), key=lambda kv: (kv[1][0], -kv[0][2], -m.resolve_wm_bonus_exp[targets[kv[1][1]]]))
+        return targets[fi], ("fly" if ffl else "walk")
 
     def _claim_nearest_resweep_pocket(team_obj: FastTeam, avoid_mask: int, max_claim: int = 120) -> list[int]:
         cur_c = m.component_id[team_obj.tile_idx]
@@ -1612,16 +1732,32 @@ def _execute_resweep_solid_hull(
                     all_d = set(w_b) | f_b
                     loc_hwm = []
                     if has_wm_b:
+                        anc_w = team_popped_wt.get(tid, -1)
+                        anc_u = anc_w if anc_w >= 0 else t.tile_idx
                         for d in all_d:
                             if not (_tile_is_actionable(sim, d) and int(m.resolve_wm_bonus_exp[d]) >= hwm_cut and _team_can_admit(m, t, d)):
                                 continue
-                            if d in w_b:
-                                od = 0 if w_b[d][1] == "CONTINUOUS_EXPANSION" else max(0, w_b[d][0] - unocc_f)
-                                if od > 9 * c_occ and open_wm:
-                                    d_ow = min(int(m.portal_dist[w, d]) for w in open_wm)
-                                    if d_ow * c_occ * 1.25 < od:
-                                        continue
+                            if has_sup_b and m.tile_type[d] == TILE_TRAINING:
+                                continue
+                            if m.component_id[d] != m.component_id[t.tile_idx]:
+                                continue
+                            if open_wm:
+                                da = int(m.portal_dist[anc_u, d])
+                                d_ow = min(int(m.portal_dist[w, d]) for w in open_wm)
+                                if da > 9 and d_ow + 3 < da:
+                                    continue
                             loc_hwm.append(d)
+                    if has_wm_b and loc_hwm:
+                        tsp_pick = _resweep_exact_scroll_tsp(t, loc_hwm, w_b, f_b, unocc_f, c_occ)
+                        if tsp_pick is not None:
+                            ok_t = (
+                                (sim.step_scroll(tid, tsp_pick[0]) and sim.resolve_current_tile(tid))
+                                if tsp_pick[1] == "fly"
+                                else (sim.step_walk(tid, tsp_pick[0]) and sim.resolve_current_tile(tid))
+                            )
+                            if ok_t:
+                                progressed = True
+                                continue
                     best_fly_b = -1
                     if has_wm_b and sim.scrolls > 0 and loc_hwm:
                         fc = []
@@ -1711,6 +1847,7 @@ def _execute_resweep_solid_hull(
 
                 # 2. Unbuffed: Ready Watchtower Pop + 0-OTM Opportunistic Gems
                 if not t.has_buff(BUFF_KIND_WAR_MERIT) and not t.has_buff(BUFF_KIND_SUPPLY):
+                    team_popped_wt[tid] = -1
                     rwts = (
                         ([w for w in open_wm if w in ready_wm_s and m.component_id[w] == m.component_id[t.tile_idx]] if (wm_ready and not any_wm) else [])
                         + ([w for w in open_sup if m.component_id[w] == m.component_id[t.tile_idx]] if (sup_ready and not any_sup) else [])
@@ -1732,6 +1869,8 @@ def _execute_resweep_solid_hull(
                                     if bw is None or wcw < bw[0]:
                                         bw = (wcw, wu, wfw)
                         if bw is not None and sim.step_walk(tid, bw[1], family=bw[2]) and sim.resolve_current_tile(tid):
+                            if m.watchtower_by_idx[bw[1]].buff_kind == BUFF_KIND_WAR_MERIT:
+                                team_popped_wt[tid] = bw[1]
                             progressed = True
                             continue
                     if (sim.occupied_mask >> t.tile_idx) & 1:
