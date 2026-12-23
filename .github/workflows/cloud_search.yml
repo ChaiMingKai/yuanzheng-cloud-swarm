@@ -132,7 +132,7 @@ jobs:
             tests/test_repo_hygiene.py \
             tests/test_architecture_isolation.py
           python -B -m solver priors
-          python -B -c "from solver.model import SeasonModel, ScenarioSpec; from solver._fast_kernel import build_day_checkpoints, encode_route_lines, eval_skip_candidates_batch, get_kernel_tables, kernel_replay_stream, make_bfs_scratch, make_state_pack; m=SeasonModel.from_scenario(ScenarioSpec(26, 0)); lines=['DAY 1', 'END_DAY']; enc=encode_route_lines(m, lines); kt=get_kernel_tables(m); kernel_replay_stream(enc.ops, enc.tids, enc.args, -1, kt, make_state_pack(kt), make_bfs_scratch(kt)); ck,_,_=build_day_checkpoints(m, enc); eval_skip_candidates_batch(m, enc, ck, [(1, (0,))], parallel=False); eval_skip_candidates_batch(m, enc, ck, [(1, (0,))], parallel=True); print('NUMBA_CACHE_WARMED')"
+          python -B -c "from solver.model import SeasonModel, ScenarioSpec; from solver._fast_kernel import build_day_checkpoints, encode_route_lines, eval_skip_candidates_batch, get_kernel_tables, kernel_replay_stream, make_bfs_scratch, make_state_pack; m=SeasonModel.from_scenario(ScenarioSpec(26, 0)); lines=['Day1', 'END_DAY']; enc=encode_route_lines(m, lines); kt=get_kernel_tables(m); kernel_replay_stream(enc.ops, enc.tids, enc.args, -1, kt, make_state_pack(kt), make_bfs_scratch(kt)); ck,_,_=build_day_checkpoints(m, enc); eval_skip_candidates_batch(m, enc, ck, [(1, (0,))], parallel=False); eval_skip_candidates_batch(m, enc, ck, [(1, (0,))], parallel=True); print('NUMBA_CACHE_WARMED')"
 
   explore:
     name: Stage 1 - Explore Shard ${{ matrix.shard }}
