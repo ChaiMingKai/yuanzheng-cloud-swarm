@@ -30,14 +30,14 @@ class MonotoneSectorSnakePlugin(PriorPlugin):
         scope="large",
         default_genes=(
             PriorGene(
-                name="snake_shared_mid50",
+                name="snake_shared_clean_mid58",
                 bagua_first=True,
                 bagua_aggression=2.6,
-                otm_cleanliness=3.9,
+                otm_cleanliness=4.0,
                 max_otm_steps=5,
                 portal_otm_max_steps=8,
                 preserve_high_wm_threshold=115,
-                camp_priority_weight=2.2,
+                camp_priority_weight=2.3,
                 camp_min_food_threshold=150,
                 team_spread_mode="balanced_voronoi",
                 milestone_horizon_frac=0.25,
@@ -47,20 +47,92 @@ class MonotoneSectorSnakePlugin(PriorPlugin):
                 tail_food_slack=1.12,
                 tail_otm_abort_steps=11,
                 extra=(
-                    ("budget_slack", 0.968),
-                    ("camp_branch_cap", 840.0),
+                    ("budget_slack", 0.978),
+                    ("camp_branch_cap", 860.0),
                     ("grab_start_swift", 1.0),
+                    ("hull_smooth_w", 0.0),
+                    ("hull_tooth_w", 0.0),
                     ("low_eff_cutoff_ratio", 0.955),
                     ("max_wt_pop_otm", 4.0),
+                    ("pocket_close_max", 0.0),
                     ("relay_steps_t1", 6.0),
+                    ("starve_reanchor_cap", 0.0),
                     ("steiner_exp_w", 0.45),
-                    ("steiner_lv_pen", 38.0),
+                    ("steiner_lv_pen", 40.0),
                     ("steiner_mode", 2.0),
-                    ("tower_defer_frac", 0.48),
+                    ("tower_defer_frac", 0.58),
                 ),
             ),
             PriorGene(
-                name="snake_compfirst_mid60",
+                name="snake_shared_pk2_mid58",
+                bagua_first=True,
+                bagua_aggression=2.6,
+                otm_cleanliness=4.0,
+                max_otm_steps=5,
+                portal_otm_max_steps=8,
+                preserve_high_wm_threshold=115,
+                camp_priority_weight=2.3,
+                camp_min_food_threshold=150,
+                team_spread_mode="balanced_voronoi",
+                milestone_horizon_frac=0.25,
+                food_shadow_offset=0.0,
+                prog_weight=28.0,
+                buy_delay_steps=8,
+                tail_food_slack=1.12,
+                tail_otm_abort_steps=10,
+                extra=(
+                    ("budget_slack", 0.968),
+                    ("camp_branch_cap", 860.0),
+                    ("grab_start_swift", 1.0),
+                    ("hull_smooth_w", 0.0),
+                    ("hull_tooth_w", 0.0),
+                    ("low_eff_cutoff_ratio", 0.955),
+                    ("max_wt_pop_otm", 4.0),
+                    ("pocket_close_max", 2.0),
+                    ("relay_steps_t1", 6.0),
+                    ("starve_reanchor_cap", 0.0),
+                    ("steiner_exp_w", 0.45),
+                    ("steiner_lv_pen", 40.0),
+                    ("steiner_mode", 2.0),
+                    ("tower_defer_frac", 0.58),
+                ),
+            ),
+            PriorGene(
+                name="snake_shared_noswift_lowlv1",
+                bagua_first=True,
+                bagua_aggression=2.6,
+                otm_cleanliness=4.0,
+                max_otm_steps=5,
+                portal_otm_max_steps=8,
+                preserve_high_wm_threshold=115,
+                camp_priority_weight=2.3,
+                camp_min_food_threshold=150,
+                team_spread_mode="balanced_voronoi",
+                milestone_horizon_frac=0.25,
+                food_shadow_offset=0.0,
+                prog_weight=28.0,
+                buy_delay_steps=8,
+                tail_food_slack=1.12,
+                tail_otm_abort_steps=10,
+                extra=(
+                    ("budget_slack", 0.974),
+                    ("camp_branch_cap", 860.0),
+                    ("grab_start_swift", 0.0),
+                    ("hull_smooth_w", 0.006),
+                    ("hull_tooth_w", 0.005),
+                    ("low_eff_cutoff_ratio", 0.955),
+                    ("max_wt_pop_otm", 4.0),
+                    ("pocket_close_max", 2.0),
+                    ("relay_steps_t1", 6.0),
+                    ("starve_reanchor_cap", 4.0),
+                    ("steiner_exp_w", 0.45),
+                    ("steiner_lv_pen", 120.0),
+                    ("steiner_mode", 2.0),
+                    ("tower_defer_frac", 0.55),
+                ),
+            ),
+            PriorGene(
+                name="snake_compfirst_smooth_mid58",
                 bagua_first=True,
                 bagua_aggression=2.6,
                 otm_cleanliness=4.0,
@@ -80,49 +152,23 @@ class MonotoneSectorSnakePlugin(PriorPlugin):
                     ("budget_slack", 0.978),
                     ("camp_branch_cap", 860.0),
                     ("grab_start_swift", 1.0),
+                    ("hull_smooth_w", 0.008),
+                    ("hull_tooth_w", 0.006),
                     ("low_eff_cutoff_ratio", 0.955),
                     ("max_wt_pop_otm", 4.0),
+                    ("pocket_close_max", 3.0),
                     ("relay_steps_t1", 8.0),
+                    ("starve_reanchor_cap", 4.0),
                     ("steiner_exp_w", 0.45),
                     ("steiner_lv_pen", 40.0),
                     ("steiner_mode", 1.0),
-                    ("tower_defer_frac", 0.60),
-                ),
-            ),
-            PriorGene(
-                name="snake_disjoint_late68",
-                bagua_first=True,
-                bagua_aggression=2.5,
-                otm_cleanliness=3.8,
-                max_otm_steps=5,
-                portal_otm_max_steps=8,
-                preserve_high_wm_threshold=115,
-                camp_priority_weight=2.1,
-                camp_min_food_threshold=150,
-                team_spread_mode="balanced_voronoi",
-                milestone_horizon_frac=0.28,
-                food_shadow_offset=0.002,
-                prog_weight=30.0,
-                buy_delay_steps=6,
-                tail_food_slack=1.12,
-                tail_otm_abort_steps=10,
-                extra=(
-                    ("budget_slack", 0.982),
-                    ("camp_branch_cap", 820.0),
-                    ("grab_start_swift", 1.0),
-                    ("low_eff_cutoff_ratio", 0.955),
-                    ("max_wt_pop_otm", 5.0),
-                    ("relay_steps_t1", 6.0),
-                    ("steiner_exp_w", 0.45),
-                    ("steiner_lv_pen", 38.0),
-                    ("steiner_mode", 0.0),
-                    ("tower_defer_frac", 0.68),
+                    ("tower_defer_frac", 0.58),
                 ),
             ),
         ),
         is_control=False,
         priority_small=0,
-        priority_large=101,
+        priority_large=103,
     )
 
     def supports(self, model: SeasonModel) -> bool:
@@ -142,40 +188,55 @@ class MonotoneSectorSnakePlugin(PriorPlugin):
     ) -> list[RouteCandidate]:
         out: list[RouteCandidate] = []
         genes = self.spec.default_genes
-        defer_grid = (0.38, 0.50, 0.60, 0.70)
-        slack_grid = (0.962, 0.972, 0.980, 0.988)
+        defer_grid = (0.42, 0.52, 0.58, 0.66)
+        slack_grid = (0.958, 0.968, 0.974, 0.978, 0.982)
+        mode_grid = (2.0, 2.0, 1.0, 2.0, 0.0)
+        lv_pen_grid = (38.0, 45.0, 80.0, 125.0)
+        smooth_grid = (0.0, 0.0, 0.005, 0.008)
+        pk_grid = (0.0, 2.0, 3.0, 0.0)
         for i in range(max(1, int(count))):
             if out and deadline is not None and time.perf_counter() >= deadline:
                 break
             rng = make_prior_rng(seed, shard_index, shard_count, i + 179)
             base_g = gene_override if gene_override is not None else genes[(shard_index + i) % len(genes)]
-            if i == 0 and shard_index == 0 and seed == 0 and gene_override is None:
+            is_round0_default = i == 0 and (seed == 0 or (0 <= seed < 160 and seed % 13 == 0))
+            if gene_override is not None or is_round0_default:
                 g = base_g
             else:
                 g = perturb_gene(base_g, rng.random(), i)
                 d_choice = defer_grid[(shard_index + i + seed) % len(defer_grid)]
                 s_choice = slack_grid[(shard_index + i + (seed // 2)) % len(slack_grid)]
-                s_mode = float((shard_index + i + (seed // 2)) % 3)
+                s_mode = mode_grid[(shard_index + i + (seed // 2)) % len(mode_grid)]
+                lv_p = lv_pen_grid[(shard_index + i + seed) % len(lv_pen_grid)]
+                sm_w = smooth_grid[(shard_index + i + (seed // 3)) % len(smooth_grid)]
+                pk_c = pk_grid[(shard_index + i + seed) % len(pk_grid)]
+                st_c = 4.0 if ((shard_index + i + seed) % 3 == 2) else 0.0
                 r0 = max(0, min(11, int(base_g.buy_delay_steps) + rng.randint(-3, 3))) if model.purchase_exp > 0 else 0
                 r1 = max(0, min(8, r0 + rng.randint(-2, 1))) if r0 > 0 else 0
                 g = replace(g, buy_delay_steps=r0)
                 g = _with_extra(
                     g,
                     {
-                        "tower_defer_frac": max(0.25, min(0.80, d_choice + rng.uniform(-0.06, 0.06))),
-                        "budget_slack": max(0.95, min(0.995, s_choice + rng.uniform(-0.008, 0.008))),
+                        "tower_defer_frac": max(0.28, min(0.76, d_choice + rng.uniform(-0.05, 0.05))),
+                        "budget_slack": max(0.945, min(0.988, s_choice + rng.uniform(-0.005, 0.005))),
                         "steiner_mode": s_mode,
+                        "steiner_lv_pen": lv_p + rng.uniform(-8.0, 12.0),
+                        "hull_smooth_w": sm_w,
+                        "hull_tooth_w": sm_w * 0.75,
+                        "pocket_close_max": pk_c,
+                        "starve_reanchor_cap": st_c,
                         "relay_steps_t1": float(r1),
-                        "low_eff_cutoff_ratio": max(0.945, min(0.975, 0.955 + rng.uniform(-0.008, 0.012))),
-                        "camp_branch_cap": max(520.0, min(1100.0, 840.0 + rng.uniform(-200.0, 200.0))),
+                        "low_eff_cutoff_ratio": max(0.945, min(0.972, 0.955 + rng.uniform(-0.006, 0.010))),
+                        "camp_branch_cap": max(540.0, min(1100.0, 860.0 + rng.uniform(-180.0, 180.0))),
                         "max_wt_pop_otm": float(max(2, min(7, 4 + rng.randint(-1, 2)))),
                         "grab_start_swift": 1.0 if ((shard_index + i) % 3 != 2) else 0.0,
                     },
                 )
+            sim_rng = None if (gene_override is not None or is_round0_default or (seed + shard_index + i) % 3 != 2) else rng
             cand = build_monotone_sector_snake_route(
                 FastSim(model),
                 g,
-                rng=rng,
+                rng=sim_rng,
                 tag=f"prior:{self.spec.name}:{g.name}",
                 deadline=None,
             )

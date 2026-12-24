@@ -638,6 +638,7 @@ def _build_steiner_weights(
     exp_weight: float,
     lv_pen: float,
     forbid_portals: bool = False,
+    prefer_swift: bool = True,
     sync_wm_tower: int = -1,
     rng: random.Random | None = None,
 ) -> list[float]:
@@ -645,6 +646,8 @@ def _build_steiner_weights(
     n = m.num_tiles
     mv_f = float(m.bagua_move_unoccupied_food if sim.has_bagua else m.move_unoccupied_food)
     ch_arr = m.post_bagua_challenge_food if sim.has_bagua else m.base_challenge_food
+    post_mv_f = float(m.bagua_move_unoccupied_food)
+    post_ch_arr = m.post_bagua_challenge_food
     cur_cf = float(m.camp_food_by_day[min(m.season_days, sim.day)])
     comp_bonus = daily_food_compound_bonus(sim, f_shadow)
     base_w = [1e9] * n
@@ -669,12 +672,21 @@ def _build_steiner_weights(
                 base_w[u] = mv_f * 0.5
             else:
                 wt = m.watchtower_by_idx[u]
-                base_w[u] = (mv_f + float(ch_arr[u])) * 0.72 if wt.buff_kind == BUFF_KIND_SWIFT else 2400.0
+                if wt.buff_kind == BUFF_KIND_SWIFT:
+                    base_w[u] = (mv_f + float(ch_arr[u])) * (0.72 if prefer_swift else 1.25)
+                else:
+                    base_w[u] = 2400.0
         else:
             ch_u = float(ch_arr[u])
             exp_u = float(m.resolve_base_exp[u]) * (1.0 + comp_bonus)
-            eff_u = exp_u / max(1.0, mv_f + ch_u)
-            lp = (lv_pen * 2.2) if eff_u < f_shadow * 0.78 else (lv_pen * 0.7 if eff_u < f_shadow * 0.92 else 0.0)
+            # Compare post-Bagua efficiency apples-to-apples against post-Bagua `f_shadow`
+            # so sub-marginal Lv1/Lv2 tiers receive clean distinct penalties!
+            eff_post = float(m.resolve_base_exp[u]) / max(1.0, post_mv_f + float(post_ch_arr[u]))
+            lp = (
+                (lv_pen * 2.5)
+                if eff_post < f_shadow * 0.90
+                else (lv_pen * 0.85 if eff_post < f_shadow * 0.96 else 0.0)
+            )
             base_w[u] = max(10.0, ((mv_f + ch_u) - exp_u * exp_weight + lp) * jit)
     return base_w
 
@@ -753,6 +765,7 @@ def _build_pre_bagua_plan(
     steiner_mode: int,
     exp_weight: float,
     lv_pen: float,
+    prefer_swift: bool = True,
     sync_wm_tower: int = -1,
     rng: random.Random | None = None,
 ) -> tuple[set[int], list[set[int]]]:
@@ -772,6 +785,7 @@ def _build_pre_bagua_plan(
         reserved_mask=reserved_mask,
         exp_weight=exp_weight,
         lv_pen=(lv_pen * 0.75 if steiner_mode == 1 else lv_pen),
+        prefer_swift=prefer_swift,
         sync_wm_tower=sync_wm_tower,
         rng=rng,
     )
@@ -831,6 +845,7 @@ def _build_pre_bagua_plan(
                     exp_weight=exp_weight,
                     lv_pen=lv_pen * 1.85,
                     forbid_portals=True,
+                    prefer_swift=prefer_swift,
                     sync_wm_tower=sync_wm_tower,
                     rng=rng,
                 )
@@ -1015,6 +1030,39 @@ def _execute_pre_bagua_opening(
                 owner_of[u] = tid_o
 
     dfs_rank = _spine_last_dfs_ranks(m, full_tree, m.start_idx)
+    if multi_br and shared_trunk and len(branches) >= 2:
+        # Prioritize the shared trunk leading from `start_idx` toward `branches[1]` (or its entry portal)
+        # so Day-1 relay walks carry T1/T2 forward toward the branch split instead of a side Swift spur!
+        b1_set = branches[1]
+        junc_goals: set[int] = set()
+        for u_j in branches[0]:
+            if m.tile_type[u_j] == TILE_PORTAL and (po_j := m.portal_partner_idx[u_j]) in b1_set:
+                junc_goals.add(u_j)
+            elif any(nb_j in b1_set for nb_j in m.adj_indices[u_j]):
+                junc_goals.add(u_j)
+        if junc_goals:
+            all_tr = full_tree | {m.start_idx}
+            par_tr: dict[int, int] = {m.start_idx: -1}
+            q_tr: deque[int] = deque([m.start_idx])
+            hit_j = -1
+            while q_tr:
+                cu_t = q_tr.popleft()
+                if cu_t in junc_goals:
+                    hit_j = cu_t
+                    break
+                for nb_t in m.adj_indices[cu_t]:
+                    if nb_t in all_tr and nb_t not in par_tr:
+                        par_tr[nb_t] = cu_t
+                        q_tr.append(nb_t)
+            if hit_j >= 0:
+                tr_path: list[int] = []
+                cur_t = hit_j
+                while cur_t >= 0 and cur_t != m.start_idx:
+                    tr_path.append(cur_t)
+                    cur_t = par_tr[cur_t]
+                tr_path.reverse()
+                for idx_t, u_t in enumerate(tr_path):
+                    dfs_rank[u_t] = -(len(tr_path) - idx_t) - 10
     if sync_wm_tower >= 0 and sync_wm_tower in full_tree:
         # Defer sync_wm_tower & its immediate spur until late in the branch so the team reaches it
         # naturally around the day the Bagua Bosses are exposed instead of walking back 40 tiles!
@@ -1269,7 +1317,13 @@ def _execute_pre_bagua_opening(
                         if tt_n == TILE_CAMP and sim.food >= unocc_f:
                             adj_b = nb
                             break
-                        if tt_n == TILE_WATCHTOWER and m.watchtower_by_idx[nb].buff_kind == BUFF_KIND_SWIFT:
+                        if tt_n == TILE_MERCHANT and sim.food >= unocc_f + 260:
+                            if sim.conquest_points < m.merchant_price and (sim.daily_patrol_flags > 0 or sim.patrol_flags > 0) and sim.occupied_count >= m.patrol_unlock_min_occupied:
+                                sim.patrol()
+                            if sim.conquest_points >= m.merchant_price and (nb in full_tree or any(x in full_tree for x in m.adj_indices[nb])):
+                                adj_b = nb
+                                break
+                        if grab_start_swift and tt_n == TILE_WATCHTOWER and m.watchtower_by_idx[nb].buff_kind == BUFF_KIND_SWIFT:
                             if sim.food >= unocc_f + m.challenge_food(nb, has_bagua=False, has_supply=False):
                                 adj_b = nb
                                 break
@@ -1830,6 +1884,7 @@ def _pick_buffed_step_smart(
     reserved_wm_mask: int,
     allow_fallback: bool,
     team_popped_wt: int = -1,
+    forbidden_hwm_mask: int = 0,
     rng: random.Random | None = None,
 ) -> tuple[int, str] | None:
     """Scroll-Boss-first, zero-waste WM & Supply buff sweep on a solid hull."""
@@ -1876,6 +1931,8 @@ def _pick_buffed_step_smart(
             if has_sup and m.tile_type[d] == TILE_TRAINING:
                 continue
             if m.component_id[d] != cur_comp:
+                continue
+            if (forbidden_hwm_mask >> d) & 1:
                 continue
             if open_wm_towers:
                 da = int(pdist[anc_u, d])
@@ -1973,10 +2030,59 @@ def _pick_buffed_step_smart(
             fly_cands.sort(reverse=True)
             best_fly_target = fly_cands[0][2]
 
-    # Supply-only fast path: maximize TRUE net surplus `(exp + (sup_sv - otm) * f_shadow)`!
+    # Supply-only fast path: maximize TRUE net surplus with cluster lookahead + optional spare-scroll fly!
     if has_sup and not has_wm:
+        rem_sup_ch = max(1, team.buff_remaining(BUFF_KIND_SUPPLY))
+        if (
+            sim.scrolls > 0
+            and rem_sup_ch >= 4
+            and (sim.scrolls >= 2 or (not open_wm_towers and reserved_wm_mask == 0))
+            and flies
+        ):
+            best_sf: tuple[float, int] | None = None
+            for dest in flies:
+                if m.tile_type[dest] != TILE_BATTLE or not _tile_actionable(sim, dest) or not _team_can_admit(m, team, dest):
+                    continue
+                if (reserved_wm_mask >> dest) & 1:
+                    continue
+                sup_sv = _supply_food_saved(m, dest, has_bagua=sim.has_bagua)
+                if sup_sv < sup_t0_min:
+                    continue
+                w_otm = (
+                    (0 if walks[dest][1] == "CONTINUOUS_EXPANSION" else max(0, walks[dest][0] - unocc_f))
+                    if dest in walks
+                    else 999999
+                )
+                if w_otm < 10 * c_occ:
+                    continue
+                ch_f = m.challenge_food(dest, has_bagua=sim.has_bagua, has_supply=True)
+                if sim.food < ch_f:
+                    continue
+                cl_nbs = sum(
+                    1
+                    for nb in m.adj_indices[dest]
+                    if m.tile_type[nb] == TILE_BATTLE
+                    and _tile_actionable(sim, nb)
+                    and _supply_food_saved(m, nb, has_bagua=sim.has_bagua) >= sup_t0_min
+                )
+                if cl_nbs >= 2:
+                    sc_sf = float(sup_sv) * 5.0 + float(cl_nbs) * 18.0 + float(m.resolve_base_exp[dest])
+                    if best_sf is None or sc_sf > best_sf[0]:
+                        best_sf = (sc_sf, dest)
+            if best_sf is not None:
+                # Only fly if no top-tier Supply cluster is already close by foot
+                has_close_top = any(
+                    m.tile_type[d] == TILE_BATTLE
+                    and _tile_actionable(sim, d)
+                    and _supply_food_saved(m, d, has_bagua=sim.has_bagua) >= sup_t0_min
+                    and max(0, wc_d - unocc_f) <= 7 * c_occ
+                    for d, (wc_d, _) in walks.items()
+                )
+                if not has_close_top:
+                    return best_sf[1], "fly"
+
         best_s: tuple[float, int, str] | None = None
-        for max_s_otm in (5 * c_occ, 12 * c_occ):
+        for max_s_otm in (8 * c_occ, 14 * c_occ):
             for dest, (wc, wf) in walks.items():
                 tt = m.tile_type[dest]
                 if tt in (TILE_BARRIER, TILE_PORTAL, TILE_MERCHANT, TILE_TRAINING, TILE_CAMP, TILE_WATCHTOWER):
@@ -1998,11 +2104,24 @@ def _pick_buffed_step_smart(
                     continue
                 sup_sv = _supply_food_saved(m, dest, has_bagua=sim.has_bagua)
                 exp_gain = float(m.resolve_base_exp[dest]) * (1.0 + comp_bonus)
+                # Multi-charge cluster lookahead: entering a contiguous top-tier cluster once
+                # yields `(sup_sv - baseline)` on every subsequent 0-OTM charge!
+                cl_cnt = sum(
+                    1
+                    for nb in m.adj_indices[dest]
+                    if m.tile_type[nb] == TILE_BATTLE
+                    and _tile_actionable(sim, nb)
+                    and _supply_food_saved(m, nb, has_bagua=sim.has_bagua) >= sup_sv
+                )
+                extra_sv = max(0, sup_sv - max(0, sup_t1_min - 4))
+                cl_bonus = float(min(rem_sup_ch - 1, cl_cnt)) * float(extra_sv) * f_shadow * 0.95
                 sc_s = (
                     exp_gain
                     - float(wc + ch) * f_shadow
-                    + float(sup_sv - otm_c) * f_shadow * 2.8
-                    + (14.0 if otm_c == 0 else 0.0)
+                    + float(sup_sv) * f_shadow * 2.8
+                    - float(otm_c) * f_shadow * 1.45
+                    + cl_bonus
+                    + (10.0 if otm_c == 0 else 0.0)
                     + (rng.uniform(-0.15, 0.15) if rng is not None else 0.0)
                 )
                 if best_s is None or sc_s > best_s[0]:
@@ -2019,6 +2138,8 @@ def _pick_buffed_step_smart(
             if tt in (TILE_BARRIER, TILE_PORTAL) or not _tile_actionable(sim, dest) or not _team_can_admit(m, team, dest):
                 continue
             if not has_wm and ((reserved_wm_mask >> dest) & 1):
+                continue
+            if (forbidden_hwm_mask >> dest) & 1:
                 continue
             if tier <= 1 and tt in (TILE_CAMP, TILE_MERCHANT, TILE_WATCHTOWER):
                 continue
@@ -2953,6 +3074,7 @@ def build_full_team_zero_otm_hull_route(
             steiner_mode=steiner_mode,
             exp_weight=exp_weight,
             lv_pen=lv_pen,
+            prefer_swift=grab_start_swift,
             sync_wm_tower=sync_wt_u,
             rng=rng,
         )
